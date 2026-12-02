@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp">
+        <Spinner android:id="@+id/sp_from"
+            android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:background="@drawable/bg_input" android:layout_marginEnd="6dp" />
+        <Spinner android:id="@+id/sp_to"
+            android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:background="@drawable/bg_input" android:layout_marginStart="6dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="10dp">
+        <TextView android:id="@+id/chip_all" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+            android:text="@string/chip_all" android:textSize="13sp" />
+        <TextView android:id="@+id/chip_commute" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+            android:text="@string/chip_commute" android:textSize="13sp" />
+        <TextView android:id="@+id/chip_long" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+            android:text="@string/chip_long" android:textSize="13sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView android:id="@+id/list"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="@null" android:dividerHeight="0dp"
+            android:paddingBottom="12dp" android:clipToPadding="false" />
+        <TextView android:id="@+id/empty"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:text="@string/empty_rides"
+            android:textColor="@color/text_secondary" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

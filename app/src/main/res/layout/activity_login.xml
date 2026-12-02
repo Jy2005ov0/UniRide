@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_horizontal" android:orientation="vertical"
+        android:padding="28dp">
+
+        <FrameLayout
+            android:id="@+id/logo"
+            android:layout_width="96dp" android:layout_height="96dp"
+            android:layout_marginTop="48dp" android:background="@drawable/bg_circle">
+            <ImageView
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:src="@drawable/ic_launcher_fg"
+                android:contentDescription="@string/app_name" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="@string/app_name"
+            android:textColor="@color/teal_dark" android:textSize="30sp" android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/tagline" android:textColor="@color/text_secondary" android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/email" style="@style/Input"
+            android:layout_marginTop="32dp"
+            android:hint="@string/email_hint" android:inputType="textEmailAddress" />
+        <EditText
+            android:id="@+id/password" style="@style/Input"
+            android:hint="@string/password_hint" android:inputType="textPassword" />
+
+        <TextView
+            android:id="@+id/error"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textColor="@color/danger" android:textSize="13sp"
+            android:visibility="gone" />
+
+        <Button android:id="@+id/btn_login" style="@style/BtnPrimary" android:text="@string/login" />
+        <Button android:id="@+id/btn_guest" style="@style/BtnOutline" android:text="@string/guest_btn" />
+        <TextView
+            android:id="@+id/link_register"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:padding="8dp"
+            android:text="@string/no_account" android:textColor="@color/teal_dark" android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>
