@@ -1,0 +1,88 @@
+package my.edu.utar.uniride
+
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+data class User(val id: Long, val name: String, val email: String)
+
+data class Ride(
+    val id: Long,
+    val driverId: Long,
+    val driverName: String,
+    val origin: String,
+    val dest: String,
+    val departMs: Long,
+    val seatsTotal: Int,
+    val seatsLeft: Int,
+    val km: Double,
+    val rateCents: Int,
+    val type: String,
+    val rating: Double = 0.0,
+    val bookingId: Long = 0L
+)
+
+data class Place(val name: String, val lat: Double, val lon: Double)
+
+data class Impact(val rides: Int, val km: Double, val co2: Double, val saved: Double)
+
+object Rules {
+    const val COST_PER_KM = 0.50
+    const val CO2_PER_KM = 0.17
+    const val COMMUTE_MAX_KM = 30.0
+    val DOMAINS = listOf("@1utar.my", "@utar.edu.my")
+
+    fun isCampusEmail(email: String): Boolean {
+        val e = email.trim().lowercase(Locale.ROOT)
+        return DOMAINS.any { e.endsWith(it) && e.length > it.length }
+    }
+
+    /** rate (RM) = (km x cost per km) / (seats offered + 1) */
+    fun rateCents(km: Double, seatsOffered: Int): Int =
+        (km * COST_PER_KM * 100.0 / (seatsOffered + 1)).roundToInt()
+
+    fun typeFor(km: Double): String = if (km <= COMMUTE_MAX_KM) "COMMUTE" else "LONG"
+
+    fun rm(cents: Int): String = String.format(Locale.US, "RM%.2f", cents / 100.0)
+
+    fun whenText(ms: Long): String =
+        SimpleDateFormat("EEE d MMM, h:mm a", Locale.getDefault()).format(Date(ms))
+}
+
+/** Demo places around UTAR Kampar. Coordinates are approximate. */
+object Places {
+    val all = listOf(
+        Place("UTAR Kampar Campus", 4.3382, 101.1390),
+        Place("Westlake", 4.3290, 101.1370),
+        Place("Unisuites", 4.3310, 101.1335),
+        Place("Meadow Park", 4.3245, 101.1400),
+        Place("Champs Elysees", 4.3265, 101.1445),
+        Place("Stanford", 4.3355, 101.1470),
+        Place("Taman Mahsuri Impian", 4.3330, 101.1450),
+        Place("Kampar Town", 4.3070, 101.1500),
+        Place("Ipoh", 4.5975, 101.0901),
+        Place("Kuala Lumpur", 3.1390, 101.6869),
+        Place("Penang (George Town)", 5.4141, 100.3288)
+    )
+
+    fun find(name: String): Place = all.first { it.name == name }
+
+    fun names(): List<String> = all.map { it.name }
+
+    fun haversineKm(a: Place, b: Place): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(b.lat - a.lat)
+        val dLon = Math.toRadians(b.lon - a.lon)
+        val h = sin(dLat / 2) * sin(dLat / 2) +
+            cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLon / 2) * sin(dLon / 2)
+        return r * 2 * atan2(sqrt(h), sqrt(1 - h))
+    }
+
+    /** Road distance is usually longer than the straight line; 1.3 is a rough factor. */
+    fun estimateRoadKm(a: Place, b: Place): Double = haversineKm(a, b) * 1.3
+}
