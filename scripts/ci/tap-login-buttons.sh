@@ -8,6 +8,8 @@ PKG=my.edu.utar.uniride
 FAILS=0
 
 adb install -r "$APK" >/dev/null
+# Keep the on-screen keyboard from covering the buttons while typing.
+adb shell settings put secure show_ime_with_hard_keyboard 0
 
 top() {   # name of the resumed activity, e.g. .MainActivity
   adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' \
@@ -16,9 +18,8 @@ top() {   # name of the resumed activity, e.g. .MainActivity
 
 ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml; }
 
-tap_text() {   # tap the centre of the view whose text is exactly $1 (clickable views first)
-  local xy
-  xy=$(ui | python3 -c '
+find_text() {  # print the centre of the visible view whose text is exactly $1 (clickable first)
+  ui | python3 -c '
 import re, sys
 xml, want = sys.stdin.read(), sys.argv[1]
 hits = []
@@ -30,13 +31,22 @@ hits.sort(key=lambda h: "clickable=\"true\"" not in h)
 if hits:
     a, b, c, d = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", hits[0]).groups())
     print((a + c) // 2, (b + d) // 2)
-' "$1")
+' "$1"
+}
+
+tap_text() {   # tap the view with text $1, scrolling down if it is below the visible area
+  local xy i
+  for i in 1 2 3; do
+    xy=$(find_text "$1")
+    [ -n "$xy" ] && break
+    adb shell input swipe 300 900 300 300 300; sleep 1
+  done
   if [ -z "$xy" ]; then echo "  could not find \"$1\" on screen"; return 1; fi
   adb shell input tap $xy
 }
 
 type_into() {  # tap the field showing hint/text $1 and type $2
-  tap_text "$1" && adb shell input text "$2" && adb shell input keyevent 111 # ESC hides keyboard
+  tap_text "$1" && adb shell input text "$2"
 }
 
 fresh_start() {
