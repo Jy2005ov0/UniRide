@@ -18,20 +18,25 @@ top() {   # name of the resumed activity, e.g. .MainActivity
 
 ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml; }
 
-find_text() {  # print the centre of the visible view whose text is exactly $1 (clickable first)
+find_text() {  # print the centre of the visible, clickable view whose text is exactly $1
   ui | python3 -c '
 import re, sys
 xml, want = sys.stdin.read(), sys.argv[1]
 hits = []
 for n in re.finditer(r"<node [^>]*>", xml):
     t = re.search(r" text=\"([^\"]*)\"", n.group(0))
-    if t and t.group(1) == want:
+    if t and t.group(1) == want and "clickable=\"true\"" in n.group(0):
         hits.append(n.group(0))
-hits.sort(key=lambda h: "clickable=\"true\"" not in h)
 if hits:
     a, b, c, d = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", hits[0]).groups())
     print((a + c) // 2, (b + d) // 2)
 ' "$1"
+}
+
+scroll_down() {
+  local w h
+  read -r w h < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
+  adb shell input swipe $((w / 2)) $((h * 3 / 4)) $((w / 2)) $((h / 4)) 300
 }
 
 tap_text() {   # tap the view with text $1, scrolling down if it is below the visible area
@@ -39,7 +44,7 @@ tap_text() {   # tap the view with text $1, scrolling down if it is below the vi
   for i in 1 2 3; do
     xy=$(find_text "$1")
     [ -n "$xy" ] && break
-    adb shell input swipe 300 900 300 300 300; sleep 1
+    scroll_down; sleep 1
   done
   if [ -z "$xy" ]; then echo "  could not find \"$1\" on screen"; return 1; fi
   adb shell input tap $xy
