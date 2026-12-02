@@ -16,16 +16,20 @@ top() {   # name of the resumed activity, e.g. .MainActivity
 
 ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml; }
 
-tap_text() {   # tap the centre of the view whose text is exactly $1
+tap_text() {   # tap the centre of the view whose text is exactly $1 (clickable views first)
   local xy
   xy=$(ui | python3 -c '
 import re, sys
 xml, want = sys.stdin.read(), sys.argv[1]
+hits = []
 for n in re.finditer(r"<node [^>]*>", xml):
     t = re.search(r" text=\"([^\"]*)\"", n.group(0))
     if t and t.group(1) == want:
-        a, b, c, d = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", n.group(0)).groups())
-        print((a + c) // 2, (b + d) // 2); break
+        hits.append(n.group(0))
+hits.sort(key=lambda h: "clickable=\"true\"" not in h)
+if hits:
+    a, b, c, d = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", hits[0]).groups())
+    print((a + c) // 2, (b + d) // 2)
 ' "$1")
   if [ -z "$xy" ]; then echo "  could not find \"$1\" on screen"; return 1; fi
   adb shell input tap $xy
@@ -46,7 +50,10 @@ check() {      # check NAME EXPECTED_ACTIVITY
   sleep 4
   local got; got=$(top)
   if [ "$got" = "$2" ]; then echo "PASS  $1 -> $got"
-  else echo "FAIL  $1 -> expected $2, on screen: ${got:-<app not in foreground>}"; FAILS=$((FAILS+1)); fi
+  else
+    echo "FAIL  $1 -> expected $2, on screen: ${got:-<app not in foreground>}"; FAILS=$((FAILS+1))
+    echo "  texts on screen:"; ui | grep -oE ' text="[^"]+"' | sed 's/^/    /'
+  fi
   echo "  --- logcat (AndroidRuntime / FATAL) ---"
   adb logcat -d -b main -b crash | grep -E -A25 'FATAL EXCEPTION|AndroidRuntime' | head -60 || true
 }

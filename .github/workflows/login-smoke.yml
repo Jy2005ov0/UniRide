@@ -12,6 +12,10 @@ jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [26, 30, 34]  # Android 8.0 (minSdk), 11, 14
     steps:
       - uses: actions/checkout@v4
 
@@ -32,7 +36,7 @@ jobs:
       - name: Tap login buttons on emulator
         uses: reactivecircus/android-emulator-runner@v2.33.0
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           disable-animations: true
