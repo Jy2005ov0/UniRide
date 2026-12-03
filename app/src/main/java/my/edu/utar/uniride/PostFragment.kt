@@ -1,8 +1,6 @@
 package my.edu.utar.uniride
 
-import android.app.DatePickerDialog
 import android.app.Fragment
-import android.app.TimePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -65,19 +63,10 @@ class PostFragment : Fragment() {
             btnTime.text = android.text.format.DateFormat.format("h:mm a", cal)
         }
         labels()
-        btnDate.setOnClickListener {
-            DatePickerDialog(activity, { _, y, m, d ->
-                cal.set(y, m, d)
-                labels()
-            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
-        }
-        btnTime.setOnClickListener {
-            TimePickerDialog(activity, { _, h, min ->
-                cal.set(Calendar.HOUR_OF_DAY, h)
-                cal.set(Calendar.MINUTE, min)
-                labels()
-            }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), false).show()
-        }
+        Fx.pressable(btnDate)
+        Fx.pressable(btnTime)
+        btnDate.setOnClickListener { Pickers.date(activity, cal) { labels() } }
+        btnTime.setOnClickListener { Pickers.time(activity, cal) { labels() } }
         Fx.pressable(btnPost)
         btnPost.setOnClickListener { submit() }
         refresh()

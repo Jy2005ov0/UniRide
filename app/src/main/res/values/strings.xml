@@ -84,4 +84,11 @@
         <item>Great!</item>
         <item>Excellent!</item>
     </string-array>
+    <string name="date_title">Pick a day</string>
+    <string name="date_message">Rides can be posted up to 3 weeks ahead.</string>
+    <string name="time_title">Departure time</string>
+    <string name="today">Today</string>
+    <string name="hour">Hour</string>
+    <string name="minute">Minute</string>
+    <string name="done">Done</string>
 </resources>
