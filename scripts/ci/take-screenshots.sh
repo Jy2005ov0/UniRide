@@ -31,13 +31,20 @@ for n in re.finditer(r"<node [^>]*>", xml):
         print((a + c) // 2, (b + d) // 2); break
 ' "$1" "$2"
 }
-tap_id()   { local xy; xy=$(centre resource-id "$PKG:id/$1"); [ -n "$xy" ] && adb shell input tap $xy || echo "missing id $1"; sleep 2; }
-tap_text() { local xy; xy=$(centre text "$1"); [ -n "$xy" ] && adb shell input tap $xy || echo "missing text $1"; sleep 2; }
+# The emulator's own apps sometimes freeze and show "isn't responding" over UniRide; tap Wait.
+dismiss_anr() {
+  local xy; xy=$(centre resource-id "android:id/aerr_wait")
+  [ -n "$xy" ] && { echo "dismissed a system 'not responding' dialog"; adb shell input tap $xy; sleep 2; }
+}
+tap_id()   { dismiss_anr;  local xy; xy=$(centre resource-id "$PKG:id/$1"); [ -n "$xy" ] && adb shell input tap $xy || echo "missing id $1"; sleep 2; }
+tap_text() { dismiss_anr;  local xy; xy=$(centre text "$1"); [ -n "$xy" ] && adb shell input tap $xy || echo "missing text $1"; sleep 2; }
 type_id()  { tap_id "$1"; adb shell input text "$2"; }
 shot()     { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/$1.png"; echo "saved $1.png"; }
 
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 adb shell am start -W -n $PKG/.LoginActivity >/dev/null
-shot 01-login 3
+sleep 3; dismiss_anr
+shot 01-login 1
 
 tap_id link_register
 shot 02-register
