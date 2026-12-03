@@ -98,9 +98,11 @@ object Pickers {
         val minuteCells = ArrayList<LinearLayout>()
         val ampmCells = ArrayList<LinearLayout>()
         val minutes = listOf(0, 15, 30, 45)
+        // AM and PM in the app's language (e.g. 上午 / 下午 in Chinese).
+        val ampm = java.text.DateFormatSymbols.getInstance(Locale.getDefault()).amPmStrings.toList()
 
         fun refresh() {
-            display.text = String.format(Locale.US, "%d:%02d %s", hour, minute, if (pm) "PM" else "AM")
+            display.text = String.format(Locale.US, "%d:%02d %s", hour, minute, ampm[if (pm) 1 else 0])
             paintDays(activity, hourCells, hour - 1)
             paintDays(activity, minuteCells, minutes.indexOf(minute))
             paintDays(activity, ampmCells, if (pm) 1 else 0)
@@ -131,7 +133,7 @@ object Pickers {
 
         val pLine = LinearLayout(activity)
         pLine.setPadding(0, activity.dp(10), 0, 0)
-        for ((i, text) in listOf("AM", "PM").withIndex()) {
+        for ((i, text) in ampm.withIndex()) {
             val c = cell(activity, null, text, 44)
             c.setOnClickListener { pm = i == 1; refresh(); bounce(c) }
             ampmCells.add(c)
