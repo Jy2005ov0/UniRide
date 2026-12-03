@@ -42,7 +42,7 @@ class RideAdapter(
             v.findViewById<TextView>(R.id.time).text = listOf(r.driverName, stars, time).filter { it.isNotEmpty() }.joinToString(" · ")
             Fx.seatBars(seats, r.seatsTotal, r.seatsLeft, R.drawable.bg_seat_lime, R.drawable.bg_seat_dim)
         } else {
-            val day = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(java.util.Date(r.departMs))
+            val day = Rules.localDate("EEEdMMM", r.departMs)
             v.findViewById<TextView>(R.id.time).text = listOf("$day, $time", r.driverName, stars).filter { it.isNotEmpty() }.joinToString(" · ")
             Fx.seatBars(seats, r.seatsTotal, r.seatsLeft, R.drawable.bg_seat_on, R.drawable.bg_seat_off)
             v.findViewById<TextView>(R.id.tag).text =

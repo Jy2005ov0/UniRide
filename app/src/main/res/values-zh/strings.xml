@@ -107,7 +107,7 @@
     <string name="greet_afternoon">下午好，</string>
     <string name="greet_evening">晚上好，</string>
     <string name="next_ride">下一趟</string>
-    <string name="leaving_in">%1$s 后出发</string>
+    <string name="leaving_in">%1$s后出发</string>
     <string name="later">稍后</string>
     <string name="swap">交换出发地和目的地</string>
     <string name="label_day">日期</string>

@@ -51,7 +51,7 @@ class RideDetailActivity : BaseActivity() {
         findViewById<TextView>(R.id.to).text = ride.dest
         findViewById<TextView>(R.id.time).text = timeFmt.format(java.util.Date(ride.departMs))
         findViewById<TextView>(R.id.date).text =
-            java.text.SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(java.util.Date(ride.departMs))
+            Rules.localDate("EEEEdMMMM", ride.departMs)
         Fx.avatar(findViewById(R.id.avatar), ride.driverName)
         findViewById<TextView>(R.id.driver).text = ride.driverName
 
