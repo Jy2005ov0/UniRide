@@ -73,4 +73,15 @@
     <string name="guest_title">Guest mode</string>
     <string name="guest_need">Log in with your UTAR account to book, post or rate rides.</string>
     <string name="cancel">Cancel</string>
+    <string name="rate_message">How was your ride with %1$s?</string>
+    <string name="rate_hint">Tap a star</string>
+    <string name="rate_submit">Submit rating</string>
+    <string name="not_now">Not now</string>
+    <string-array name="rate_labels">
+        <item>Poor</item>
+        <item>Fair</item>
+        <item>Good</item>
+        <item>Great!</item>
+        <item>Excellent!</item>
+    </string-array>
 </resources>

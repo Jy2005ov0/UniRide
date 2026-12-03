@@ -80,17 +80,13 @@ class RideDetailActivity : Activity() {
         findViewById<View>(R.id.btn_rate).visibility = if (booked) View.VISIBLE else View.GONE
     }
 
-    /** Rating dialog. Rating the same ride again updates the old rating. */
+    /** Rating pop-up with five stars. Rating the same ride again updates the old rating. */
     private fun rateDriver() {
-        val items = arrayOf("5 \u2605", "4 \u2605", "3 \u2605", "2 \u2605", "1 \u2605")
-        android.app.AlertDialog.Builder(this)
-            .setTitle(getString(R.string.rate_title, ride.driverName))
-            .setItems(items) { _, which ->
-                db.rate(ride.id, uid, ride.driverId, 5 - which)
-                android.widget.Toast.makeText(this, R.string.rated_ok, android.widget.Toast.LENGTH_SHORT).show()
-                refreshRide()
-            }
-            .show()
+        Popup.rate(this, ride.driverName, db.myRating(ride.id, uid)) { stars ->
+            db.rate(ride.id, uid, ride.driverId, stars)
+            Popup.banner(this, R.string.rated_ok)
+            refreshRide()
+        }
     }
 
     private fun showError(msg: Int) {

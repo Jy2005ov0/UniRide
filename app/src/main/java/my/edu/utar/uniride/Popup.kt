@@ -1,0 +1,200 @@
+package my.edu.utar.uniride
+
+import android.app.Activity
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
+import kotlin.math.min
+
+/**
+ * UniRide's own pop-ups, used instead of the system AlertDialog and Toast:
+ * a rounded card with a teal icon badge, title, message, optional content and app-styled buttons.
+ */
+object Popup {
+
+    /**
+     * Shows a pop-up. [content] is extra layout placed under the message (for example the star picker).
+     * The primary button runs [onPrimary] and closes the pop-up; the secondary one only closes it.
+     */
+    fun show(
+        activity: Activity,
+        icon: Int,
+        title: CharSequence,
+        message: CharSequence? = null,
+        primary: Int,
+        onPrimary: (() -> Unit)? = null,
+        secondary: Int? = null,
+        content: View? = null
+    ): Dialog {
+        val dialog = Dialog(activity)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val card = LayoutInflater.from(activity).inflate(R.layout.popup, null)
+
+        card.findViewById<ImageView>(R.id.popup_icon).setImageResource(icon)
+        card.findViewById<TextView>(R.id.popup_title).text = title
+        if (message != null) {
+            card.findViewById<TextView>(R.id.popup_message).apply {
+                text = message
+                visibility = View.VISIBLE
+            }
+        }
+        if (content != null) {
+            card.findViewById<FrameLayout>(R.id.popup_content).apply {
+                addView(content)
+                visibility = View.VISIBLE
+            }
+        }
+
+        val btnPrimary = card.findViewById<Button>(R.id.popup_primary)
+        btnPrimary.setText(primary)
+        Fx.pressable(btnPrimary)
+        btnPrimary.setOnClickListener {
+            dialog.dismiss()
+            onPrimary?.invoke()
+        }
+        if (secondary != null) {
+            card.findViewById<Button>(R.id.popup_secondary).apply {
+                setText(secondary)
+                visibility = View.VISIBLE
+                setOnClickListener { dialog.cancel() }
+            }
+        }
+
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            val width = min(activity.resources.displayMetrics.widthPixels - activity.dp(48), activity.dp(400))
+            setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+            setDimAmount(0.45f)
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        }
+        dialog.show()
+        popIn(card)
+        return dialog
+    }
+
+    /** The card grows slightly and fades in, with a small overshoot. */
+    private fun popIn(card: View) {
+        card.alpha = 0f
+        card.scaleX = 0.85f
+        card.scaleY = 0.85f
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(260)
+            .setInterpolator(OvershootInterpolator(1.4f)).start()
+    }
+
+    /** Main button is disabled (faded) until the user makes a choice. */
+    fun setPrimaryEnabled(dialog: Dialog, enabled: Boolean) {
+        dialog.findViewById<Button>(R.id.popup_primary)?.apply {
+            isEnabled = enabled
+            alpha = if (enabled) 1f else 0.4f
+        }
+    }
+
+    /**
+     * Rate-the-driver pop-up with five tappable stars. [current] is the user's earlier rating
+     * (0 if none); [onRated] receives the new 1-5 value.
+     */
+    fun rate(activity: Activity, driverName: String, current: Int, onRated: (Int) -> Unit) {
+        val content = LayoutInflater.from(activity).inflate(R.layout.popup_rate, null)
+        val stars = listOf(R.id.star1, R.id.star2, R.id.star3, R.id.star4, R.id.star5)
+            .map { content.findViewById<ImageView>(it) }
+        val label = content.findViewById<TextView>(R.id.rate_label)
+        val words = activity.resources.getStringArray(R.array.rate_labels)
+        var chosen = current
+
+        fun paint(animateIndex: Int) {
+            for (i in stars.indices) {
+                val on = i < chosen
+                stars[i].setColorFilter(activity.getColor(if (on) R.color.amber else R.color.line))
+            }
+            if (chosen > 0) {
+                label.text = words[chosen - 1]
+                label.setTextColor(activity.getColor(R.color.teal_dark))
+            }
+            if (animateIndex >= 0) {
+                // The tapped star bounces; the ones before it follow quickly.
+                for (i in 0..animateIndex) {
+                    val s = stars[i]
+                    s.scaleX = 0.6f
+                    s.scaleY = 0.6f
+                    s.animate().scaleX(1f).scaleY(1f).setStartDelay(i * 35L).setDuration(260)
+                        .setInterpolator(OvershootInterpolator(3f)).start()
+                }
+            }
+        }
+
+        val dialog = show(
+            activity,
+            icon = R.drawable.ic_star,
+            title = activity.getString(R.string.rate_title, driverName),
+            message = activity.getString(R.string.rate_message, driverName),
+            primary = R.string.rate_submit,
+            onPrimary = { onRated(chosen) },
+            secondary = R.string.not_now,
+            content = content
+        )
+        for (i in stars.indices) {
+            stars[i].setOnClickListener {
+                chosen = i + 1
+                paint(i)
+                setPrimaryEnabled(dialog, true)
+            }
+        }
+        paint(-1)
+        setPrimaryEnabled(dialog, chosen > 0)
+    }
+
+    /** Profile pop-up: name, UTAR email and the verified badge. */
+    fun profile(activity: Activity, user: User) {
+        val content = LayoutInflater.from(activity).inflate(R.layout.popup_profile, null)
+        content.findViewById<TextView>(R.id.profile_name).text = user.name
+        content.findViewById<TextView>(R.id.profile_email).text = user.email
+        content.findViewById<ImageView>(R.id.profile_mail_icon).setColorFilter(activity.getColor(R.color.teal_primary))
+        content.findViewById<ImageView>(R.id.profile_check).setColorFilter(activity.getColor(R.color.teal_dark))
+        show(
+            activity,
+            icon = R.drawable.ic_person,
+            title = activity.getString(R.string.profile_title),
+            primary = R.string.close,
+            content = content
+        )
+    }
+
+    /**
+     * Short confirmation banner that slides down from the top of the screen and leaves by itself.
+     * Replaces the grey system Toast.
+     */
+    fun banner(activity: Activity, text: Int) {
+        val root = activity.window.decorView as? ViewGroup ?: return
+        val banner = LayoutInflater.from(activity).inflate(R.layout.popup_banner, root, false)
+        banner.findViewById<TextView>(R.id.banner_text).setText(text)
+        val lp = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        )
+        lp.topMargin = activity.dp(56)
+        root.addView(banner, lp)
+
+        banner.alpha = 0f
+        banner.translationY = -activity.dp(40).toFloat()
+        banner.animate().alpha(1f).translationY(0f).setDuration(280)
+            .setInterpolator(DecelerateInterpolator()).withEndAction {
+                banner.animate().alpha(0f).translationY(-activity.dp(20).toFloat())
+                    .setStartDelay(1800).setDuration(220).setInterpolator(AccelerateInterpolator())
+                    .withEndAction { root.removeView(banner) }.start()
+            }.start()
+    }
+}
