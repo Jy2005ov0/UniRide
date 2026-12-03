@@ -36,3 +36,5 @@ jobs:
         with:
           name: screenshots
           path: shots/*.png
+      - name: Print screenshots as base64 (for tools that cannot download artifacts)
+        run: for f in shots/*.png; do echo "=====BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "=====END"; done
