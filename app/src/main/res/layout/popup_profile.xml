@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Details shown inside the "My profile" pop-up. -->
+<!-- Details shown inside the "My profile" pop-up, with the language and log-out rows. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="6dp">
     <TextView
         android:id="@+id/profile_name"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="@color/text_primary" android:textSize="17sp" android:textStyle="bold" />
+        android:fontFamily="@font/jakarta_bold" android:textColor="@color/ink" android:textSize="17sp" />
     <LinearLayout
+        android:id="@+id/profile_mail_row"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="14dp" android:background="@drawable/bg_card"
         android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
@@ -18,9 +19,10 @@
         <TextView
             android:id="@+id/profile_email"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginStart="12dp" android:textColor="@color/text_primary" android:textSize="14sp" />
+            android:layout_marginStart="12dp" android:textColor="@color/ink" android:textSize="14sp" />
     </LinearLayout>
     <LinearLayout
+        android:id="@+id/profile_badge"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="12dp" android:background="@drawable/bg_pill"
         android:gravity="center_vertical" android:orientation="horizontal"
@@ -31,7 +33,28 @@
             android:src="@drawable/ic_check" android:importantForAccessibility="no" />
         <TextView
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="6dp" android:text="@string/verified"
-            android:textColor="@color/teal_dark" android:textSize="13sp" android:textStyle="bold" />
+            android:layout_marginStart="6dp" android:fontFamily="@font/jakarta_bold" android:text="@string/verified"
+            android:textColor="@color/emerald_dark" android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- language row -->
+    <LinearLayout
+        android:id="@+id/profile_lang"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="16dp" android:background="@drawable/bg_chip_off"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="16dp" android:paddingEnd="16dp">
+        <TextView
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:fontFamily="@font/jakarta_bold" android:text="@string/language"
+            android:textColor="@color/ink" android:textSize="14sp" />
+        <TextView
+            android:id="@+id/profile_lang_value"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <ImageView
+            android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="6dp"
+            android:src="@drawable/ic_arrow_forward" android:tint="@color/text_secondary"
+            android:importantForAccessibility="no" />
     </LinearLayout>
 </LinearLayout>

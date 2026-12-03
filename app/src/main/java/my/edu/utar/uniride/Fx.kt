@@ -91,6 +91,61 @@ object Fx {
     }
 
     /** 8. The success tick is a custom view, see CheckView. */
+
+    private val pastels = intArrayOf(
+        0xFFFFD9A8.toInt(), 0xFFD8E8FF.toInt(), 0xFFE7DAFF.toInt(),
+        0xFFC9F0DD.toInt(), 0xFFFFD6D6.toInt(), 0xFFFFF0B3.toInt()
+    )
+
+    /** Initials (up to two letters) on a pastel square that is always the same colour for a name. */
+    fun avatar(tv: TextView, name: String) {
+        val parts = name.trim().split(" ").filter { it.isNotEmpty() }
+        tv.text = parts.take(2).joinToString("") { it.substring(0, 1).uppercase(Locale.ROOT) }.ifEmpty { "?" }
+        val colour = pastels[(name.hashCode() and 0x7fffffff) % pastels.size]
+        tv.backgroundTintList = android.content.res.ColorStateList.valueOf(colour)
+    }
+
+    /** Small bars, one per seat: filled for seats still free, faded for taken ones. */
+    fun seatBars(box: android.widget.LinearLayout, total: Int, left: Int, onRes: Int, offRes: Int, wDp: Int = 14, hDp: Int = 6) {
+        box.removeAllViews()
+        val ctx = box.context
+        for (i in 0 until total) {
+            val v = View(ctx)
+            v.setBackgroundResource(if (i < left) onRes else offRes)
+            val lp = android.widget.LinearLayout.LayoutParams(ctx.dp(wDp), ctx.dp(hDp))
+            if (i > 0) lp.marginStart = ctx.dp(4)
+            box.addView(v, lp)
+        }
+    }
+
+    /** "★ 4.5" in sun colour, or nothing when the driver has no ratings yet. */
+    /** [full] with [part] coloured and bold, wherever it appears (used for headline and links). */
+    fun highlight(full: String, part: String, colour: Int): CharSequence {
+        val i = full.indexOf(part)
+        if (i < 0 || part.isEmpty()) return full
+        val sp = android.text.SpannableString(full)
+        sp.setSpan(android.text.style.ForegroundColorSpan(colour), i, i + part.length, 0)
+        sp.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), i, i + part.length, 0)
+        return sp
+    }
+
+    fun stars(r: Ride): String = if (r.rating > 0) String.format(Locale.US, "\u2605%.1f", r.rating) else ""
+
+    /** Adapter for the From/To place pickers, in the app font. */
+    fun places(ctx: Context, names: List<String>): android.widget.ArrayAdapter<String> =
+        android.widget.ArrayAdapter(ctx, R.layout.spinner_item, names).apply {
+            setDropDownViewResource(R.layout.spinner_dropdown)
+        }
+
+    /** "25 min", "5 h" or "2 d" until [ms], in the app's language. */
+    fun until(ctx: Context, ms: Long): String {
+        val min = ((ms - System.currentTimeMillis()) / 60000L).coerceAtLeast(0).toInt()
+        return when {
+            min < 60 -> ctx.getString(R.string.dur_min, min)
+            min < 48 * 60 -> ctx.getString(R.string.dur_h, min / 60)
+            else -> ctx.getString(R.string.dur_d, min / (24 * 60))
+        }
+    }
 }
 
 /** Circle that grows, then a tick that draws itself along its path. */

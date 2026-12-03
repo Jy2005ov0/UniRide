@@ -33,6 +33,20 @@ if hits:
 ' "$1"
 }
 
+tap_id() {     # tap the view with resource id $1
+  local xy
+  xy=$(ui | python3 -c '
+import re, sys
+xml, want = sys.stdin.read(), sys.argv[1]
+for n in re.finditer(r"<node [^>]*>", xml):
+    if " resource-id=\"" + want + "\"" in n.group(0):
+        a, b, c, d = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", n.group(0)).groups())
+        print((a + c) // 2, (b + d) // 2); break
+' "$PKG:id/$1")
+  if [ -z "$xy" ]; then echo "  could not find id $1 on screen"; return 1; fi
+  adb shell input tap $xy
+}
+
 scroll_down() {
   local w h
   read -r w h < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
@@ -95,6 +109,7 @@ type_into "UTAR email (name@1utar.my)" "ci.test@1utar.my"
 type_into "Password" "secret123"
 type_into "Confirm password" "secret123"
 tap_text "Create account"; check "Create account" ".MainActivity"
+tap_id avatar; sleep 2               # profile pop-up
 tap_text "Log out"; check "Log out" ".LoginActivity"
 type_into "UTAR email (name@1utar.my)" "ci.test@1utar.my"
 type_into "Password" "secret123"

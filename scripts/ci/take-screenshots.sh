@@ -72,10 +72,10 @@ shot 07-booked 1
 tap_id popup_primary   # View my trips
 tap_id tab_post
 shot 08-post 3
-tap_id btn_date
+tap_text "More"
 shot 08b-date-picker 1
 tap_id popup_primary
-tap_id btn_time
+tap_text "Other"
 shot 08c-time-picker 1
 tap_id popup_primary
 
@@ -94,12 +94,21 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 tap_id tab_impact
 shot 11-impact 3
 
-tap_id hello
+tap_id tab_search
+tap_id avatar
 shot 12-profile 2
-adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_id profile_lang
+shot 14-language 1
+tap_text "中文 (简体)"
+shot 15-find-chinese 4
+tap_id avatar
+tap_id profile_lang
+tap_text "English"
+sleep 3
 
 # Guest mode: browse is allowed, booking asks to log in.
-tap_id btn_logout
+tap_id avatar
+tap_id popup_primary   # Log out
 tap_id btn_guest
 tap_id route
 sleep 6

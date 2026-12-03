@@ -5,29 +5,124 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Shows rides in a ListView. [mineIds] marks rides the user is driving. */
-class RideAdapter(private val ctx: Context, private val items: List<Ride>, private val mineIds: Set<Long> = emptySet()) :
-    BaseAdapter() {
+/**
+ * Rides in the Find list. With [featured] the first ride (the next to leave) gets the dark
+ * highlighted card; the rest are white cards with an avatar, seat bars and a price tag.
+ */
+class RideAdapter(
+    private val ctx: Context,
+    private val items: List<Ride>,
+    private val featured: Boolean = false
+) : BaseAdapter() {
+
+    override fun getCount() = items.size
+    override fun getItem(position: Int) = items[position]
+    override fun getItemId(position: Int) = items[position].id
+    override fun getViewTypeCount() = 2
+    override fun getItemViewType(position: Int) = if (featured && position == 0) 1 else 0
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val big = getItemViewType(position) == 1
+        val v = convertView ?: LayoutInflater.from(ctx)
+            .inflate(if (big) R.layout.item_ride_featured else R.layout.item_ride, parent, false)
+        val r = items[position]
+        val time = android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(r.departMs))
+        val stars = Fx.stars(r)
+
+        Fx.avatar(v.findViewById(R.id.avatar), r.driverName)
+        v.findViewById<TextView>(R.id.route).text = r.origin + " → " + r.dest
+        v.findViewById<TextView>(R.id.price).text = Rules.rm(r.rateCents)
+        val seats = v.findViewById<LinearLayout>(R.id.seats)
+
+        if (big) {
+            v.findViewById<TextView>(R.id.tag).text = ctx.getString(R.string.leaving_in, Fx.until(ctx, r.departMs))
+            v.findViewById<TextView>(R.id.time).text = listOf(r.driverName, stars, time).filter { it.isNotEmpty() }.joinToString(" · ")
+            Fx.seatBars(seats, r.seatsTotal, r.seatsLeft, R.drawable.bg_seat_lime, R.drawable.bg_seat_dim)
+        } else {
+            val day = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(java.util.Date(r.departMs))
+            v.findViewById<TextView>(R.id.time).text = listOf("$day, $time", r.driverName, stars).filter { it.isNotEmpty() }.joinToString(" · ")
+            Fx.seatBars(seats, r.seatsTotal, r.seatsLeft, R.drawable.bg_seat_on, R.drawable.bg_seat_off)
+            v.findViewById<TextView>(R.id.tag).text =
+                ctx.getString(if (r.type == "COMMUTE") R.string.chip_commute else R.string.chip_long)
+        }
+        Fx.staggerIn(v, position)
+        return v
+    }
+}
+
+/**
+ * Trips as tickets. Booked rides are white with a countdown; rides the user drives are dark
+ * and show how many riders joined and how much of the fuel cost they cover.
+ */
+class TripAdapter(
+    private val ctx: Context,
+    private val items: List<Ride>,
+    private val mineIds: Set<Long>
+) : BaseAdapter() {
 
     override fun getCount() = items.size
     override fun getItem(position: Int) = items[position]
     override fun getItemId(position: Int) = items[position].id
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val v = convertView ?: LayoutInflater.from(ctx).inflate(R.layout.item_ride, parent, false)
+        val v = convertView ?: LayoutInflater.from(ctx).inflate(R.layout.item_trip, parent, false)
         val r = items[position]
-        v.findViewById<TextView>(R.id.route).text = r.origin + " → " + r.dest
-        v.findViewById<TextView>(R.id.time).text = Rules.whenText(r.departMs)
-        v.findViewById<TextView>(R.id.meta).text =
-            Fx.driverText(ctx, r) + "  •  " + ctx.getString(R.string.seats_left, r.seatsLeft)
-        v.findViewById<TextView>(R.id.price).text = Rules.rm(r.rateCents)
-        v.findViewById<TextView>(R.id.tag).text = when {
-            r.id in mineIds -> ctx.getString(R.string.role_driver)
-            r.bookingId != 0L -> ctx.getString(R.string.role_passenger)
-            r.type == "COMMUTE" -> ctx.getString(R.string.chip_commute)
-            else -> ctx.getString(R.string.chip_long)
+        val driving = r.id in mineIds
+        val upcoming = r.departMs > System.currentTimeMillis()
+        val white = 0xFFFFFFFF.toInt()
+        val ink = ctx.getColor(R.color.ink)
+        val muted = ctx.getColor(R.color.text_secondary)
+        val inkMuted = ctx.getColor(R.color.ink_muted)
+
+        v.findViewById<View>(R.id.ticket).setBackgroundResource(if (driving) R.drawable.bg_card_dark else R.drawable.bg_card)
+        v.findViewById<View>(R.id.tear).alpha = if (driving) 0.35f else 1f
+
+        val tag = v.findViewById<TextView>(R.id.tag)
+        tag.setText(if (driving) R.string.tag_driving else R.string.tag_booked)
+        tag.setBackgroundResource(if (driving) R.drawable.bg_tag_lime else R.drawable.bg_tag_mint)
+        tag.setTextColor(if (driving) ink else ctx.getColor(R.color.emerald_dark))
+
+        v.findViewById<TextView>(R.id.route).apply {
+            text = r.origin + " → " + r.dest
+            setTextColor(if (driving) white else ink)
+        }
+        v.findViewById<TextView>(R.id.time).apply {
+            text = Rules.whenText(r.departMs)
+            setTextColor(if (driving) inkMuted else muted)
+        }
+
+        val sideLabel = v.findViewById<TextView>(R.id.side_label)
+        val sideValue = v.findViewById<TextView>(R.id.side_value)
+        val riders = r.seatsTotal - r.seatsLeft
+        if (driving) {
+            sideLabel.setText(R.string.riders_label)
+            sideValue.text = "$riders/${r.seatsTotal}"
+            sideValue.setTextColor(ctx.getColor(R.color.lime))
+        } else {
+            sideLabel.setText(if (upcoming) R.string.in_label else R.string.done_label)
+            sideValue.text = if (upcoming) Fx.until(ctx, r.departMs).lowercase() else "✓"
+            sideValue.setTextColor(ink)
+        }
+        sideLabel.setTextColor(if (driving) inkMuted else muted)
+
+        val avatar = v.findViewById<TextView>(R.id.avatar)
+        val meta = v.findViewById<TextView>(R.id.meta)
+        val price = v.findViewById<TextView>(R.id.price)
+        if (driving) {
+            avatar.visibility = View.GONE
+            price.visibility = View.GONE
+            meta.text = ctx.getString(R.string.earn_back, Rules.rm(r.rateCents * riders))
+            meta.setTextColor(ctx.getColor(R.color.ink_muted))
+        } else {
+            avatar.visibility = View.VISIBLE
+            price.visibility = View.VISIBLE
+            Fx.avatar(avatar, r.driverName)
+            meta.text = listOf(r.driverName, Fx.stars(r)).filter { it.isNotEmpty() }.joinToString("  ")
+            meta.setTextColor(ink)
+            price.text = Rules.rm(r.rateCents)
         }
         Fx.staggerIn(v, position)
         return v

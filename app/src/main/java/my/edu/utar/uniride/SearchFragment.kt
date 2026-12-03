@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.Spinner
 import android.widget.TextView
@@ -36,14 +35,24 @@ class SearchFragment : Fragment() {
         val any = getString(R.string.any_place)
         val fromOpts = listOf(getString(R.string.from) + ": " + any) + Places.names()
         val toOpts = listOf(getString(R.string.to) + ": " + any) + Places.names()
-        spFrom.adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, fromOpts)
-        spTo.adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, toOpts)
+        spFrom.adapter = Fx.places(activity, fromOpts)
+        spTo.adapter = Fx.places(activity, toOpts)
         val change = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, view: View?, pos: Int, id: Long) { if (ready) load() }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
         spFrom.onItemSelectedListener = change
         spTo.onItemSelectedListener = change
+
+        v.findViewById<View>(R.id.btn_swap).setOnClickListener { sw ->
+            val a = spFrom.selectedItemPosition
+            ready = false
+            spFrom.setSelection(spTo.selectedItemPosition)
+            spTo.setSelection(a)
+            ready = true
+            sw.animate().rotationBy(180f).setDuration(250).start()
+            load()
+        }
 
         val types = listOf<String?>(null, "COMMUTE", "LONG")
         for (i in chips.indices) {
@@ -64,7 +73,7 @@ class SearchFragment : Fragment() {
     private fun styleChips(on: Int) {
         for (i in chips.indices) {
             chips[i].setBackgroundResource(if (i == on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
-            chips[i].setTextColor(if (i == on) 0xFFFFFFFF.toInt() else activity.getColor(R.color.text_primary))
+            chips[i].setTextColor(if (i == on) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink))
         }
     }
 
@@ -77,7 +86,7 @@ class SearchFragment : Fragment() {
         val from = if (spFrom.selectedItemPosition == 0) null else Places.all[spFrom.selectedItemPosition - 1].name
         val to = if (spTo.selectedItemPosition == 0) null else Places.all[spTo.selectedItemPosition - 1].name
         val rides = db.searchRides(from, to, type, Session.userId(activity))
-        list.adapter = RideAdapter(activity, rides)
+        list.adapter = RideAdapter(activity, rides, featured = true)
         empty.visibility = if (rides.isEmpty()) View.VISIBLE else View.GONE
     }
 }

@@ -1,13 +1,13 @@
 package my.edu.utar.uniride
 
 import android.animation.Animator
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
-import android.widget.ProgressBar
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -19,7 +19,7 @@ import org.osmdroid.views.overlay.Polyline
 import java.util.Locale
 
 /** Ride details: OSRM route on an OpenStreetMap map, booking, cancelling and navigation hand-off. */
-class RideDetailActivity : Activity() {
+class RideDetailActivity : BaseActivity() {
 
     private lateinit var db: Db
     private lateinit var map: MapView
@@ -46,12 +46,28 @@ class RideDetailActivity : Activity() {
         map.setTileSource(TileSourceFactory.MAPNIK)
         map.setMultiTouchControls(true)
 
-        findViewById<TextView>(R.id.route).text = ride.origin + " → " + ride.dest
-        findViewById<TextView>(R.id.time).text = Rules.whenText(ride.departMs)
-        findViewById<TextView>(R.id.driver).text = Fx.driverText(this, ride)
+        val timeFmt = android.text.format.DateFormat.getTimeFormat(this)
+        findViewById<TextView>(R.id.from).text = ride.origin
+        findViewById<TextView>(R.id.to).text = ride.dest
+        findViewById<TextView>(R.id.time).text = timeFmt.format(java.util.Date(ride.departMs))
+        findViewById<TextView>(R.id.date).text =
+            java.text.SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(java.util.Date(ride.departMs))
+        Fx.avatar(findViewById(R.id.avatar), ride.driverName)
+        findViewById<TextView>(R.id.driver).text = ride.driverName
+
+        val back = findViewById<View>(R.id.back)
+        Fx.pressable(back)
+        back.setOnClickListener { finish() }
+
+        // Keep the route visible above the sheet when the map zooms to it.
+        val sheet = findViewById<View>(R.id.sheet)
+        sheet.post {
+            (map.layoutParams as android.widget.FrameLayout.LayoutParams).bottomMargin = sheet.height - dp(28)
+            map.requestLayout()
+        }
 
         val btnBook = findViewById<Button>(R.id.btn_book)
-        val btnNav = findViewById<Button>(R.id.btn_nav)
+        val btnNav = findViewById<ImageView>(R.id.btn_nav)
         Fx.pressable(btnBook)
         Fx.pressable(btnNav)
         btnBook.setOnClickListener { onBookClicked() }
@@ -66,16 +82,20 @@ class RideDetailActivity : Activity() {
     private fun refreshRide() {
         val fresh = db.getRide(ride.id) ?: return
         ride = fresh
-        findViewById<TextView>(R.id.price).text = Rules.rm(ride.rateCents) + " / seat"
-        findViewById<TextView>(R.id.seats).text = getString(R.string.seats_left, ride.seatsLeft)
-        val taken = ride.seatsTotal - ride.seatsLeft
-        Fx.progress(findViewById<ProgressBar>(R.id.seat_bar), taken * 100 / ride.seatsTotal)
+        findViewById<TextView>(R.id.price).text = Rules.rm(ride.rateCents)
+        findViewById<TextView>(R.id.seats).text = getString(R.string.seats_of, ride.seatsLeft, ride.seatsTotal)
+        Fx.seatBars(findViewById<LinearLayout>(R.id.seat_bar), ride.seatsTotal, ride.seatsLeft,
+            R.drawable.bg_seat_on, R.drawable.bg_seat_off, wDp = 28, hDp = 8)
+        val rating = Fx.stars(ride)
+        val count = getString(R.string.rides_given, db.ridesBy(ride.driverId))
+        findViewById<TextView>(R.id.driver_rating).text = listOf(rating, count).filter { it.isNotEmpty() }.joinToString(" · ")
 
         val btnBook = findViewById<Button>(R.id.btn_book)
         val booked = db.activeBookingId(ride.id, uid) != 0L
-        btnBook.setText(if (booked) R.string.cancel_booking else R.string.book_seat)
+        if (booked) btnBook.setText(R.string.cancel_booking)
+        else btnBook.text = Fx.highlight(getString(R.string.book_seat_price, Rules.rm(ride.rateCents)),
+            Rules.rm(ride.rateCents), getColor(R.color.lime))
         btnBook.visibility = if (ride.driverId == uid) View.GONE else View.VISIBLE
-        findViewById<TextView>(R.id.driver).text = Fx.driverText(this, ride)
         findViewById<View>(R.id.btn_rate).visibility = if (booked) View.VISIBLE else View.GONE
     }
 
@@ -133,7 +153,10 @@ class RideDetailActivity : Activity() {
             skeleton.visibility = View.GONE
             val info = findViewById<TextView>(R.id.info)
             info.visibility = View.VISIBLE
-            info.text = String.format(Locale.US, "%.1f km  •  about %d min", res.km, res.minutes)
+            info.text = getString(R.string.route_info, res.km, res.minutes)
+            findViewById<TextView>(R.id.arrive).text =
+                android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(ride.departMs + res.minutes * 60_000L))
+            Fx.crossfade(info)
             findViewById<TextView>(R.id.source).setText(if (res.live) R.string.route_live else R.string.route_offline)
             drawRoute(a, b, res)
         }
@@ -143,7 +166,7 @@ class RideDetailActivity : Activity() {
         val pts = res.points.map { GeoPoint(it[0], it[1]) }
         val line = Polyline()
         line.setPoints(pts)
-        line.outlinePaint.color = getColor(R.color.teal_primary)
+        line.outlinePaint.color = getColor(R.color.emerald)
         line.outlinePaint.strokeWidth = 12f
         map.overlays.add(line)
         for (p in listOf(a, b)) {

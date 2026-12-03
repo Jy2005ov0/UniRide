@@ -3,43 +3,63 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <!-- "Where to?" card: route timeline with the two places and a swap button -->
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp">
-        <Spinner android:id="@+id/sp_from"
-            android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
-            android:background="@drawable/bg_input" android:layout_marginEnd="6dp" />
-        <Spinner android:id="@+id/sp_to"
-            android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
-            android:background="@drawable/bg_input" android:layout_marginStart="6dp" />
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="14dp"
+        android:background="@drawable/bg_card" android:gravity="center_vertical"
+        android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="12dp">
+        <LinearLayout
+            android:layout_width="wrap_content" android:layout_height="match_parent"
+            android:gravity="center_horizontal" android:orientation="vertical"
+            android:paddingTop="21dp" android:paddingBottom="21dp">
+            <View style="@style/Dot" android:background="@drawable/bg_dot_start" />
+            <View android:layout_width="2dp" android:layout_height="0dp" android:layout_weight="1"
+                android:layout_marginTop="4dp" android:layout_marginBottom="4dp"
+                android:background="@drawable/line_dotted_v" android:layerType="software" />
+            <View style="@style/Dot" android:background="@drawable/bg_dot_end" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="8dp" android:orientation="vertical">
+            <Spinner android:id="@+id/sp_from"
+                android:layout_width="match_parent" android:layout_height="50dp"
+                android:background="@android:color/transparent" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+            <Spinner android:id="@+id/sp_to"
+                android:layout_width="match_parent" android:layout_height="50dp"
+                android:background="@android:color/transparent" />
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/btn_swap"
+            android:layout_width="40dp" android:layout_height="40dp"
+            android:background="@drawable/bg_square_cream" android:padding="9dp"
+            android:src="@drawable/ic_swap" android:tint="@color/ink"
+            android:contentDescription="@string/swap" />
     </LinearLayout>
 
-    <LinearLayout
+    <HorizontalScrollView
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
-        android:paddingTop="10dp">
-        <TextView android:id="@+id/chip_all" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
-            android:text="@string/chip_all" android:textSize="13sp" />
-        <TextView android:id="@+id/chip_commute" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
-            android:text="@string/chip_commute" android:textSize="13sp" />
-        <TextView android:id="@+id/chip_long" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
-            android:text="@string/chip_long" android:textSize="13sp" />
-    </LinearLayout>
+        android:scrollbars="none" android:paddingStart="20dp" android:paddingEnd="12dp"
+        android:clipToPadding="false" android:layout_marginTop="14dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/chip_all" style="@style/Chip" android:text="@string/chip_all" />
+            <TextView android:id="@+id/chip_commute" style="@style/Chip" android:text="@string/chip_commute" />
+            <TextView android:id="@+id/chip_long" style="@style/Chip" android:text="@string/chip_long" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <FrameLayout
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ListView android:id="@+id/list"
             android:layout_width="match_parent" android:layout_height="match_parent"
-            android:divider="@null" android:dividerHeight="0dp"
-            android:paddingBottom="12dp" android:clipToPadding="false" />
+            android:divider="@null" android:dividerHeight="0dp" android:listSelector="@android:color/transparent"
+            android:paddingTop="6dp" android:paddingBottom="104dp" android:clipToPadding="false" />
         <TextView android:id="@+id/empty"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="center" android:text="@string/empty_rides"
+            android:layout_gravity="center" android:gravity="center" android:padding="32dp"
+            android:text="@string/empty_rides"
             android:textColor="@color/text_secondary" android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

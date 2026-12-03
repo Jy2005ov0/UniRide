@@ -1,33 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Impact dashboard on a dark background: CO2 ring, three tiles, weekly chart, SDG 11 note. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/ink" android:clipToPadding="false" android:paddingBottom="104dp">
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="16dp">
+        android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="16dp">
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/impact_title" android:textColor="@color/text_primary"
-            android:textSize="20sp" android:textStyle="bold" />
+        <TextView style="@style/Heading" android:text="@string/impact_title" android:textColor="#FFFFFF" />
 
-        <LinearLayout style="@style/StatCard" android:layout_marginTop="12dp">
-            <TextView android:id="@+id/v_rides" style="@style/StatValue" />
-            <TextView style="@style/StatLabel" android:text="@string/impact_rides" />
-        </LinearLayout>
-        <LinearLayout style="@style/StatCard">
-            <TextView android:id="@+id/v_km" style="@style/StatValue" />
-            <TextView style="@style/StatLabel" android:text="@string/impact_km" />
-        </LinearLayout>
-        <LinearLayout style="@style/StatCard">
-            <TextView android:id="@+id/v_co2" style="@style/StatValue" />
-            <TextView style="@style/StatLabel" android:text="@string/impact_co2" />
-        </LinearLayout>
-        <LinearLayout style="@style/StatCard">
-            <TextView android:id="@+id/v_money" style="@style/StatValue" />
-            <TextView style="@style/StatLabel" android:text="@string/impact_money" />
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <FrameLayout android:layout_width="150dp" android:layout_height="150dp">
+                <my.edu.utar.uniride.RingView android:id="@+id/ring"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="center" android:gravity="center_horizontal" android:orientation="vertical">
+                    <TextView android:id="@+id/v_co2"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:fontFamily="@font/jakarta_extrabold" android:textColor="#FFFFFF" android:textSize="30sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/co2_saved_ring" android:textColor="@color/ink_muted" android:textSize="12sp" />
+                </LinearLayout>
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="18dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/so_far" android:textColor="@color/ink_muted" android:textSize="14sp" />
+                <TextView android:id="@+id/goal_pct"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:fontFamily="@font/jakarta_extrabold"
+                    android:textColor="#FFFFFF" android:textSize="22sp" />
+                <TextView android:id="@+id/goal_line"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_bold" android:textColor="@color/lime" android:textSize="15sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="14dp" android:text="@string/impact_note"
-            android:textColor="@color/text_secondary" android:textSize="12sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:background="@drawable/bg_tile_dark" android:orientation="vertical" android:padding="12dp">
+                <TextView android:id="@+id/v_rides" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_extrabold" android:textColor="#FFFFFF" android:textSize="22sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/tile_rides" android:textColor="@color/ink_muted" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_tile_dark" android:orientation="vertical" android:padding="12dp">
+                <TextView android:id="@+id/v_km" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_extrabold" android:textColor="#FFFFFF" android:textSize="22sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/tile_km" android:textColor="@color/ink_muted" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_tile_lime" android:orientation="vertical" android:padding="12dp">
+                <TextView android:id="@+id/v_money" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="22sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/tile_saved" android:textColor="#B30F1F1A" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_tile_dark"
+            android:orientation="vertical" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:fontFamily="@font/jakarta_bold" android:text="@string/chart_title"
+                    android:textColor="#FFFFFF" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/chart_unit" android:textColor="@color/ink_muted" android:textSize="13sp" />
+            </LinearLayout>
+            <my.edu.utar.uniride.BarsView android:id="@+id/chart"
+                android:layout_width="match_parent" android:layout_height="120dp" android:layout_marginTop="12dp" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:background="@drawable/bg_sdg" android:fontFamily="@font/jakarta_extrabold"
+                android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="5dp" android:paddingBottom="5dp"
+                android:text="@string/sdg_badge" android:textColor="#FFFFFF" android:textSize="12sp" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="10dp" android:text="@string/sdg_text"
+                android:textColor="@color/ink_muted" android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -21,7 +21,7 @@
         android:id="@+id/popup_title"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="16dp" android:gravity="center"
-        android:textColor="@color/teal_dark" android:textSize="21sp" android:textStyle="bold" />
+        android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="22sp" />
 
     <TextView
         android:id="@+id/popup_message"
