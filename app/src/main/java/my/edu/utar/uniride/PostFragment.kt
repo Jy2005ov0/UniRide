@@ -2,49 +2,62 @@ package my.edu.utar.uniride
 
 import android.app.Fragment
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.SeekBar
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import java.util.Calendar
 
-/** Post a ride. The fixed rate is previewed live, and the real road distance comes from OSRM on submit. */
+/**
+ * Post a ride: route, a strip of days, common departure times, a seat stepper and the live fair rate.
+ * "More" and "Other" open the full date and time pickers. The road distance comes from OSRM on submit.
+ */
 class PostFragment : Fragment() {
 
     private lateinit var spFrom: Spinner
     private lateinit var spTo: Spinner
-    private lateinit var seats: SeekBar
     private lateinit var seatsLabel: TextView
+    private lateinit var seatCountView: TextView
+    private lateinit var fareTitle: TextView
     private lateinit var estimate: TextView
     private lateinit var error: TextView
     private lateinit var btnPost: Button
+    private lateinit var days: LinearLayout
+    private lateinit var times: LinearLayout
+    private var seats = 3
+
     private val cal: Calendar = Calendar.getInstance().apply {
         add(Calendar.DAY_OF_YEAR, 1)
         set(Calendar.HOUR_OF_DAY, 8)
         set(Calendar.MINUTE, 0)
         set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
     }
+
+    /** Quick departure times (hour, minute). */
+    private val quickTimes = listOf(7 to 0, 8 to 0, 9 to 0, 12 to 0, 17 to 0, 18 to 0)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
         val v = inflater.inflate(R.layout.fragment_post, container, false)
         spFrom = v.findViewById(R.id.sp_from)
         spTo = v.findViewById(R.id.sp_to)
-        seats = v.findViewById(R.id.seats)
         seatsLabel = v.findViewById(R.id.seats_label)
+        seatCountView = v.findViewById(R.id.seat_count)
+        fareTitle = v.findViewById(R.id.fare_title)
         estimate = v.findViewById(R.id.estimate)
         error = v.findViewById(R.id.error)
         btnPost = v.findViewById(R.id.btn_post)
-        val btnDate = v.findViewById<Button>(R.id.btn_date)
-        val btnTime = v.findViewById<Button>(R.id.btn_time)
+        days = v.findViewById(R.id.days)
+        times = v.findViewById(R.id.times)
 
-        val adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, Places.names())
-        spFrom.adapter = adapter
-        spTo.adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, Places.names())
+        spFrom.adapter = Fx.places(activity, Places.names())
+        spTo.adapter = Fx.places(activity, Places.names())
         spTo.setSelection(1)
         val change = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, view: View?, pos: Int, id: Long) = refresh()
@@ -52,21 +65,16 @@ class PostFragment : Fragment() {
         }
         spFrom.onItemSelectedListener = change
         spTo.onItemSelectedListener = change
-        seats.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, p: Int, user: Boolean) = refresh()
-            override fun onStartTrackingTouch(sb: SeekBar?) {}
-            override fun onStopTrackingTouch(sb: SeekBar?) {}
-        })
 
-        fun labels() {
-            btnDate.text = android.text.format.DateFormat.format("EEE d MMM yyyy", cal)
-            btnTime.text = android.text.format.DateFormat.format("h:mm a", cal)
-        }
-        labels()
-        Fx.pressable(btnDate)
-        Fx.pressable(btnTime)
-        btnDate.setOnClickListener { Pickers.date(activity, cal) { labels() } }
-        btnTime.setOnClickListener { Pickers.time(activity, cal) { labels() } }
+        val minus = v.findViewById<ImageView>(R.id.btn_minus)
+        val plus = v.findViewById<ImageView>(R.id.btn_plus)
+        Fx.pressable(minus)
+        Fx.pressable(plus)
+        minus.setOnClickListener { if (seats > 1) { seats--; refresh() } }
+        plus.setOnClickListener { if (seats < 6) { seats++; refresh() } }
+
+        buildDays()
+        buildTimes()
         Fx.pressable(btnPost)
         btnPost.setOnClickListener { submit() }
         refresh()
@@ -74,14 +82,127 @@ class PostFragment : Fragment() {
         return v
     }
 
-    private fun seatCount() = seats.progress + 1
+    // ---- day strip -------------------------------------------------------------------------
+
+    private fun buildDays() {
+        days.removeAllViews()
+        val ctx = activity
+        val today = Calendar.getInstance()
+        var matched = false
+        for (i in 0 until 7) {
+            val d = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, i) }
+            val top = when (i) {
+                0 -> getString(R.string.today)
+                1 -> getString(R.string.tomorrow)
+                else -> android.text.format.DateFormat.format("EEE", d).toString()
+            }
+            val on = sameDay(d, cal)
+            if (on) matched = true
+            val cell = dayCell(top, d.get(Calendar.DAY_OF_MONTH).toString(), on)
+            cell.tag = "day_$i"
+            cell.setOnClickListener {
+                cal.set(d.get(Calendar.YEAR), d.get(Calendar.MONTH), d.get(Calendar.DAY_OF_MONTH))
+                buildDays()
+            }
+            days.addView(cell)
+        }
+        // "More" opens the full date picker; it shows the chosen date when that is further out.
+        val more = dayCell(
+            getString(R.string.more),
+            if (matched) "…" else cal.get(Calendar.DAY_OF_MONTH).toString(),
+            !matched
+        )
+        more.tag = "day_more"
+        more.setOnClickListener { Pickers.date(ctx, cal) { buildDays() } }
+        days.addView(more)
+    }
+
+    private fun dayCell(top: String, main: String, on: Boolean): LinearLayout {
+        val ctx = activity
+        val cell = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+            layoutParams = LinearLayout.LayoutParams(ctx.dp(58), ctx.dp(68)).apply { marginEnd = ctx.dp(8) }
+            contentDescription = "$top $main"
+        }
+        cell.addView(TextView(ctx).apply {
+            text = top
+            textSize = 11f
+            maxLines = 1
+            setTextColor(ctx.getColor(if (on) R.color.ink_muted else R.color.text_secondary))
+        })
+        cell.addView(TextView(ctx).apply {
+            text = main
+            textSize = 20f
+            typeface = ctx.resources.getFont(R.font.jakarta_extrabold)
+            setTextColor(ctx.getColor(if (on) R.color.lime else R.color.ink))
+        })
+        Fx.pressable(cell)
+        return cell
+    }
+
+    // ---- time chips ------------------------------------------------------------------------
+
+    private fun buildTimes() {
+        times.removeAllViews()
+        val ctx = activity
+        val h = cal.get(Calendar.HOUR_OF_DAY)
+        val m = cal.get(Calendar.MINUTE)
+        var matched = false
+        for ((qh, qm) in quickTimes) {
+            val c = (cal.clone() as Calendar).apply { set(Calendar.HOUR_OF_DAY, qh); set(Calendar.MINUTE, qm) }
+            val on = qh == h && qm == m
+            if (on) matched = true
+            val chip = timeChip(android.text.format.DateFormat.getTimeFormat(ctx).format(c.time), on)
+            chip.tag = "time_$qh"
+            chip.setOnClickListener {
+                cal.set(Calendar.HOUR_OF_DAY, qh)
+                cal.set(Calendar.MINUTE, qm)
+                buildTimes()
+            }
+            times.addView(chip)
+        }
+        val other = timeChip(
+            if (matched) getString(R.string.other_time)
+            else android.text.format.DateFormat.getTimeFormat(ctx).format(cal.time),
+            !matched
+        )
+        other.tag = "time_other"
+        other.setOnClickListener { Pickers.time(ctx, cal) { buildTimes() } }
+        times.addView(other)
+    }
+
+    private fun timeChip(label: String, on: Boolean): TextView {
+        val ctx = activity
+        return TextView(ctx).apply {
+            text = label
+            textSize = 14f
+            gravity = Gravity.CENTER
+            typeface = ctx.resources.getFont(R.font.jakarta_bold)
+            setPadding(ctx.dp(16), 0, ctx.dp(16), 0)
+            setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+            setTextColor(ctx.getColor(if (on) R.color.lime else R.color.ink))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ctx.dp(44)).apply {
+                marginEnd = ctx.dp(8)
+            }
+            Fx.pressable(this)
+        }
+    }
+
+    private fun sameDay(a: Calendar, b: Calendar) =
+        a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
+
+    // ---- seats and fare --------------------------------------------------------------------
 
     private fun refresh() {
-        seatsLabel.text = getString(R.string.seats_offered, seatCount())
+        seatCountView.text = seats.toString()
+        seatsLabel.text = getString(R.string.seats_sub, seats)
         val a = Places.all[spFrom.selectedItemPosition]
         val b = Places.all[spTo.selectedItemPosition]
         val km = Places.estimateRoadKm(a, b)
-        estimate.text = getString(R.string.estimate_line, km, Rules.rateCents(km, seatCount()) / 100.0)
+        fareTitle.text = getString(R.string.fare_title, km)
+        estimate.text = Rules.rm(Rules.rateCents(km, seats))
     }
 
     private fun fail(msg: Int) {
@@ -99,7 +220,7 @@ class PostFragment : Fragment() {
         error.visibility = View.GONE
         btnPost.isEnabled = false
         btnPost.setText(R.string.posting)
-        val seatsOffered = seatCount()
+        val seatsOffered = seats
         val whenMs = cal.timeInMillis
         Osrm.route(a, b) { route ->
             if (!isAdded) return@route

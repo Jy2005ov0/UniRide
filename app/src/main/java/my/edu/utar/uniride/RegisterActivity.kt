@@ -1,13 +1,13 @@
 package my.edu.utar.uniride
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 
-class RegisterActivity : Activity() {
+/** Create an account with a UTAR email. */
+class RegisterActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,5 +47,9 @@ class RegisterActivity : Activity() {
             }
         }
         findViewById<TextView>(R.id.link_login).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.back).apply {
+            Fx.pressable(this)
+            setOnClickListener { finish() }
+        }
     }
 }

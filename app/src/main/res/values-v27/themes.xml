@@ -1,0 +1,6 @@
+<resources>
+    <!-- Dark navigation-bar icons need API 27. -->
+    <style name="Theme.UniRide" parent="Theme.UniRide.Base">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

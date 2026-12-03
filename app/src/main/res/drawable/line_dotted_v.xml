@@ -1,0 +1,4 @@
+<!-- Vertical dotted line between the two stops of a route timeline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="line">
+    <stroke android:width="2dp" android:color="#9AA79F" android:dashWidth="3dp" android:dashGap="4dp" />
+</shape>

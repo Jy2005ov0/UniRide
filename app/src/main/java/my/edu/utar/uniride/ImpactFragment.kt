@@ -6,8 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import kotlin.math.roundToInt
 
-/** Dashboard with the numbers counting up. */
+/** Impact dashboard: CO2 ring against a goal, counting tiles and a four-week bar chart. */
 class ImpactFragment : Fragment() {
 
     private lateinit var root: View
@@ -20,10 +21,26 @@ class ImpactFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        val i = Db(activity).impact(Session.userId(activity))
-        Fx.countUp(root.findViewById<TextView>(R.id.v_rides), i.rides.toFloat(), 0)
-        Fx.countUp(root.findViewById<TextView>(R.id.v_km), i.km.toFloat(), 1)
-        Fx.countUp(root.findViewById<TextView>(R.id.v_co2), i.co2.toFloat(), 1)
-        Fx.countUp(root.findViewById<TextView>(R.id.v_money), i.saved.toFloat(), 2)
+        val db = Db(activity)
+        val uid = Session.userId(activity)
+        val i = db.impact(uid)
+
+        val fraction = (i.co2 / GOAL_KG).toFloat().coerceIn(0f, 1f)
+        root.findViewById<RingView>(R.id.ring).setProgress(fraction)
+        root.findViewById<TextView>(R.id.goal_pct).text = getString(R.string.goal_pct, (fraction * 100).roundToInt())
+        root.findViewById<TextView>(R.id.goal_line).text = getString(R.string.goal_line, GOAL_KG.roundToInt().toString())
+
+        Fx.countUp(root.findViewById(R.id.v_co2), i.co2.toFloat(), 1)
+        Fx.countUp(root.findViewById(R.id.v_rides), i.rides.toFloat(), 0)
+        Fx.countUp(root.findViewById(R.id.v_km), i.km.toFloat(), 1)
+        Fx.countUp(root.findViewById(R.id.v_money), i.saved.toFloat(), 2)
+
+        val weeks = db.weeklyCo2(uid, 4)
+        root.findViewById<BarsView>(R.id.chart).setData(weeks, listOf("W1", "W2", "W3", getString(R.string.week_now)))
+    }
+
+    companion object {
+        /** A term goal for CO2 saved, in kg. */
+        const val GOAL_KG = 5.0
     }
 }

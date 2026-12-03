@@ -16,6 +16,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.min
 
@@ -192,18 +193,78 @@ object Popup {
     }
 
     /** Profile pop-up: name, UTAR email and the verified badge. */
-    fun profile(activity: Activity, user: User) {
+    /** "My profile": details, the language row, and a button to log out (or log in, for guests). */
+    fun profile(activity: Activity, user: User, guest: Boolean, onLanguage: () -> Unit, onLogout: () -> Unit) {
         val content = LayoutInflater.from(activity).inflate(R.layout.popup_profile, null)
         content.findViewById<TextView>(R.id.profile_name).text = user.name
-        content.findViewById<TextView>(R.id.profile_email).text = user.email
-        content.findViewById<ImageView>(R.id.profile_mail_icon).setColorFilter(activity.getColor(R.color.teal_primary))
-        content.findViewById<ImageView>(R.id.profile_check).setColorFilter(activity.getColor(R.color.teal_dark))
-        show(
+        if (guest) {
+            content.findViewById<View>(R.id.profile_mail_row).visibility = View.GONE
+            content.findViewById<View>(R.id.profile_badge).visibility = View.GONE
+            content.findViewById<TextView>(R.id.profile_name).setText(R.string.guest_profile)
+        } else {
+            content.findViewById<TextView>(R.id.profile_email).text = user.email
+            content.findViewById<ImageView>(R.id.profile_mail_icon).setColorFilter(activity.getColor(R.color.emerald))
+            content.findViewById<ImageView>(R.id.profile_check).setColorFilter(activity.getColor(R.color.emerald_dark))
+        }
+        content.findViewById<TextView>(R.id.profile_lang_value).text = Lang.name(activity)
+        var dialog: Dialog? = null
+        val row = content.findViewById<View>(R.id.profile_lang)
+        Fx.pressable(row)
+        row.setOnClickListener {
+            dialog?.dismiss()
+            onLanguage()
+        }
+        dialog = show(
             activity,
             icon = R.drawable.ic_person,
             title = activity.getString(R.string.profile_title),
-            primary = R.string.close,
+            primary = if (guest) R.string.login else R.string.logout,
+            onPrimary = onLogout,
+            secondary = R.string.close,
             content = content
+        )
+    }
+
+    /** The four languages, each written in itself, with a tick on the one in use. */
+    fun language(activity: Activity, onChosen: (String) -> Unit) {
+        val list = LayoutInflater.from(activity).inflate(R.layout.popup_language, null) as LinearLayout
+        val now = Lang.current(activity)
+        var dialog: Dialog? = null
+        for ((code, name) in Lang.options) {
+            val on = code == now
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(activity.dp(16), 0, activity.dp(16), 0)
+                setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+                tag = "lang_$code"
+                contentDescription = name
+            }
+            row.addView(TextView(activity).apply {
+                text = name
+                textSize = 15f
+                typeface = activity.resources.getFont(R.font.jakarta_bold)
+                setTextColor(activity.getColor(if (on) R.color.lime else R.color.ink))
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (on) row.addView(ImageView(activity).apply {
+                setImageResource(R.drawable.ic_check)
+                setColorFilter(activity.getColor(R.color.lime))
+            }, LinearLayout.LayoutParams(activity.dp(20), activity.dp(20)))
+            Fx.pressable(row)
+            row.setOnClickListener {
+                dialog?.dismiss()
+                onChosen(code)
+            }
+            list.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(52)).apply {
+                bottomMargin = activity.dp(8)
+            })
+        }
+        dialog = show(
+            activity,
+            icon = R.drawable.ic_language,
+            title = activity.getString(R.string.language_title),
+            primary = R.string.close,
+            content = list
         )
     }
 

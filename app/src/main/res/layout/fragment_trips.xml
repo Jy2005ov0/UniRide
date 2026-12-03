@@ -1,12 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <ListView android:id="@+id/list"
-        android:layout_width="match_parent" android:layout_height="match_parent"
-        android:divider="@null" android:dividerHeight="0dp"
-        android:paddingTop="4dp" android:paddingBottom="12dp" android:clipToPadding="false" />
-    <TextView android:id="@+id/empty"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_gravity="center" android:text="@string/empty_trips"
-        android:textColor="@color/text_secondary" android:visibility="gone" />
-</FrameLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView style="@style/Heading" android:layout_marginStart="20dp" android:layout_marginTop="16dp"
+        android:text="@string/trips_title" />
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="14dp"
+        android:background="@drawable/bg_segment" android:orientation="horizontal" android:padding="4dp">
+        <TextView android:id="@+id/seg_up"
+            android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1"
+            android:gravity="center" android:fontFamily="@font/jakarta_bold" android:textSize="14sp" />
+        <TextView android:id="@+id/seg_past"
+            android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1"
+            android:gravity="center" android:fontFamily="@font/jakarta_bold" android:textSize="14sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView android:id="@+id/list"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="@null" android:dividerHeight="0dp" android:listSelector="@android:color/transparent"
+            android:paddingTop="8dp" android:paddingBottom="104dp" android:clipToPadding="false" />
+        <TextView android:id="@+id/empty"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center" android:padding="32dp"
+            android:text="@string/empty_trips"
+            android:textColor="@color/text_secondary" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

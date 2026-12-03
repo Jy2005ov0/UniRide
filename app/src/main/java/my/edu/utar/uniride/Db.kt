@@ -234,6 +234,33 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         return Impact(rides, km, km * Rules.CO2_PER_KM, saved)
     }
 
+    /**
+     * CO2 saved (kg) in each of the last [weeks] weeks, oldest first, counted from when the seat was booked.
+     */
+    fun weeklyCo2(userId: Long, weeks: Int = 4): FloatArray {
+        val out = FloatArray(weeks)
+        val week = 7L * 24 * 3600 * 1000
+        val now = System.currentTimeMillis()
+        val c = readableDatabase.rawQuery(
+            "SELECT b.created_ms, r.km FROM bookings b JOIN rides r ON r.id = b.ride_id " +
+                "WHERE b.user_id = ? AND b.status = 'BOOKED' AND b.created_ms > ?",
+            arrayOf(userId.toString(), (now - weeks * week).toString())
+        )
+        c.use {
+            while (it.moveToNext()) {
+                val ago = ((now - it.getLong(0)) / week).toInt().coerceIn(0, weeks - 1)
+                out[weeks - 1 - ago] += (it.getDouble(1) * Rules.CO2_PER_KM).toFloat()
+            }
+        }
+        return out
+    }
+
+    /** How many rides this driver has posted. */
+    fun ridesBy(driverId: Long): Int {
+        val c = readableDatabase.rawQuery("SELECT COUNT(*) FROM rides WHERE driver_id = ?", arrayOf(driverId.toString()))
+        return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
+    }
+
     // ---------- ratings ----------
 
     /** Stores a rating (1-5), or updates it when this rider already rated this ride. */

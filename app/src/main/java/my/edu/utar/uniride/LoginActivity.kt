@@ -1,13 +1,13 @@
 package my.edu.utar.uniride
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 
-class LoginActivity : Activity() {
+/** Welcome screen: log in, continue as a guest, or go to registration. Also lets you pick the language. */
+class LoginActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,6 +19,17 @@ class LoginActivity : Activity() {
             return
         }
         setContentView(R.layout.activity_login)
+
+        // "campus." in lime on the headline
+        findViewById<TextView>(R.id.headline).text =
+            Fx.highlight(getString(R.string.headline), getString(R.string.headline_highlight), getColor(R.color.lime))
+        findViewById<TextView>(R.id.link_register).text =
+            Fx.highlight(getString(R.string.no_account), getString(R.string.no_account_action), getColor(R.color.lime))
+
+        val lang = findViewById<TextView>(R.id.btn_language)
+        lang.text = Lang.name(this)
+        Fx.pressable(lang)
+        lang.setOnClickListener { Popup.language(this) { code -> Lang.set(this, code) } }
 
         val email = findViewById<EditText>(R.id.email)
         val password = findViewById<EditText>(R.id.password)

@@ -1,68 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:clipToPadding="false" android:paddingBottom="104dp">
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="16dp">
+        android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="16dp">
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/post_title" android:textColor="@color/text_primary"
-            android:textSize="20sp" android:textStyle="bold" />
+        <TextView style="@style/Heading" android:text="@string/post_title" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:text="@string/from"
-            android:textColor="@color/text_secondary" android:textSize="12sp" />
-        <Spinner android:id="@+id/sp_from"
-            android:layout_width="match_parent" android:layout_height="48dp"
-            android:background="@drawable/bg_input" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:text="@string/to"
-            android:textColor="@color/text_secondary" android:textSize="12sp" />
-        <Spinner android:id="@+id/sp_to"
-            android:layout_width="match_parent" android:layout_height="48dp"
-            android:background="@drawable/bg_input" />
-
+        <!-- route: from and to on a timeline -->
         <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:orientation="horizontal">
-            <Button android:id="@+id/btn_date"
-                android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
-                android:layout_marginEnd="6dp" android:background="@drawable/bg_btn_outline"
-                android:text="@string/pick_date" android:textColor="@color/teal_dark"
-                android:textAllCaps="false" android:stateListAnimator="@null" />
-            <Button android:id="@+id/btn_time"
-                android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
-                android:layout_marginStart="6dp" android:background="@drawable/bg_btn_outline"
-                android:text="@string/pick_time" android:textColor="@color/teal_dark"
-                android:textAllCaps="false" android:stateListAnimator="@null" />
+            android:layout_marginTop="14dp" android:background="@drawable/bg_card"
+            android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="8dp">
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:gravity="center_horizontal" android:orientation="vertical"
+                android:paddingTop="21dp" android:paddingBottom="21dp">
+                <View style="@style/Dot" android:background="@drawable/bg_dot_start" />
+                <View android:layout_width="2dp" android:layout_height="0dp" android:layout_weight="1"
+                    android:layout_marginTop="4dp" android:layout_marginBottom="4dp"
+                    android:background="@drawable/line_dotted_v" android:layerType="software" />
+                <View style="@style/Dot" android:background="@drawable/bg_dot_end" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:orientation="vertical">
+                <Spinner android:id="@+id/sp_from"
+                    android:layout_width="match_parent" android:layout_height="50dp" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+                <Spinner android:id="@+id/sp_to"
+                    android:layout_width="match_parent" android:layout_height="50dp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <TextView android:id="@+id/seats_label"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" android:textColor="@color/text_primary" android:textSize="15sp" />
-        <SeekBar android:id="@+id/seats"
+        <TextView style="@style/Label" android:layout_marginTop="18dp" android:layout_marginStart="4dp"
+            android:text="@string/label_day" />
+        <HorizontalScrollView
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:max="5" android:progress="2" />
+            android:layout_marginTop="8dp" android:scrollbars="none">
+            <LinearLayout android:id="@+id/days"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
+        <TextView style="@style/Label" android:layout_marginTop="16dp" android:layout_marginStart="4dp"
+            android:text="@string/label_time" />
+        <HorizontalScrollView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:scrollbars="none">
+            <LinearLayout android:id="@+id/times"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- seats stepper -->
         <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:background="@drawable/bg_card"
-            android:orientation="vertical" android:padding="14dp">
+            android:layout_marginTop="16dp" android:background="@drawable/bg_card"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
+            <LinearLayout
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_bold" android:text="@string/seats_title"
+                    android:textColor="@color/ink" android:textSize="15sp" />
+                <TextView android:id="@+id/seats_label"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:textColor="@color/text_secondary" android:textSize="12sp" />
+            </LinearLayout>
+            <ImageView android:id="@+id/btn_minus"
+                android:layout_width="38dp" android:layout_height="38dp"
+                android:background="@drawable/bg_step_minus" android:padding="9dp"
+                android:src="@drawable/ic_minus" android:tint="@color/ink" android:contentDescription="−" />
+            <TextView android:id="@+id/seat_count"
+                android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="center"
+                android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="20sp" />
+            <ImageView android:id="@+id/btn_plus"
+                android:layout_width="38dp" android:layout_height="38dp"
+                android:background="@drawable/bg_step_plus" android:padding="9dp"
+                android:src="@drawable/ic_add" android:contentDescription="+" />
+        </LinearLayout>
+
+        <!-- live fare -->
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_fare"
+            android:gravity="center_vertical" android:orientation="horizontal"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="14dp">
+            <LinearLayout
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView android:id="@+id/fare_title"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_bold" android:textColor="#B30F1F1A" android:textSize="12sp" />
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" android:text="@string/rate_formula"
+                    android:textColor="#990F1F1A" android:textSize="12sp" />
+            </LinearLayout>
             <TextView android:id="@+id/estimate"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="@color/teal_dark" android:textSize="15sp" android:textStyle="bold" />
-            <TextView
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="2dp" android:text="@string/rate_formula"
-                android:textColor="@color/text_secondary" android:textSize="12sp" />
+                android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="26sp" />
         </LinearLayout>
 
         <TextView android:id="@+id/error"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:textColor="@color/danger" android:textSize="13sp"
+            android:layout_marginTop="10dp" android:textColor="@color/danger" android:textSize="13sp"
             android:visibility="gone" />
 
-        <Button android:id="@+id/btn_post" style="@style/BtnPrimary" android:text="@string/post_ride" />
+        <Button android:id="@+id/btn_post" style="@style/BtnPrimary" android:layout_marginTop="16dp"
+            android:text="@string/post_ride" />
     </LinearLayout>
 </ScrollView>
