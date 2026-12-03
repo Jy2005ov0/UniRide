@@ -51,7 +51,13 @@ object Rules {
     fun rm(cents: Int): String = String.format(Locale.US, "RM%.2f", cents / 100.0)
 
     fun whenText(ms: Long): String =
-        SimpleDateFormat("EEE d MMM, h:mm a", Locale.getDefault()).format(Date(ms))
+        localDate("EEEdMMMjmm", ms)
+
+    /** Formats [ms] with the best pattern for the app's language, e.g. "Fri 4 Dec" or "12月4日周五". */
+    fun localDate(skeleton: String, ms: Long): String {
+        val loc = Locale.getDefault()
+        return SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(loc, skeleton), loc).format(Date(ms))
+    }
 }
 
 /** Demo places around UTAR Kampar. Coordinates are approximate. */

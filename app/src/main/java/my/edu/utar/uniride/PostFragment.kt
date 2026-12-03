@@ -40,7 +40,7 @@ class PostFragment : Fragment() {
         set(Calendar.MILLISECOND, 0)
     }
 
-    /** Quick departure times (hour, minute). */
+    /** Quick departure times (hour, minute); "Other" opens the full time picker. */
     private val quickTimes = listOf(7 to 0, 8 to 0, 9 to 0, 12 to 0, 17 to 0, 18 to 0)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
@@ -89,7 +89,7 @@ class PostFragment : Fragment() {
         val ctx = activity
         val today = Calendar.getInstance()
         var matched = false
-        for (i in 0 until 7) {
+        for (i in 0 until 5) {
             val d = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, i) }
             val top = when (i) {
                 0 -> getString(R.string.today)
@@ -123,18 +123,23 @@ class PostFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
-            layoutParams = LinearLayout.LayoutParams(ctx.dp(58), ctx.dp(68)).apply { marginEnd = ctx.dp(8) }
+            layoutParams = LinearLayout.LayoutParams(0, ctx.dp(66), 1f).apply {
+                marginEnd = if (top == getString(R.string.more)) 0 else ctx.dp(6)
+            }
             contentDescription = "$top $main"
         }
         cell.addView(TextView(ctx).apply {
             text = top
             textSize = 11f
             maxLines = 1
+            gravity = Gravity.CENTER
+            ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(ctx.getColor(if (on) R.color.ink_muted else R.color.text_secondary))
         })
         cell.addView(TextView(ctx).apply {
             text = main
             textSize = 20f
+            gravity = Gravity.CENTER
             typeface = ctx.resources.getFont(R.font.jakarta_extrabold)
             setTextColor(ctx.getColor(if (on) R.color.lime else R.color.ink))
         })

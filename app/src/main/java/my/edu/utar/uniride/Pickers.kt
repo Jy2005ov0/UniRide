@@ -235,5 +235,5 @@ object Pickers {
         a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
 
     private fun monthText(d: Calendar): String =
-        SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(d.time)
+        Rules.localDate("EEEEdMMMMyyyy", d.timeInMillis)
 }

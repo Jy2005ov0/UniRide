@@ -75,6 +75,8 @@ shot 08-post 3
 tap_text "More"
 shot 08b-date-picker 1
 tap_id popup_primary
+# "Other" is at the end of the scrolling row of times: swipe the row left first.
+xy=$(centre text "8:00 am"); [ -n "$xy" ] && adb shell input swipe 900 ${xy#* } 100 ${xy#* } 400; sleep 1
 tap_text "Other"
 shot 08c-time-picker 1
 tap_id popup_primary
