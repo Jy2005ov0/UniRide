@@ -115,7 +115,8 @@ def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
 
 def hide_keyboard():
     """Close the on-screen keyboard. Only when it is open: on Android 8 ESC otherwise acts as Back."""
-    if "mInputShown=true" in sh("dumpsys input_method"):
+    state = sh("dumpsys input_method")
+    if any(k in state for k in ("mInputShown=true", "mIsInputViewShown=true", "mShowRequested=true")):
         sh("input keyevent 111")
         time.sleep(0.5)
 
