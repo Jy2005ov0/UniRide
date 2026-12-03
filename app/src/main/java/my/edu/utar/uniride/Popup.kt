@@ -72,6 +72,7 @@ object Popup {
         btnPrimary.setText(primary)
         Fx.pressable(btnPrimary)
         btnPrimary.setOnClickListener {
+            if (!dialog.isShowing) return@setOnClickListener   // ignore a second quick tap
             dialog.dismiss()
             onPrimary?.invoke()
         }
@@ -211,6 +212,7 @@ object Popup {
         val row = content.findViewById<View>(R.id.profile_lang)
         Fx.pressable(row)
         row.setOnClickListener {
+            if (dialog?.isShowing != true) return@setOnClickListener
             dialog?.dismiss()
             onLanguage()
         }
@@ -252,6 +254,7 @@ object Popup {
             }, LinearLayout.LayoutParams(activity.dp(20), activity.dp(20)))
             Fx.pressable(row)
             row.setOnClickListener {
+                if (dialog?.isShowing != true) return@setOnClickListener
                 dialog?.dismiss()
                 onChosen(code)
             }

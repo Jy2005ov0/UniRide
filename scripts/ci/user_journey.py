@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+"""
+End-to-end user journey and UI checks for UniRide, run on an emulator by .github/workflows/user-journey.yml.
+
+It drives the app through adb like a student would (register, find, book, rate, cancel, post, trips,
+impact, profile, language, log out, log in, guest mode) and checks the result of every step.
+It then runs UI checks (touch-target size, missing labels, text off screen) on the main screens in all
+four languages, and finally a monkey stress test. Any crash in Logcat fails the run.
+
+Usage: user_journey.py path/to/app-debug.apk [screenshot_dir]
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+
+PKG = "my.edu.utar.uniride"
+APK = sys.argv[1]
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else "journey-shots"
+os.makedirs(SHOTS, exist_ok=True)
+
+results = []          # (status, name, detail)
+warnings = []
+
+
+# ---------------------------------------------------------------- adb helpers
+
+def adb(*args, timeout=60):
+    return subprocess.run(["adb", *args], capture_output=True, text=True, timeout=timeout).stdout
+
+
+def sh(cmd, timeout=60):
+    return adb("shell", cmd, timeout=timeout)
+
+
+def dump():
+    """Nodes on screen as dicts: text, desc, id, clickable, bounds (x1, y1, x2, y2)."""
+    for _ in range(3):
+        sh("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1")
+        xml = adb("exec-out", "cat", "/sdcard/ui.xml")
+        if "<hierarchy" in xml:
+            break
+        time.sleep(1)
+    nodes = []
+    for m in re.finditer(r"<node [^>]*>", xml):
+        n = m.group(0)
+
+        def attr(a):
+            r = re.search(" " + a + r'="([^"]*)"', n)
+            return r.group(1) if r else ""
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+        nodes.append({
+            "text": unescape(attr("text")), "desc": unescape(attr("content-desc")),
+            "id": attr("resource-id").replace(PKG + ":id/", ""), "cls": attr("class"),
+            "clickable": attr("clickable") == "true", "pkg": attr("package"),
+            "bounds": tuple(map(int, b.groups())) if b else (0, 0, 0, 0),
+        })
+    return nodes
+
+
+def unescape(s):
+    return s.replace("&amp;", "&").replace("&quot;", '"').replace("&#10;", "\n").replace("&lt;", "<").replace("&gt;", ">")
+
+
+def centre(n):
+    a, b, c, d = n["bounds"]
+    return (a + c) // 2, (b + d) // 2
+
+
+def find(nodes, text=None, id=None, contains=None):
+    for n in nodes:
+        if id is not None and n["id"] == id:
+            return n
+        if text is not None and n["text"] == text:
+            return n
+        if contains is not None and contains in n["text"]:
+            return n
+    return None
+
+
+def dismiss_anr(nodes):
+    w = find(nodes, id="android:id/aerr_wait")
+    if w:
+        tap_xy(*centre(w))
+        time.sleep(2)
+        return True
+    return False
+
+
+def tap_xy(x, y):
+    sh(f"input tap {x} {y}")
+
+
+def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
+    """Tap a view by text or id, scrolling down a little if it is not on screen. Returns True if tapped."""
+    for attempt in range(4):
+        nodes = dump()
+        if dismiss_anr(nodes):
+            nodes = dump()
+        n = find(nodes, text=text, id=id, contains=contains)
+        if n:
+            tap_xy(*centre(n))
+            time.sleep(wait)
+            return True
+        if not scroll:
+            break
+        swipe_up()
+    return False
+
+
+def swipe_up():
+    w, h = screen()
+    sh("input keyevent 111")  # ESC closes the keyboard
+    sh(f"input swipe {w // 2} {h * 11 // 20} {w // 2} {h * 5 // 20} 300")
+    time.sleep(1)
+
+
+def screen():
+    m = re.findall(r"(\d+)x(\d+)", sh("wm size"))
+    return tuple(map(int, m[-1]))
+
+
+def density():
+    m = re.findall(r"(\d+)", sh("wm density"))
+    return int(m[-1]) / 160.0
+
+
+def type_into(id, value):
+    tap(id=id, wait=0.5)
+    sh("input keyevent KEYCODE_MOVE_END")
+    for _ in range(40):
+        sh("input keyevent KEYCODE_DEL")
+    sh("input text " + value.replace(" ", "%s"))
+    sh("input keyevent 111")
+    time.sleep(0.5)
+
+
+def top():
+    out = sh("dumpsys activity activities")
+    m = re.search(r"(topResumedActivity|mResumedActivity)[^\n]*?" + re.escape(PKG) + r"/([.\w]+)", out)
+    return m.group(2) if m else None
+
+
+def texts():
+    return [n["text"] for n in dump() if n["text"]]
+
+
+def has_text(t, contains=False, timeout=6):
+    end = time.time() + timeout
+    while True:
+        nodes = dump()
+        dismiss_anr(nodes)
+        for n in nodes:
+            if (contains and t in n["text"]) or n["text"] == t:
+                return True
+        if time.time() > end:
+            return False
+        time.sleep(0.5)
+
+
+def get_text(id):
+    n = find(dump(), id=id)
+    return n["text"] if n else None
+
+
+def shot(name):
+    with open(os.path.join(SHOTS, name + ".png"), "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+
+
+def launch(fresh=False):
+    if fresh:
+        sh(f"pm clear {PKG}")
+    sh(f"am force-stop {PKG}")
+    for _ in range(6):
+        sh(f"am start -W -n {PKG}/.LoginActivity")
+        time.sleep(3)
+        if top() in (".LoginActivity", ".MainActivity"):
+            return
+    print("  app did not come to the foreground")
+
+
+# ---------------------------------------------------------------- checks
+
+def check(name, ok, detail=""):
+    results.append(("PASS" if ok else "FAIL", name, detail))
+    print(("PASS  " if ok else "FAIL  ") + name + (f"  ({detail})" if detail and not ok else ""))
+    if not ok:
+        shot("fail-" + re.sub(r"\W+", "-", name.lower())[:40])
+        print("      on screen: " + " | ".join(texts()[:25]))
+    return ok
+
+
+def warn(msg):
+    warnings.append(msg)
+    print("WARN  " + msg)
+
+
+def seats_left():
+    t = get_text("seats") or ""
+    m = re.search(r"(\d+)\D+(\d+)", t)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def step(title):
+    print("\n== " + title)
+
+
+# ---------------------------------------------------------------- the journey
+
+def journey():
+    step("1. First launch")
+    launch(fresh=True)
+    check("app opens on the welcome screen", top() == ".LoginActivity")
+    check("headline and language button shown", has_text("Share the ride", contains=True) and has_text("English"))
+
+    step("2. Register, with every validation message")
+    tap(id="link_register")
+    check("register link opens Create account", top() == ".RegisterActivity")
+    tap(id="back")
+    check("back arrow returns to the welcome screen", top() == ".LoginActivity")
+    tap(id="link_register")
+    tap(id="btn_register")
+    check("empty name is rejected", has_text("Enter your name"))
+    type_into("name", "Journey Tester")
+    type_into("email", "journey@gmail.com")
+    type_into("password", "secret123")
+    type_into("confirm", "secret123")
+    tap(id="btn_register")
+    check("non-UTAR email is rejected", has_text("Use your UTAR email", contains=True))
+    type_into("email", "journey@1utar.my")
+    type_into("password", "123")
+    type_into("confirm", "123")
+    tap(id="btn_register")
+    check("short password is rejected", has_text("at least 6", contains=True))
+    type_into("password", "secret123")
+    type_into("confirm", "secret999")
+    tap(id="btn_register")
+    check("mismatched passwords are rejected", has_text("Passwords do not match"))
+    type_into("confirm", "secret123")
+    tap(id="btn_register", wait=3)
+    check("valid sign-up opens the app", top() == ".MainActivity")
+    check("greeting shows the first name", has_text("Journey Tester", contains=True))
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    check("Back from the app does not return to sign-up", top() != ".RegisterActivity")
+    launch()
+
+    step("3. Find and filter")
+    check("Find tab lists rides", find(dump(), id="route") is not None)
+    shot("j-find")
+    tap(text="Long trip")
+    nodes = dump()
+    check("Long trip filter shows rides or the empty message",
+          find(nodes, id="route") is not None or find(nodes, contains="No rides match") is not None)
+    tap(text="Commute")
+    tap(text="All")
+    tap(id="btn_swap")
+    check("swap button keeps the app running", top() == ".MainActivity")
+
+    step("4. Book, rate and cancel")
+    tap(id="route", wait=4)
+    check("tapping a ride opens its details", top() == ".RideDetailActivity")
+    before = seats_left()
+    check("ride shows seats left", before is not None, str(get_text("seats")))
+    tap(id="btn_book", wait=2)
+    check("booking shows the Seat booked pop-up", has_text("Seat booked!"))
+    shot("j-booked")
+    tap(id="popup_secondary")
+    check("button changes to Cancel booking", has_text("Cancel booking"))
+    after = seats_left()
+    check("one seat fewer after booking", before and after and after[0] == before[0] - 1, f"{before} -> {after}")
+    tap(id="btn_rate", wait=2)
+    check("Rate the driver pop-up opens", has_text("Rate", contains=True) and find(dump(), id="star5") is not None)
+    tap(id="star5", wait=1)
+    check("five stars says Excellent!", has_text("Excellent!"))
+    tap(id="popup_primary", wait=0.2)
+    check("rating shows the thank-you banner", has_text("Thanks for rating", timeout=3))
+    time.sleep(3)
+    tap(id="btn_book", wait=0.2)
+    check("cancelling shows the Booking cancelled banner", has_text("Booking cancelled", timeout=3))
+    time.sleep(3)
+    check("seat count goes back after cancelling", seats_left() == before, f"{seats_left()} vs {before}")
+    tap(id="btn_book", wait=2)
+    tap(id="popup_primary", wait=3)   # View my trips
+    check("View my trips opens My trips", top() == ".MainActivity" and has_text("My trips"))
+    check("booked ride is under Upcoming", has_text("Upcoming · 1") and has_text("BOOKED"))
+    tap(id="seg_past")
+    check("Past shows the empty message", has_text("No past trips yet."))
+    tap(id="seg_up")
+
+    step("5. Post a ride")
+    tap(id="tab_post", wait=2)
+    check("Post tab opens Offer a ride", has_text("Offer a ride"))
+    fare1 = get_text("estimate")
+    tap(id="btn_plus")
+    check("plus adds a seat", get_text("seat_count") == "4")
+    fare2 = get_text("estimate")
+    check("fare per seat drops with more seats", money(fare2) < money(fare1), f"{fare1} -> {fare2}")
+    for _ in range(5):
+        tap(id="btn_plus", wait=0.3)
+    check("seats stop at 6", get_text("seat_count") == "6")
+    for _ in range(8):
+        tap(id="btn_minus", wait=0.3)
+    check("seats stop at 1", get_text("seat_count") == "1")
+    tap(id="btn_plus", wait=0.3)
+    tap(text="More", wait=2)
+    check("More opens the date picker", has_text("Pick a day"))
+    tap(text="Today", wait=0.5)
+    tap(id="popup_primary")
+    tap(text="Other", wait=2)
+    check("Other opens the time picker", has_text("Departure time"))
+    tap(text="1", wait=0.3)
+    tap(text=":00", wait=0.3)
+    nodes = dump()
+    am = [n for n in nodes if n["text"] in ("AM", "am", "上午", "PG", "முற்பகல்")]
+    if am:
+        tap_xy(*centre(am[0]))
+        time.sleep(0.3)
+    tap(id="popup_primary")
+    tap(id="btn_post", wait=2)
+    if has_text("Pick a time in the future", timeout=2):
+        check("a time in the past is rejected", True)
+    else:
+        warn("could not test the past-time check (the clock may be just after 1 AM)")
+    tap(text="Tmrw", wait=0.5)
+    tap(id="btn_post", wait=1)
+    check("posting a ride shows the banner", has_text("Ride posted", timeout=20))
+    time.sleep(2)
+    check("posted ride is in My trips as You're driving", has_text("YOU'RE DRIVING") and has_text("Upcoming · 2"))
+    shot("j-trips")
+    nodes = dump()
+    driving = find(nodes, text="YOU'RE DRIVING")
+    if driving:
+        tap_xy(*centre(driving))
+        time.sleep(4)
+        check("driver does not see a Book button on their own ride", not has_text("Book seat", contains=True, timeout=1)
+              and find(dump(), id="btn_book") is None)
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+
+    step("6. Impact")
+    tap(id="tab_impact", wait=4)
+    check("Impact tab opens", has_text("Your impact"))
+    check("Impact counts the booked ride", get_text("v_rides") == "1", str(get_text("v_rides")))
+    shot("j-impact")
+
+    step("7. Profile")
+    tap(id="tab_search", wait=2)
+    tap(id="avatar", wait=2)
+    check("avatar opens My profile", has_text("My profile") and has_text("journey@1utar.my"))
+    tap(id="popup_secondary")
+    check("Close shuts the profile", not has_text("My profile", timeout=1))
+
+    step("8. Language")
+    for name, find_word, trips_title in [("Bahasa Melayu", "Cari", "Perjalanan saya"), ("தமிழ்", "தேடு", "என் பயணங்கள்"),
+                                        ("中文 (简体)", "找车", "我的行程")]:
+        tap(id="avatar", wait=2)
+        tap(id="profile_lang", wait=2)
+        tap(text=name, wait=4)
+        check(f"{name}: Find tab is translated", has_text(find_word))
+        tap(id="tab_trips", wait=2)
+        check(f"{name}: My trips is translated", has_text(trips_title))
+        tap(id="tab_search", wait=2)
+    launch()
+    check("language is kept after closing the app", has_text("找车"))
+    tap(id="avatar", wait=2)
+    tap(id="profile_lang", wait=2)
+    tap(text="English", wait=4)
+    check("back to English", has_text("Find"))
+
+    step("9. Log out and log in")
+    tap(id="avatar", wait=2)
+    tap(text="Log out", wait=3)
+    check("Log out returns to the welcome screen", top() == ".LoginActivity")
+    launch()
+    check("still logged out after reopening", top() == ".LoginActivity")
+    type_into("email", "journey@1utar.my")
+    type_into("password", "wrongpass")
+    tap(id="btn_login", wait=2)
+    check("wrong password is rejected", has_text("Wrong email or password"))
+    type_into("password", "secret123")
+    tap(id="btn_login", wait=3)
+    check("correct password logs in", top() == ".MainActivity")
+    tap(id="tab_trips", wait=2)
+    check("trips are still there after logging in again", has_text("Upcoming · 2"))
+
+    step("10. Guest mode")
+    tap(id="tab_search", wait=2)
+    tap(id="avatar", wait=2)
+    tap(text="Log out", wait=3)
+    tap(id="btn_guest", wait=3)
+    check("guest opens the app", top() == ".MainActivity")
+    check("guest avatar shows G", get_text("avatar") == "G")
+    tap(id="tab_post", wait=2)
+    tap(id="btn_post", wait=2)
+    check("guest posting asks to log in", has_text("Guest mode"))
+    tap(id="popup_secondary")
+    tap(id="tab_search", wait=2)
+    tap(id="route", wait=4)
+    tap(id="btn_book", wait=2)
+    check("guest booking asks to log in", has_text("Guest mode"))
+    tap(id="popup_primary", wait=3)
+    check("Log in in the guest pop-up opens the welcome screen", top() == ".LoginActivity")
+
+
+def money(t):
+    m = re.search(r"([\d.]+)", t or "")
+    return float(m.group(1)) if m else -1
+
+
+# ---------------------------------------------------------------- UI checks
+
+def ui_audit(screen_name):
+    """Touch targets under 40dp, clickable views with no label, and text that runs off screen."""
+    nodes = dump()
+    w, h = screen()
+    dp = density()
+    labels = {}
+    for i, n in enumerate(nodes):
+        if n["pkg"] != PKG:
+            continue
+        a, b, c, d = n["bounds"]
+        if n["text"] and (a < 0 or c > w + 1):
+            warn(f"[{screen_name}] text runs off screen: '{n['text'][:30]}'")
+        if not n["clickable"] or c - a <= 0:
+            continue
+        if (d - b) < 40 * dp or (c - a) < 40 * dp:
+            warn(f"[{screen_name}] small touch target {int((c - a) / dp)}x{int((d - b) / dp)}dp: "
+                 f"{n['id'] or n['text'] or n['desc'] or n['cls']}")
+        # a clickable view needs a label: its own text/description, or text inside it
+        inner = [m for m in nodes if m is not n and m["text"] and inside(m["bounds"], n["bounds"])]
+        if not n["text"] and not n["desc"] and not inner:
+            warn(f"[{screen_name}] clickable view has no text or description: {n['id'] or n['cls']}")
+
+
+def inside(x, y):
+    return x[0] >= y[0] and x[1] >= y[1] and x[2] <= y[2] and x[3] <= y[3]
+
+
+def ui_tour():
+    step("11. UI check of every main screen in all four languages")
+    launch(fresh=True)
+    tap(id="link_register", wait=2)
+    type_into("name", "UI Check")
+    type_into("email", "ui.check@1utar.my")
+    type_into("password", "secret123")
+    type_into("confirm", "secret123")
+    tap(id="btn_register", wait=3)
+    for code, name in [("en", "English"), ("ms", "Bahasa Melayu"), ("ta", "தமிழ்"), ("zh", "中文 (简体)")]:
+        if code != "en":
+            tap(id="tab_search", wait=2)
+            tap(id="avatar", wait=2)
+            tap(id="profile_lang", wait=2)
+            tap(text=name, wait=4)
+        for tab in ["tab_search", "tab_post", "tab_trips", "tab_impact"]:
+            tap(id=tab, wait=3)
+            ui_audit(f"{code}/{tab}")
+            shot(f"ui-{code}-{tab.replace('tab_', '')}")
+        tap(id="tab_search", wait=2)
+        tap(id="route", wait=5)
+        ui_audit(f"{code}/ride")
+        shot(f"ui-{code}-ride")
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+    tap(id="avatar", wait=2)
+    tap(id="profile_lang", wait=2)
+    tap(text="English", wait=4)
+    tap(id="avatar", wait=2)
+    tap(text="Log out", wait=3)
+    ui_audit("en/login")
+
+
+# ---------------------------------------------------------------- monkey
+
+def monkey():
+    step("12. Monkey: 2000 random taps and swipes inside UniRide")
+    launch()
+    tap(id="btn_guest", wait=3)
+    out = adb("shell", "monkey", "-p", PKG, "--throttle", "120", "--pct-syskeys", "0", "--pct-appswitch", "0",
+              "-s", "42", "-v", "2000", timeout=900)
+    crashed = "// CRASH" in out or "// NOT RESPONDING" in out
+    check("monkey finished without a crash or freeze", not crashed and "Monkey finished" in out,
+          "\n".join(l for l in out.splitlines() if "CRASH" in l or "NOT RESPONDING" in l or "Exception" in l)[:800])
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    adb("install", "-r", APK, timeout=300)
+    sh("settings put secure show_ime_with_hard_keyboard 0")
+    sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
+    adb("logcat", "-c")
+    for part in (journey, ui_tour, monkey):
+        try:
+            part()
+        except Exception as e:  # keep going so one broken step does not hide the rest
+            check(f"{part.__name__} ran to the end", False, repr(e))
+
+    step("Crashes in Logcat")
+    log = adb("logcat", "-d", "-b", "crash", "-b", "main", timeout=120)
+    fatal = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or (PKG in l and "AndroidRuntime" in l)]
+    check("no crash in Logcat", not fatal)
+    if fatal:
+        i = log.find("FATAL EXCEPTION")
+        print(log[i:i + 3000])
+
+    fails = [r for r in results if r[0] == "FAIL"]
+    print(f"\n{len(results) - len(fails)} passed, {len(fails)} failed, {len(warnings)} UI warnings")
+    for r in fails:
+        print(f"  FAIL  {r[1]}  {r[2]}")
+    # One line per distinct warning, so the summary stays short.
+    for w in sorted(set(re.sub(r"^\[[^\]]+\] ", "", x) for x in warnings)):
+        print("  WARN  " + w)
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

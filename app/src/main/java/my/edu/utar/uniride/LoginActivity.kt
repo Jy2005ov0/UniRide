@@ -24,7 +24,7 @@ class LoginActivity : BaseActivity() {
         findViewById<TextView>(R.id.headline).text =
             Fx.highlight(getString(R.string.headline), getString(R.string.headline_highlight), getColor(R.color.lime))
         findViewById<TextView>(R.id.link_register).text =
-            Fx.highlight(getString(R.string.no_account), getString(R.string.no_account_action), getColor(R.color.lime))
+            Fx.highlight(getString(R.string.no_account), getString(R.string.no_account_action), getColor(R.color.emerald_dark))
 
         val lang = findViewById<TextView>(R.id.btn_language)
         lang.text = Lang.name(this)
