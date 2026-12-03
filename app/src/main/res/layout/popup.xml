@@ -8,6 +8,7 @@
     android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="28dp" android:paddingBottom="20dp">
 
     <FrameLayout
+        android:id="@+id/popup_badge"
         android:layout_width="76dp" android:layout_height="76dp"
         android:background="@drawable/bg_popup_badge">
         <ImageView

@@ -67,20 +67,4 @@
         </ScrollView>
     </LinearLayout>
 
-    <FrameLayout
-        android:id="@+id/success"
-        android:layout_width="match_parent" android:layout_height="match_parent"
-        android:background="#E6FFFFFF" android:visibility="gone" android:clickable="true">
-        <LinearLayout
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="center" android:gravity="center_horizontal" android:orientation="vertical">
-            <my.edu.utar.uniride.CheckView
-                android:id="@+id/check"
-                android:layout_width="120dp" android:layout_height="120dp" />
-            <TextView android:id="@+id/success_text"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:text="@string/booked_ok"
-                android:textColor="@color/teal_dark" android:textSize="20sp" android:textStyle="bold" />
-        </LinearLayout>
-    </FrameLayout>
 </FrameLayout>

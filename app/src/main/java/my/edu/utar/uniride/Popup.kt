@@ -37,13 +37,22 @@ object Popup {
         primary: Int,
         onPrimary: (() -> Unit)? = null,
         secondary: Int? = null,
-        content: View? = null
+        content: View? = null,
+        badge: View? = null
     ): Dialog {
         val dialog = Dialog(activity)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val card = LayoutInflater.from(activity).inflate(R.layout.popup, null)
 
         card.findViewById<ImageView>(R.id.popup_icon).setImageResource(icon)
+        if (badge != null) {
+            // Replace the round icon with a custom view, such as the animated tick.
+            card.findViewById<FrameLayout>(R.id.popup_badge).apply {
+                background = null
+                removeAllViews()
+                addView(badge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            }
+        }
         card.findViewById<TextView>(R.id.popup_title).text = title
         if (message != null) {
             card.findViewById<TextView>(R.id.popup_message).apply {
@@ -155,6 +164,31 @@ object Popup {
         }
         paint(-1)
         setPrimaryEnabled(dialog, chosen > 0)
+    }
+
+    /**
+     * Booking confirmed: the tick draws itself, then a ticket card shows the ride.
+     * [onTrips] runs when the user taps "View my trips".
+     */
+    fun booked(activity: Activity, ride: Ride, onTrips: () -> Unit) {
+        val content = LayoutInflater.from(activity).inflate(R.layout.popup_ticket, null)
+        content.findViewById<TextView>(R.id.ticket_route).text = ride.origin + " → " + ride.dest
+        content.findViewById<TextView>(R.id.ticket_time).text = Rules.whenText(ride.departMs)
+        content.findViewById<TextView>(R.id.ticket_driver).text = Fx.driverText(activity, ride)
+        content.findViewById<TextView>(R.id.ticket_price).text = Rules.rm(ride.rateCents)
+        val check = CheckView(activity)
+        show(
+            activity,
+            icon = R.drawable.ic_check,
+            title = activity.getString(R.string.booked_title),
+            message = activity.getString(R.string.booked_message),
+            primary = R.string.view_trips,
+            onPrimary = onTrips,
+            secondary = R.string.done,
+            content = content,
+            badge = check
+        )
+        check.play()
     }
 
     /** Profile pop-up: name, UTAR email and the verified badge. */

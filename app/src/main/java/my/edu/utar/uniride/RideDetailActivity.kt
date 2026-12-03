@@ -58,7 +58,6 @@ class RideDetailActivity : Activity() {
         btnNav.setOnClickListener { navigate() }
         Fx.pressable(findViewById(R.id.btn_rate))
         findViewById<Button>(R.id.btn_rate).setOnClickListener { rateDriver() }
-        findViewById<View>(R.id.success).setOnClickListener { finish() }
 
         refreshRide()
         loadRoute()
@@ -101,18 +100,20 @@ class RideDetailActivity : Activity() {
         findViewById<View>(R.id.error).visibility = View.GONE
         if (db.activeBookingId(ride.id, uid) != 0L) {
             db.cancel(ride.id, uid)
-            findViewById<TextView>(R.id.success_text).setText(R.string.cancelled_ok)
             refreshRide()
+            Popup.banner(this, R.string.cancelled_ok)
             return
         }
         when (db.book(ride.id, uid)) {
             0 -> {
                 refreshRide()
-                findViewById<TextView>(R.id.success_text).setText(R.string.booked_ok)
-                val overlay = findViewById<View>(R.id.success)
-                overlay.visibility = View.VISIBLE
-                Fx.crossfade(overlay)
-                findViewById<CheckView>(R.id.check).play()
+                Popup.booked(this, ride) {
+                    val trips = Intent(this, MainActivity::class.java)
+                    trips.putExtra("tab", 2)
+                    trips.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    startActivity(trips)
+                    finish()
+                }
             }
             1 -> showError(R.string.err_full)
             2 -> showError(R.string.err_already)
