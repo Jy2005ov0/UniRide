@@ -71,8 +71,11 @@ shot 09-trips 3
 tap_id route
 sleep 8
 tap_id btn_rate
-shot 10-rate 2
-adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_id star4
+shot 10-rate 1
+tap_id popup_primary
+shot 10b-rated 0
+sleep 3
 adb shell input keyevent KEYCODE_BACK; sleep 2
 
 tap_id tab_impact

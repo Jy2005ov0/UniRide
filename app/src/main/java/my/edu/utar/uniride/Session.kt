@@ -1,7 +1,6 @@
 package my.edu.utar.uniride
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 
@@ -15,19 +14,22 @@ object Session {
 
     fun isGuest(ctx: Context): Boolean = userId(ctx) == GUEST
 
-    /** Returns true for a real account. For a guest it shows a sign-up prompt and returns false. */
+    /** Returns true for a real account. For a guest it shows a log-in pop-up and returns false. */
     fun requireAccount(activity: Activity): Boolean {
         if (!isGuest(activity)) return true
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.guest_title)
-            .setMessage(R.string.guest_need)
-            .setPositiveButton(R.string.login) { _, _ ->
+        Popup.show(
+            activity,
+            icon = R.drawable.ic_lock,
+            title = activity.getString(R.string.guest_title),
+            message = activity.getString(R.string.guest_need),
+            primary = R.string.login,
+            onPrimary = {
                 clear(activity)
                 activity.startActivity(Intent(activity, LoginActivity::class.java))
                 activity.finishAffinity()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+            },
+            secondary = R.string.not_now
+        )
         return false
     }
 

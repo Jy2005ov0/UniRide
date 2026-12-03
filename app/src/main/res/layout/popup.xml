@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UniRide pop-up: icon badge, title, message, optional extra content and buttons. Built by Popup.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/popup_card"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup" android:elevation="12dp"
+    android:gravity="center_horizontal" android:orientation="vertical"
+    android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="28dp" android:paddingBottom="20dp">
+
+    <FrameLayout
+        android:layout_width="76dp" android:layout_height="76dp"
+        android:background="@drawable/bg_popup_badge">
+        <ImageView
+            android:id="@+id/popup_icon"
+            android:layout_width="30dp" android:layout_height="30dp"
+            android:layout_gravity="center" android:importantForAccessibility="no" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/popup_title"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:gravity="center"
+        android:textColor="@color/teal_dark" android:textSize="21sp" android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/popup_message"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:gravity="center" android:lineSpacingExtra="3dp"
+        android:textColor="@color/text_secondary" android:textSize="14sp" android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/popup_content"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/popup_primary" style="@style/BtnPrimary"
+        android:layout_marginTop="22dp" />
+
+    <Button
+        android:id="@+id/popup_secondary" style="@style/BtnPrimary"
+        android:layout_height="46dp" android:layout_marginTop="6dp"
+        android:background="@drawable/bg_btn_text" android:textColor="@color/text_secondary"
+        android:textStyle="normal" android:visibility="gone" />
+</LinearLayout>

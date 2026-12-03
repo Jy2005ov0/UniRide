@@ -13,7 +13,6 @@ import android.widget.Button
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import java.util.Calendar
 
 /** Post a ride. The fixed rate is previewed live, and the real road distance comes from OSRM on submit. */
@@ -118,7 +117,7 @@ class PostFragment : Fragment() {
             Db(activity).postRide(Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km)
             btnPost.isEnabled = true
             btnPost.setText(R.string.post_ride)
-            Toast.makeText(activity, R.string.posted_ok, Toast.LENGTH_SHORT).show()
+            Popup.banner(activity, R.string.posted_ok)
             (activity as MainActivity).select(2)
         }
     }

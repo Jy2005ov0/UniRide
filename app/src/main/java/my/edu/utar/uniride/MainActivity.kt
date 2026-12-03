@@ -34,11 +34,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.hello).text = getString(R.string.hello, user.name)
         if (guest) findViewById<TextView>(R.id.btn_logout).setText(R.string.login)
         if (!guest) findViewById<TextView>(R.id.hello).setOnClickListener {
-            android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.profile_title)
-                .setMessage(user.name + "\n" + user.email + "\n" + getString(R.string.verified))
-                .setPositiveButton(R.string.close, null)
-                .show()
+            Popup.profile(this, user)
         }
         findViewById<TextView>(R.id.btn_logout).setOnClickListener {
             Session.clear(this)
