@@ -73,8 +73,8 @@ sleep 8
 tap_id btn_rate
 tap_id star4
 shot 10-rate 1
-tap_id popup_primary
-shot 10b-rated 0
+adb shell input tap $(centre resource-id "$PKG:id/popup_primary")
+shot 10b-rated 0.8   # the banner stays for about 2 seconds
 sleep 3
 adb shell input keyevent KEYCODE_BACK; sleep 2
 
