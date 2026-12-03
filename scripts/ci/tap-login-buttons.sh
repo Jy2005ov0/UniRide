@@ -10,6 +10,9 @@ FAILS=0
 adb install -r "$APK" >/dev/null
 # Keep the on-screen keyboard from covering the buttons while typing.
 adb shell settings put secure show_ime_with_hard_keyboard 0
+# Switch off the on-screen keyboards so they never cover buttons; "input text" still types.
+# (Closing the keyboard with ESC is not safe: on Android 8 ESC acts as Back.)
+for ime in $(adb shell ime list -s | tr -d '\r'); do adb shell ime disable "$ime" >/dev/null; done
 
 top() {   # name of the resumed activity, e.g. .MainActivity
   adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' \
@@ -50,9 +53,6 @@ for n in re.finditer(r"<node [^>]*>", xml):
 scroll_down() {
   local w h
   read -r w h < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
-  # ESC closes the on-screen keyboard. Only send it when the keyboard is open:
-  # on Android 8, ESC otherwise acts as Back and closes the app.
-  adb shell dumpsys input_method | grep -qE 'mInputShown=true|mIsInputViewShown=true|mShowRequested=true' && adb shell input keyevent 111
   sleep 1
   # Swipe in the top half only, so it never lands on a keyboard (swipe-typing).
   adb shell input swipe $((w / 2)) $((h * 9 / 20)) $((w / 2)) $((h / 10)) 300
