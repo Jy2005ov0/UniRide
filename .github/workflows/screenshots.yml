@@ -21,7 +21,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug)  # retry once if a download fails
       - name: Take screenshots on emulator
         uses: reactivecircus/android-emulator-runner@v2.33.0
         with:

@@ -115,10 +115,9 @@ def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
 
 def hide_keyboard():
     """Close the on-screen keyboard. Only when it is open: on Android 8 ESC otherwise acts as Back."""
-    state = sh("dumpsys input_method")
-    if any(k in state for k in ("mInputShown=true", "mIsInputViewShown=true", "mShowRequested=true")):
-        sh("input keyevent 111")
-        time.sleep(0.5)
+    # The on-screen keyboards are switched off in main(), so there is nothing to close.
+    # (Pressing ESC is not safe: on Android 8 it acts as Back.)
+    return
 
 
 def in_app():
@@ -512,6 +511,9 @@ def monkey():
 def main():
     adb("install", "-r", APK, timeout=300)
     sh("settings put secure show_ime_with_hard_keyboard 0")
+    # Switch off the on-screen keyboards so they never cover buttons. "input text" still types.
+    for ime in sh("ime list -s").split():
+        sh("ime disable " + ime)
     sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
     adb("logcat", "-c")
     for part in (journey, ui_tour, monkey):

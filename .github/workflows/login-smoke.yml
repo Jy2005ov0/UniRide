@@ -31,7 +31,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug)  # retry once if a download fails
 
       - name: Tap login buttons on emulator
         uses: reactivecircus/android-emulator-runner@v2.33.0
