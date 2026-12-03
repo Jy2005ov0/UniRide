@@ -72,6 +72,12 @@ shot 07-booked 2
 tap_id success
 tap_id tab_post
 shot 08-post 3
+tap_id btn_date
+shot 08b-date-picker 1
+tap_id popup_primary
+tap_id btn_time
+shot 08c-time-picker 1
+tap_id popup_primary
 
 tap_id tab_trips
 shot 09-trips 3
