@@ -27,36 +27,43 @@ Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
 | Log in | Create account | Campus email check |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/01-login.png" width="240" alt="Login screen"> | <img src="docs/screenshots/02-register.png" width="240" alt="Register screen"> | <img src="docs/screenshots/03-register-error.png" width="240" alt="Register error for non-UTAR email"> |
-| The app logo and name sit at the top, with email and password fields below. **Log in** is the filled button, **Continue as guest** the outlined one, and the link at the bottom opens sign-up. | Four fields: full name, UTAR email, password and confirm password. **Already registered? Log in** goes back. | A non-UTAR email such as `@gmail.com` is rejected with a red message under the fields, and the button shakes. Only `@1utar.my` and `@utar.edu.my` are accepted. |
+| A dark welcome screen with a route illustration and the headline *Share the ride to campus.* The language button sits next to the name. Below, on a cream sheet: email and password, **Log in**, **Continue as guest**, and the sign-up link. | A back arrow, a short note on why a UTAR email is needed, and the fields grouped under **About you** and **Password**. | A non-UTAR email such as `@gmail.com` is rejected with a red message under the fields, and the button shakes. Only `@1utar.my` and `@utar.edu.my` are accepted. |
 
 ### 2. Finding, booking and rating a ride
 
 | Find tab | Filter: Commute | Ride details and map |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/04-find.png" width="240" alt="Find rides list"> | <img src="docs/screenshots/05-find-commute.png" width="240" alt="Find rides filtered to commute"> | <img src="docs/screenshots/06-ride-detail.png" width="240" alt="Ride detail with map"> |
-| The header shows **UniRide**, a greeting and **Log out**. Below are the **From** and **To** dropdowns and the **All / Commute / Long trip** chips. Each ride card shows the route, time, driver and ★ rating, and seats left, with the price per seat on the right. The bottom bar switches between the four tabs. | Tapping a chip filters the list straight away. Commute rides are 30 km or less, and long trips are over 30 km. | The top half is an OpenStreetMap map with the route and start/end markers. Below are the route, time, driver, distance and time, price per seat, a seat bar, **Book this seat** and **Navigate with live traffic** (opens Google Maps). Here the OSRM request failed, so the app shows its offline straight-line estimate. |
+| A greeting that follows the time of day, with your initials on the right (tap them for your profile). The **From / To** card has a swap button. The next ride to leave is the dark card with a **Leaving in** countdown; the others show the driver's initials, ★ rating, seat bars and the price per seat. The floating bar switches tabs. | Tapping a chip filters the list straight away. Commute rides are 30 km or less, and long trips are over 30 km. | A full-height OpenStreetMap map with the route, and a sheet on top: the route as a timeline with leave and arrive times, the driver card (verified tag, ★ rating, rides given, navigate button that opens Google Maps), seat bars and the price. Here the OSRM request failed, so the app shows its offline straight-line estimate. |
 
 | Seat booked | Rate the driver | Rating saved |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/07-booked.png" width="240" alt="Seat booked pop-up with ticket"> | <img src="docs/screenshots/10-rate.png" width="240" alt="Rate the driver pop-up with stars"> | <img src="docs/screenshots/10b-rated.png" width="240" alt="Thanks for rating banner"> |
-| The **Seat booked!** pop-up: the tick draws itself in the badge, and a ticket card shows the route, time, driver and price per seat. **View my trips** jumps to the My Trips tab; **Done** stays on the ride, which now shows **Cancel booking**. | Once a seat is booked, **Rate the driver** opens a pop-up with five big stars. The stars bounce when tapped, a label says *Poor* to *Excellent!*, and **Submit rating** stays faded until a star is picked. | After submitting, a teal **Thanks for rating** banner slides in from the top and leaves by itself. The driver's average rating updates straight away (here ★4.3). Cancelling a booking shows the same banner style. |
+| The **Seat booked!** pop-up: the tick draws itself in the badge, and a ticket card shows the route, time, driver and price per seat. **View my trips** jumps to the My Trips tab; **Done** stays on the ride, which now shows **Cancel booking**. | Once a seat is booked, **Rate the driver** opens a pop-up with five big stars. The stars bounce when tapped, a label says *Poor* to *Excellent!*, and **Submit rating** stays faded until a star is picked. | After submitting, a dark **Thanks for rating** banner slides in from the top and leaves by itself. The driver's average rating updates straight away (here ★4.3). Cancelling a booking shows the same banner style. |
 
 | Guest mode | Profile |
 |:---:|:---:|
 | <img src="docs/screenshots/13-guest-prompt.png" width="240" alt="Guest mode pop-up"> | <img src="docs/screenshots/12-profile.png" width="240" alt="Profile pop-up"> |
-| Guests can browse rides and maps. Booking, posting or rating opens the **Guest mode** pop-up with a lock badge, **Log in** and **Not now**. | Tapping **Hi, &lt;name&gt;** opens **My profile**: name, email card and a **Verified UTAR student** badge. |
+| Guests can browse rides and maps. Booking, posting or rating opens the **Guest mode** pop-up with a lock badge, **Log in** and **Not now**. | Tapping your initials opens **My profile**: name, email, a **Verified UTAR student** badge, the **Language** row and **Log out**. |
 
 ### 3. Offering a ride, trips and impact
 
 | Post tab | Pick a day | Departure time |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/08-post.png" width="240" alt="Offer a ride form"> | <img src="docs/screenshots/08b-date-picker.png" width="240" alt="Date picker pop-up"> | <img src="docs/screenshots/08c-time-picker.png" width="240" alt="Time picker pop-up"> |
-| **Offer a ride:** From and To dropdowns, date and time buttons and a seat slider. The box below previews the distance and fair rate live, with the formula underneath. **Post ride** saves it using the real road distance from OSRM, then a **Ride posted** banner slides in. | The date button opens a three-week grid starting today. Each cell shows the weekday and date, **Today** has a light outline, the chosen day fills teal and the full date shows above the grid. | The time button opens a big live time display with hour buttons 1–12, minutes in steps of 15 and an AM/PM switch. |
+| **Offer a ride:** the route card, a strip of the next five days, common departure times, and a seat stepper. The lime box shows the distance and fair rate live, with the formula. **Post ride** saves it using the real road distance from OSRM, then a **Ride posted** banner slides in. | **More** in the day strip opens a three-week grid starting today. Each cell shows the weekday and date, **Today** has an outline, the chosen day fills dark and the full date shows above the grid. | **Other** at the end of the time chips opens a big live time display with hour buttons 1–12, minutes in steps of 15 and an AM/PM switch. |
 
 | My Trips tab | Impact tab |
 |:---:|:---:|
 | <img src="docs/screenshots/09-trips.png" width="240" alt="My trips list"> | <img src="docs/screenshots/11-impact.png" width="240" alt="Impact dashboard"> |
-| Your booked rides (tagged **Booked**) and the rides you post (tagged **You are driving**) in one list, read from the phone so it works offline. | Four cards with numbers that count up: rides shared, kilometres shared, CO₂ avoided (kg) and money saved vs driving alone (RM), with the SDG 11 note at the bottom. |
+| Your trips as tickets, split into **Upcoming** and **Past**. Booked rides are white with a countdown; rides you drive are dark and show how many riders joined and how much of the fuel cost they cover. Read from the phone, so it works offline. | A dark dashboard: a ring of CO₂ saved against a 5 kg goal, tiles that count up (rides shared, km shared, money saved), a bar chart of the last four weeks, and the SDG 11 note. |
+
+### 4. Language
+
+| Choose language | Find tab in Chinese |
+|:---:|:---:|
+| <img src="docs/screenshots/14-language.png" width="240" alt="Choose language pop-up"> | <img src="docs/screenshots/15-find-chinese.png" width="240" alt="Find tab in Chinese"> |
+| English, 中文 (简体), Bahasa Melayu and தமிழ், each written in its own language, with a tick on the one in use. Open it from the profile or from the button on the welcome screen. | The screen reloads in the new language straight away, and the choice is kept between launches. Dates and times follow the language too; place names stay in English to match the map. |
 
 ---
 
@@ -67,12 +74,14 @@ Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
 - **Secure log-in.** Passwords are never stored in plain text. Each one is hashed with PBKDF2-HMAC-SHA256 (10,000 iterations) and a random 16-byte salt.
 - **Remembered session.** You stay logged in between launches (SharedPreferences) until you tap **Log out**.
 - **Guest mode.** Tap **Continue as guest** to browse rides without an account. Booking, posting and rating show a prompt to log in.
-- **Profile.** Tap the greeting at the top to see your name, email and verified status.
+- **Profile.** Tap your initials at the top to see your name, email and verified status, change the language or log out.
+- **Four languages.** English, Chinese (Simplified), Malay and Tamil. The choice is saved and every screen, pop-up, date and time follows it.
 
 ### Find a ride (Find tab)
 - See all upcoming rides from other users, soonest first.
 - Filter by **From** and **To** place, and by ride type: **All**, **Commute** (30 km or less) or **Long trip** (over 30 km).
-- Each card shows the route, departure time, driver name and rating (★), seats left and the price per seat.
+- The next ride to leave is highlighted with a countdown. Each card shows the route, departure time, driver and rating (★), seat bars and the price per seat.
+- The swap button flips **From** and **To**.
 
 ### Ride details
 - **Route map** on OpenStreetMap (osmdroid), showing the real road route drawn from the OSRM routing service, with start and end markers.
@@ -83,7 +92,7 @@ Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
 - **Works offline.** Without internet, the app shows a straight-line estimate instead of the OSRM route.
 
 ### Post a ride (Post tab)
-- Choose the start, destination, date, time and number of seats (1–6). Date and time use UniRide's own pickers: a three-week day grid and quick hour/minute buttons.
+- Choose the start, destination, day, time and number of seats (1–6). Tap a day in the strip and a common time, or use **More** and **Other** for UniRide's own pickers: a three-week day grid and quick hour/minute buttons.
 - A **fair rate** is previewed live while you change the options:
 
   ```
@@ -94,11 +103,11 @@ Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
 - Checks that the two places are different and the time is in the future.
 
 ### My Trips tab
-- Lists the rides you booked and the rides you posted, labelled **Booked** or **You are driving**.
+- Tickets for the rides you booked and the rides you drive, split into **Upcoming** and **Past**, with a countdown to the next one.
 - Read from the phone's SQLite database, so it **works without internet**.
 
 ### Impact tab
-Your personal sustainability dashboard, with animated counters for:
+Your personal sustainability dashboard: a ring of CO₂ saved against a 5 kg goal, a chart of CO₂ saved per week over the last four weeks, and animated counters for:
 - **Rides shared**
 - **Kilometres shared**
 - **CO₂ avoided (kg)**, estimated at 0.17 kg CO₂ per car-km avoided
@@ -118,10 +127,15 @@ Your personal sustainability dashboard, with animated counters for:
 
 ## Design
 
+UniRide uses one look throughout: deep forest ink `#0F1F1A`, emerald `#12A06E` and lime `#D4F26A` on a warm
+cream `#F4F3EC`, with the [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) font
+(SIL Open Font License, bundled in `res/font`, licence in `docs/licenses`). Cards have large rounded corners,
+the tab bar floats above the content, and the selected tab becomes a lime pill.
+
 All pop-ups use one UniRide style instead of the plain system dialogs (`Popup.kt`, `Pickers.kt`):
-a rounded white card that pops in with a small bounce, a teal icon badge, a centred title and message,
-the app's own teal buttons, and a quieter text button for *Not now* / *Cancel*. Short confirmations
-(**Ride posted**, **Thanks for rating**, **Booking cancelled**) slide in as a teal banner at the top instead
+a rounded white card that pops in with a small bounce, an emerald icon badge, a centred title and message,
+the app's own buttons, and a quieter text button for *Not now* / *Cancel*. Short confirmations
+(**Ride posted**, **Thanks for rating**, **Booking cancelled**) slide in as a dark banner at the top instead
 of the grey system toast. They stay on screen for 2 seconds even when the phone's animations are turned off.
 
 ## Tech stack
@@ -139,17 +153,19 @@ of the grey system toast. They stay on screen for 2 seconds even when the phone'
 app/src/main/java/my/edu/utar/uniride/
 ├── LoginActivity.kt       Log in, guest mode, link to register
 ├── RegisterActivity.kt    Sign-up with campus email check
-├── MainActivity.kt        Hosts the four tabs, plus log out
+├── MainActivity.kt        Hosts the four tabs, greeting header and profile
 ├── SearchFragment.kt      Find tab: list of rides and filters
 ├── PostFragment.kt        Post tab: offer a ride, live rate preview
 ├── TripsFragment.kt       My Trips tab: bookings and posted rides
 ├── ImpactFragment.kt      Impact tab: CO₂ and savings dashboard
 ├── RideDetailActivity.kt  Map, book or cancel, rate, navigate
-├── RideAdapter.kt         Ride cards in the lists
+├── RideAdapter.kt         Ride cards (Find) and trip tickets (My Trips)
+├── Charts.kt              Impact ring and weekly bar chart
 ├── Db.kt                  SQLite: users, rides, bookings, ratings, demo data
 ├── Osrm.kt                REST client for the OSRM routing API
 ├── Session.kt             Logged-in user and guest handling
-├── Popup.kt               UniRide pop-ups: guest, profile, rating, booked, banner
+├── Popup.kt               UniRide pop-ups: guest, profile, language, rating, booked, banner
+├── Lang.kt                Language setting (English, Chinese, Malay, Tamil)
 ├── Pickers.kt             Day-grid date picker and quick time picker
 ├── Models.kt              Data classes, rate rules, campus places
 └── Fx.kt                  Animations: press, shake, stagger, count-up, tick
