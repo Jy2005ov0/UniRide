@@ -46,7 +46,7 @@ class MainActivity : Activity() {
             Fx.pressable(tab)
             tab.setOnClickListener { select(i) }
         }
-        select(savedInstanceState?.getInt("tab") ?: 0)
+        select(savedInstanceState?.getInt("tab") ?: intent.getIntExtra("tab", 0))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

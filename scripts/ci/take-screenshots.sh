@@ -68,8 +68,8 @@ tap_id route
 shot 06-ride-detail 12
 
 tap_id btn_book
-shot 07-booked 2
-tap_id success
+shot 07-booked 1
+tap_id popup_primary   # View my trips
 tap_id tab_post
 shot 08-post 3
 tap_id btn_date

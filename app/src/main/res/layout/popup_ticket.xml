@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ride summary shown inside the "Seat booked" pop-up, styled like a ticket. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="16dp" android:background="@drawable/bg_card"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/ticket_route"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+            <TextView
+                android:id="@+id/ticket_time"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textColor="@color/text_secondary" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <!-- dashed tear line -->
+    <View
+        android:layout_width="match_parent" android:layout_height="2dp"
+        android:layout_marginStart="10dp" android:layout_marginEnd="10dp"
+        android:background="@drawable/line_dashed" android:layerType="software" />
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+        <TextView
+            android:id="@+id/ticket_driver"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="@color/text_secondary" android:textSize="13sp" />
+        <TextView
+            android:id="@+id/ticket_price"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:background="@drawable/bg_price"
+            android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+            android:textColor="@color/teal_dark" android:textSize="15sp" android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="6dp" android:text="@string/per_seat"
+            android:textColor="@color/text_secondary" android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -91,4 +91,8 @@
     <string name="hour">Hour</string>
     <string name="minute">Minute</string>
     <string name="done">Done</string>
+    <string name="booked_title">Seat booked!</string>
+    <string name="booked_message">Your seat is saved in My Trips, so you can see it even without internet.</string>
+    <string name="view_trips">View my trips</string>
+    <string name="per_seat">per seat</string>
 </resources>
