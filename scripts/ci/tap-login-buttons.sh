@@ -74,8 +74,14 @@ type_into() {  # tap the field showing hint/text $1 and type $2
 fresh_start() {
   adb shell pm clear $PKG >/dev/null
   adb logcat -c
-  adb shell am start -W -n $PKG/.LoginActivity >/dev/null
-  sleep 3
+  # A cold emulator can take a while to bring the app up: wait for the login screen.
+  local i
+  for i in 1 2 3 4 5 6; do
+    adb shell am start -W -n $PKG/.LoginActivity >/dev/null
+    sleep 3
+    [ "$(top)" = ".LoginActivity" ] && return
+    echo "  login screen not up yet, retrying"
+  done
 }
 
 check() {      # check NAME EXPECTED_ACTIVITY
