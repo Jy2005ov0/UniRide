@@ -75,6 +75,7 @@
                 android:text="@string/guest_btn" />
             <TextView
                 android:id="@+id/link_register"
+                android:minHeight="48dp" android:gravity="center"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal" android:layout_marginTop="16dp" android:padding="8dp"
                 android:text="@string/no_account" android:textColor="@color/text_secondary" android:textSize="14sp" />

@@ -113,9 +113,22 @@ def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
     return False
 
 
+def hide_keyboard():
+    """Close the on-screen keyboard. Only when it is open: on Android 8 ESC otherwise acts as Back."""
+    if "mInputShown=true" in sh("dumpsys input_method"):
+        sh("input keyevent 111")
+        time.sleep(0.5)
+
+
+def in_app():
+    return PKG in sh("dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'")
+
+
 def swipe_up():
     w, h = screen()
-    sh("input keyevent 111")  # ESC closes the keyboard
+    hide_keyboard()
+    if not in_app():
+        return
     sh(f"input swipe {w // 2} {h * 11 // 20} {w // 2} {h * 5 // 20} 300")
     time.sleep(1)
 
@@ -136,7 +149,7 @@ def type_into(id, value):
     for _ in range(40):
         sh("input keyevent KEYCODE_DEL")
     sh("input text " + value.replace(" ", "%s"))
-    sh("input keyevent 111")
+    hide_keyboard()
     time.sleep(0.5)
 
 
@@ -224,7 +237,10 @@ def journey():
     check("register link opens Create account", top() == ".RegisterActivity")
     tap(id="back")
     check("back arrow returns to the welcome screen", top() == ".LoginActivity")
-    tap(id="link_register")
+    for _ in range(3):
+        tap(id="link_register", wait=2)
+        if top() == ".RegisterActivity":
+            break
     tap(id="btn_register")
     check("empty name is rejected", has_text("Enter your name"))
     type_into("name", "Journey Tester")
