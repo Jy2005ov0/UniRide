@@ -17,6 +17,39 @@ The app is aligned with **UN SDG 11: Sustainable Cities and Communities**:
 
 ---
 
+## Screenshots
+
+Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow. To update them, open the
+**Actions** tab, choose **README screenshots** and click **Run workflow**.
+
+### 1. Getting in: log in, register, campus email check
+
+| Log in | Create account | Campus email check |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-login.png" width="240" alt="Login screen"> | <img src="docs/screenshots/02-register.png" width="240" alt="Register screen"> | <img src="docs/screenshots/03-register-error.png" width="240" alt="Register error for non-UTAR email"> |
+| The app logo and name sit at the top, with email and password fields below. **Log in** is the filled button, **Continue as guest** the outlined one, and the link at the bottom opens sign-up. | Four fields: full name, UTAR email, password and confirm password. **Already registered? Log in** goes back. | A non-UTAR email such as `@gmail.com` is rejected with a red message under the fields, and the button shakes. Only `@1utar.my` and `@utar.edu.my` are accepted. |
+
+### 2. Finding and booking a ride
+
+| Find tab | Filter: Commute | Ride details and map |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/04-find.png" width="240" alt="Find rides list"> | <img src="docs/screenshots/05-find-commute.png" width="240" alt="Find rides filtered to commute"> | <img src="docs/screenshots/06-ride-detail.png" width="240" alt="Ride detail with map"> |
+| The header shows **UniRide**, a greeting and **Log out**. Below are the **From** and **To** dropdowns and the **All / Commute / Long trip** chips. Each ride card shows the route, time, driver and ★ rating, and seats left, with the price per seat on the right. The bottom bar switches between the four tabs. | Tapping a chip filters the list straight away. Commute rides are 30 km or less, and long trips are over 30 km. | The top half is an OpenStreetMap map with the route and start/end markers. Below are the route, time, driver, distance and time, price per seat, a seat bar, **Book this seat** and **Navigate with live traffic** (opens Google Maps). Here the OSRM request failed, so the app shows its offline straight-line estimate. |
+
+| Seat booked | Rate the driver | Guest mode |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/07-booked.png" width="240" alt="Seat booked confirmation"> | <img src="docs/screenshots/10-rate.png" width="240" alt="Rate the driver dialog"> | <img src="docs/screenshots/13-guest-prompt.png" width="240" alt="Guest asked to log in"> |
+| After booking, an animated tick confirms **Seat booked** and the seat count goes down by one. The button changes to **Cancel booking**. | Once a seat is booked, **Rate the driver** appears and opens a 1–5 ★ dialog. The driver's average rating shows on every ride card. | Guests can browse rides and maps. Booking, posting or rating opens a **Guest mode** dialog asking them to log in. |
+
+### 3. Offering a ride, trips, impact and profile
+
+| Post tab | My Trips tab | Impact tab | Profile |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/08-post.png" width="200" alt="Offer a ride form"> | <img src="docs/screenshots/09-trips.png" width="200" alt="My trips list"> | <img src="docs/screenshots/11-impact.png" width="200" alt="Impact dashboard"> | <img src="docs/screenshots/12-profile.png" width="200" alt="Profile dialog"> |
+| **Offer a ride:** From and To dropdowns, date and time pickers and a seat slider. The box below previews the distance and fair rate live, with the formula underneath. **Post ride** saves it using the real road distance from OSRM. | Your booked rides (tagged **Booked**) and the rides you post (tagged **You are driving**) in one list, read from the phone so it works offline. | Four cards with numbers that count up: rides shared, kilometres shared, CO₂ avoided (kg) and money saved vs driving alone (RM), with the SDG 11 note at the bottom. | Tapping **Hi, &lt;name&gt;** in the header shows your name, UTAR email and **Verified UTAR student**. |
+
+---
+
 ## Features
 
 ### Account and access
