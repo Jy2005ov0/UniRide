@@ -50,7 +50,9 @@ for n in re.finditer(r"<node [^>]*>", xml):
 scroll_down() {
   local w h
   read -r w h < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
-  adb shell input keyevent 111   # ESC closes the on-screen keyboard if it is open
+  # ESC closes the on-screen keyboard. Only send it when the keyboard is open:
+  # on Android 8, ESC otherwise acts as Back and closes the app.
+  adb shell dumpsys input_method | grep -q 'mInputShown=true' && adb shell input keyevent 111
   sleep 1
   # Swipe in the top half only, so it never lands on a keyboard (swipe-typing).
   adb shell input swipe $((w / 2)) $((h * 9 / 20)) $((w / 2)) $((h / 10)) 300
