@@ -199,6 +199,23 @@ Every push runs `.github/workflows/login-smoke.yml`. It builds the APK, boots An
 
 Crash lines from Logcat are printed in the job log. Results are on the repository's **Actions** tab.
 
+### User journey and UI test
+
+Every push also runs `.github/workflows/user-journey.yml` on **Android 8.0 and 14**. The script
+`scripts/ci/user_journey.py` walks through the whole app the way a student would and checks 62 steps:
+
+1. **Sign-up:** every validation message (empty name, non-UTAR email, short password, mismatched passwords), then a successful sign-up.
+2. **Find:** the list, the filter chips and the swap button.
+3. **Book, rate and cancel:** the seat count drops by one when booking and comes back when cancelling, the five-star rating shows *Excellent!*, and the banners appear.
+4. **Post:** the seat stepper stops at 1 and 6, the fare per seat drops as seats are added, a time in the past is rejected, and the new ride shows in My Trips as *You're driving* (with no Book button for the driver).
+5. **Impact, profile and language:** Malay, Tamil and Chinese all translate the screens, and the choice is kept after closing the app.
+6. **Log out and log in:** a wrong password is rejected and trips are still there afterwards.
+7. **Guest mode:** booking and posting ask the guest to log in.
+
+It then checks every main screen in all four languages for touch targets under 40dp, buttons
+without a label and text running off screen. Finally it runs Android's **monkey** tool for 2,000
+random taps and swipes, and fails if Logcat shows any crash.
+
 ---
 
 ## Team
