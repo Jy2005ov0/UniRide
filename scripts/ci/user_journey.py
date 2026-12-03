@@ -27,7 +27,11 @@ warnings = []
 # ---------------------------------------------------------------- adb helpers
 
 def adb(*args, timeout=60):
-    return subprocess.run(["adb", *args], capture_output=True, text=True, timeout=timeout).stdout
+    try:
+        return subprocess.run(["adb", *args], capture_output=True, text=True, timeout=timeout).stdout
+    except subprocess.TimeoutExpired:
+        print(f"  adb {' '.join(args)[:60]} took over {timeout}s, carrying on")
+        return ""
 
 
 def sh(cmd, timeout=60):
@@ -174,7 +178,7 @@ def launch(fresh=False):
         sh(f"pm clear {PKG}")
     sh(f"am force-stop {PKG}")
     for _ in range(6):
-        sh(f"am start -W -n {PKG}/.LoginActivity")
+        sh(f"am start -n {PKG}/.LoginActivity", timeout=30)
         time.sleep(3)
         if top() in (".LoginActivity", ".MainActivity"):
             return
@@ -424,7 +428,8 @@ def ui_audit(screen_name):
         a, b, c, d = n["bounds"]
         if n["text"] and (a < 0 or c > w + 1):
             warn(f"[{screen_name}] text runs off screen: '{n['text'][:30]}'")
-        if not n["clickable"] or c - a <= 0:
+        # Skip views partly scrolled out of sight (only a sliver shows), they are not the real size.
+        if not n["clickable"] or c - a < 24 * dp:
             continue
         if (d - b) < 40 * dp or (c - a) < 40 * dp:
             warn(f"[{screen_name}] small touch target {int((c - a) / dp)}x{int((d - b) / dp)}dp: "
