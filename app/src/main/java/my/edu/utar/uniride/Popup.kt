@@ -191,10 +191,13 @@ object Popup {
         banner.alpha = 0f
         banner.translationY = -activity.dp(40).toFloat()
         banner.animate().alpha(1f).translationY(0f).setDuration(280)
-            .setInterpolator(DecelerateInterpolator()).withEndAction {
-                banner.animate().alpha(0f).translationY(-activity.dp(20).toFloat())
-                    .setStartDelay(1800).setDuration(220).setInterpolator(AccelerateInterpolator())
-                    .withEndAction { root.removeView(banner) }.start()
-            }.start()
+            .setInterpolator(DecelerateInterpolator()).start()
+        // A timer (not an animation delay) keeps it on screen, so it still shows for 2 seconds
+        // when the user has turned animations off in the phone's settings.
+        banner.postDelayed({
+            banner.animate().alpha(0f).translationY(-activity.dp(20).toFloat())
+                .setDuration(220).setInterpolator(AccelerateInterpolator())
+                .withEndAction { root.removeView(banner) }.start()
+        }, 2100)
     }
 }
