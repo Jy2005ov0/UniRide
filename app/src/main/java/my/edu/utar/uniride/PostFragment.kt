@@ -30,6 +30,7 @@ class PostFragment : Fragment() {
     private lateinit var btnPost: Button
     private lateinit var days: LinearLayout
     private lateinit var times: LinearLayout
+    private lateinit var timeOther: android.widget.FrameLayout
     private var seats = 3
 
     private val cal: Calendar = Calendar.getInstance().apply {
@@ -55,6 +56,7 @@ class PostFragment : Fragment() {
         btnPost = v.findViewById(R.id.btn_post)
         days = v.findViewById(R.id.days)
         times = v.findViewById(R.id.times)
+        timeOther = v.findViewById(R.id.time_other)
 
         spFrom.adapter = Fx.places(activity, Places.names())
         spTo.adapter = Fx.places(activity, Places.names())
@@ -151,6 +153,7 @@ class PostFragment : Fragment() {
 
     private fun buildTimes() {
         times.removeAllViews()
+        timeOther.removeAllViews()
         val ctx = activity
         val h = cal.get(Calendar.HOUR_OF_DAY)
         val m = cal.get(Calendar.MINUTE)
@@ -175,7 +178,8 @@ class PostFragment : Fragment() {
         )
         other.tag = "time_other"
         other.setOnClickListener { Pickers.time(ctx, cal) { buildTimes() } }
-        times.addView(other)
+        (other.layoutParams as LinearLayout.LayoutParams).marginEnd = 0
+        timeOther.addView(other, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ctx.dp(44)))
     }
 
     private fun timeChip(label: String, on: Boolean): TextView {
