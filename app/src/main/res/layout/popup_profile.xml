@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Details shown inside the "My profile" pop-up, with the language and log-out rows. -->
+<!-- Details shown inside the "My profile" pop-up, with the language, safety and log-out rows. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="6dp">
@@ -52,6 +52,26 @@
             android:id="@+id/profile_lang_value"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <ImageView
+            android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="6dp"
+            android:src="@drawable/ic_arrow_forward" android:tint="@color/text_secondary"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+    <!-- safety and my info row -->
+    <LinearLayout
+        android:id="@+id/profile_safety"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="8dp" android:background="@drawable/bg_chip_off"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="16dp" android:paddingEnd="16dp">
+        <ImageView
+            android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="10dp"
+            android:src="@drawable/ic_shield" android:tint="@color/emerald"
+            android:importantForAccessibility="no" />
+        <TextView
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:fontFamily="@font/jakarta_bold" android:text="@string/safety_title"
+            android:textColor="@color/ink" android:textSize="14sp" />
         <ImageView
             android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="6dp"
             android:src="@drawable/ic_arrow_forward" android:tint="@color/text_secondary"

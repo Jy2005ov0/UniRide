@@ -18,7 +18,10 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import java.util.Locale
 
-/** Ride details: OSRM route on an OpenStreetMap map, booking, cancelling and navigation hand-off. */
+/**
+ * Ride details: OSRM route on an OpenStreetMap map, booking, cancelling and navigation hand-off,
+ * plus the safety tools: SOS, share trip, report driver and block driver.
+ */
 class RideDetailActivity : BaseActivity() {
 
     private lateinit var db: Db
@@ -74,6 +77,19 @@ class RideDetailActivity : BaseActivity() {
         btnNav.setOnClickListener { navigate() }
         Fx.pressable(findViewById(R.id.btn_rate))
         findViewById<Button>(R.id.btn_rate).setOnClickListener { rateDriver() }
+        findViewById<TextView>(R.id.women_tag).visibility = if (ride.womenOnly) View.VISIBLE else View.GONE
+
+        val sos = findViewById<Button>(R.id.btn_sos)
+        Fx.pressable(sos)
+        sos.setOnClickListener { sos() }
+        for ((id, action) in listOf<Pair<Int, () -> Unit>>(
+            R.id.action_share to { shareTrip() }, R.id.action_report to { reportDriver() }, R.id.action_block to { toggleBlock() }
+        )) {
+            val v = findViewById<TextView>(id)
+            smallIcon(v)
+            Fx.pressable(v)
+            v.setOnClickListener { action() }
+        }
 
         refreshRide()
         loadRoute()
@@ -95,8 +111,115 @@ class RideDetailActivity : BaseActivity() {
         if (booked) btnBook.setText(R.string.cancel_booking)
         else btnBook.text = Fx.highlight(getString(R.string.book_seat_price, Rules.rm(ride.rateCents)),
             Rules.rm(ride.rateCents), getColor(R.color.lime))
-        btnBook.visibility = if (ride.driverId == uid) View.GONE else View.VISIBLE
+        val mine = ride.driverId == uid
+        val blocked = !mine && db.isBlocked(uid, ride.driverId)
+        btnBook.visibility = if (mine || (blocked && !booked)) View.GONE else View.VISIBLE
         findViewById<View>(R.id.btn_rate).visibility = if (booked) View.VISIBLE else View.GONE
+
+        // SOS for the people on this trip: riders who booked it and the driver.
+        val account = !Session.isGuest(this)
+        findViewById<View>(R.id.btn_sos).visibility = if (account && (booked || mine)) View.VISIBLE else View.GONE
+        // Report and block are about someone else, so not on your own ride, and not for guests.
+        val other = if (account && !mine) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.action_report).visibility = other
+        findViewById<View>(R.id.action_block).visibility = other
+        findViewById<TextView>(R.id.action_block).setText(if (blocked) R.string.unblock else R.string.block)
+        findViewById<TextView>(R.id.action_report).setText(if (db.hasReported(ride.id, uid)) R.string.reported else R.string.report)
+
+        val error = findViewById<TextView>(R.id.error)
+        if (blocked && !booked) {
+            error.setText(R.string.err_blocked)
+            error.visibility = View.VISIBLE
+        } else if (error.text.toString() == getString(R.string.err_blocked)) {
+            error.visibility = View.GONE
+        }
+    }
+
+    /** Shrinks a chip's icon to 16dp so it sits well next to small text. */
+    private fun smallIcon(v: TextView) {
+        val d = v.compoundDrawablesRelative[0] ?: return
+        d.setBounds(0, 0, dp(16), dp(16))
+        v.setCompoundDrawablesRelative(d, null, null, null)
+    }
+
+    // ---- safety -------------------------------------------------------------------------
+
+    /** Emergency options: call or text the saved contact, or call 999. Nothing is dialled or sent by itself. */
+    private fun sos() {
+        val c = db.getContact(uid)
+        val items = ArrayList<Popup.Choice>()
+        if (c.hasEmergency) {
+            items.add(Popup.Choice(getString(R.string.sos_call, c.emName), R.drawable.ic_phone, "sos_call") { dial(c.emPhone) })
+            items.add(Popup.Choice(getString(R.string.sos_sms, c.emName), R.drawable.ic_sms, "sos_sms") { textTrip(c.emPhone) })
+        } else {
+            items.add(Popup.Choice(getString(R.string.sos_add_contact), R.drawable.ic_person, "sos_add") {
+                startActivity(Intent(this, SafetyActivity::class.java))
+            })
+        }
+        items.add(Popup.Choice(getString(R.string.sos_999), R.drawable.ic_phone, "sos_999", danger = true) { dial("999") })
+        Popup.choices(
+            this, R.drawable.ic_warning, getString(R.string.sos_title),
+            getString(if (c.hasEmergency) R.string.sos_message else R.string.sos_no_contact), items
+        )
+    }
+
+    private fun dial(number: String) =
+        open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
+
+    private fun textTrip(number: String) {
+        val time = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(ride.departMs))
+        val body = getString(R.string.sos_sms_body, ride.origin, ride.dest, Rules.localDate("EEEdMMM", ride.departMs) + " " + time, ride.driverName)
+        open(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(number))).putExtra("sms_body", body))
+    }
+
+    /** Shares the trip as text through any app the user picks (WhatsApp, Telegram, SMS...). */
+    private fun shareTrip() {
+        val text = getString(R.string.share_text, ride.origin, ride.dest, Rules.whenText(ride.departMs),
+            ride.driverName, Rules.rm(ride.rateCents))
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        open(Intent.createChooser(send, getString(R.string.share_trip)))
+    }
+
+    private fun open(i: Intent) {
+        try {
+            startActivity(i)
+        } catch (e: android.content.ActivityNotFoundException) {
+            Popup.banner(this, R.string.no_app)
+        }
+    }
+
+    private fun reportDriver() {
+        val reasons = resources.getStringArray(R.array.report_reasons)
+        val items = reasons.mapIndexed { i, r ->
+            Popup.Choice(r, R.drawable.ic_flag, "reason_$i") {
+                db.report(ride.id, uid, ride.driverId, REASON_KEYS[i])
+                Popup.banner(this, R.string.reported_ok)
+                refreshRide()
+            }
+        }
+        Popup.choices(this, R.drawable.ic_flag, getString(R.string.report_title, ride.driverName),
+            getString(R.string.report_message), items, close = R.string.cancel)
+    }
+
+    private fun toggleBlock() {
+        if (db.isBlocked(uid, ride.driverId)) {
+            db.unblock(uid, ride.driverId)
+            Popup.banner(this, R.string.unblocked_ok)
+            refreshRide()
+            return
+        }
+        Popup.show(
+            this, icon = R.drawable.ic_block,
+            title = getString(R.string.block_title, ride.driverName),
+            message = getString(R.string.block_message),
+            primary = R.string.block,
+            onPrimary = {
+                db.block(uid, ride.driverId)
+                Popup.banner(this, R.string.blocked_ok)
+                refreshRide()
+            },
+            secondary = R.string.cancel
+        )
     }
 
     /** Rating pop-up with five stars. Rating the same ride again updates the old rating. */
@@ -124,6 +247,17 @@ class RideDetailActivity : BaseActivity() {
             Popup.banner(this, R.string.cancelled_ok)
             return
         }
+        if (ride.womenOnly) {
+            // Honour system: the rider confirms before the seat is booked.
+            Popup.show(
+                this, icon = R.drawable.ic_person,
+                title = getString(R.string.women_title), message = getString(R.string.women_message),
+                primary = R.string.i_confirm, onPrimary = { book() }, secondary = R.string.cancel
+            )
+        } else book()
+    }
+
+    private fun book() {
         when (db.book(ride.id, uid)) {
             0 -> {
                 refreshRide()
@@ -138,6 +272,7 @@ class RideDetailActivity : BaseActivity() {
             1 -> showError(R.string.err_full)
             2 -> showError(R.string.err_already)
             3 -> showError(R.string.err_own)
+            5 -> showError(R.string.err_blocked)
             else -> finish()
         }
     }
@@ -198,12 +333,18 @@ class RideDetailActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::ride.isInitialized) refreshRide()
         if (::map.isInitialized) map.onResume()
     }
 
     override fun onPause() {
         super.onPause()
         if (::map.isInitialized) map.onPause()
+    }
+
+    private companion object {
+        /** Saved with a report in English, whatever the app's language, so reports read the same. */
+        val REASON_KEYS = listOf("late_or_no_show", "unsafe_driving", "rude_or_harassing", "did_not_match", "other")
     }
 
     override fun onDestroy() {

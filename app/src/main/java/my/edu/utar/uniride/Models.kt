@@ -24,8 +24,14 @@ data class Ride(
     val rateCents: Int,
     val type: String,
     val rating: Double = 0.0,
+    val womenOnly: Boolean = false,
     val bookingId: Long = 0L
 )
+
+/** The user's own phone number and emergency contact (all optional). */
+data class Contact(val phone: String = "", val emName: String = "", val emPhone: String = "") {
+    val hasEmergency get() = emName.isNotBlank() && emPhone.isNotBlank()
+}
 
 data class Place(val name: String, val lat: Double, val lon: Double)
 
@@ -36,6 +42,13 @@ object Rules {
     const val CO2_PER_KM = 0.17
     const val COMMUTE_MAX_KM = 30.0
     val DOMAINS = listOf("@1utar.my", "@utar.edu.my")
+
+    /** A phone number: 8 to 15 digits, allowing spaces, dashes and a leading +. */
+    fun isPhone(s: String): Boolean {
+        val t = s.trim()
+        if (!Regex("""\+?[0-9 -]+""").matches(t)) return false
+        return t.count { it.isDigit() } in 8..15
+    }
 
     fun isCampusEmail(email: String): Boolean {
         val e = email.trim().lowercase(Locale.ROOT)

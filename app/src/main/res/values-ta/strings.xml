@@ -165,4 +165,58 @@
     <string name="tree_level">நிலை %1$d / %2$d</string>
     <string name="tree_next">%2$s ஆக இன்னும் %1$s கி.கி</string>
     <string name="tree_full">முழுமையாக வளர்ந்துவிட்டது. தொடர்ந்து பயணங்களைப் பகிர்ந்து அதைப் பூக்கச் செய்யுங்கள்!</string>
+    <!-- safety: SOS, share, report, block, women-only, my info -->
+    <string name="safety_title">பாதுகாப்பு &amp; என் விவரங்கள்</string>
+    <string name="safety_sub">உங்கள் விவரங்கள் இந்தத் தொலைபேசியில் மட்டுமே இருக்கும். ஓட்டுநர்களும் பயணிகளும் அவற்றைப் பார்க்க முடியாது.</string>
+    <string name="my_info">என் விவரங்கள்</string>
+    <string name="phone_hint">உங்கள் தொலைபேசி எண் (விருப்பம்)</string>
+    <string name="emergency_label">அவசரத் தொடர்பு</string>
+    <string name="emergency_sub">உங்கள் பயணங்களில் உள்ள SOS பொத்தான் இவரை அழைக்கும் அல்லது குறுஞ்செய்தி அனுப்பும்.</string>
+    <string name="em_name_hint">தொடர்பின் பெயர்</string>
+    <string name="em_phone_hint">தொடர்பின் தொலைபேசி எண்</string>
+    <string name="save">சேமி</string>
+    <string name="saved_ok">சேமிக்கப்பட்டது</string>
+    <string name="err_phone">சரியான தொலைபேசி எண்ணை உள்ளிடவும், எ.கா. 012-345 6789.</string>
+    <string name="err_em_both">அவசரத் தொடர்புக்குப் பெயரும் தொலைபேசி எண்ணும் சேர்க்கவும்.</string>
+    <string name="safety_section">பாதுகாப்பு</string>
+    <string name="reports_sent">அனுப்பிய புகார்கள்: %1$d</string>
+    <string name="blocked_title">தடுக்கப்பட்ட ஓட்டுநர்கள்</string>
+    <string name="no_blocked">நீங்கள் யாரையும் தடுக்கவில்லை.</string>
+    <string name="unblock">தடை நீக்கு</string>
+    <string name="unblocked_ok">ஓட்டுநரின் தடை நீக்கப்பட்டது</string>
+    <string name="sos">SOS · அவசரம்</string>
+    <string name="sos_title">அவசரம்</string>
+    <string name="sos_message">யாரைத் தொடர்புகொள்வது எனத் தேர்ந்தெடுக்கவும். முதலில் தொலைபேசி செயலி திறக்கும், நீங்கள் உறுதிசெய்யும் வரை எதுவும் அனுப்பப்படாது.</string>
+    <string name="sos_no_contact">உங்களுக்கு இன்னும் அவசரத் தொடர்பு இல்லை. விரைவாகத் தொடர்புகொள்ள ஒருவரைச் சேர்க்கவும். நீங்கள் 999 ஐ இன்னும் அழைக்கலாம்.</string>
+    <string name="sos_call">%1$s ஐ அழை</string>
+    <string name="sos_sms">பயண விவரங்களை %1$s க்கு அனுப்பு</string>
+    <string name="sos_999">999 ஐ அழை (காவல் / ஆம்புலன்ஸ்)</string>
+    <string name="sos_add_contact">அவசரத் தொடர்பைச் சேர்</string>
+    <string name="sos_sms_body">UniRide SOS: நான் %1$s இலிருந்து %2$s க்கு (%3$s) ஓட்டுநர் %4$s உடன் பகிர்வுப் பயணத்தில் இருக்கிறேன். என் நலனைச் சரிபார்க்கவும்.</string>
+    <string name="share_trip">பயணத்தைப் பகிர்</string>
+    <string name="share_text">என் UniRide பயணம்: %1$s → %2$s, %3$s. ஓட்டுநர்: %4$s (UTAR சரிபார்க்கப்பட்டது). ஒரு இருக்கைக்கு %5$s.</string>
+    <string name="no_app">இந்தத் தொலைபேசியில் இதைச் செய்யும் செயலி இல்லை</string>
+    <string name="report">புகார்</string>
+    <string name="reported">புகார் செய்யப்பட்டது</string>
+    <string name="report_title">%1$s மீது புகார்</string>
+    <string name="report_message">இந்த ஓட்டுநர் மீது ஏன் புகார் செய்கிறீர்கள்? புகார் இந்தப் பயணத்துடன் சேமிக்கப்படும்.</string>
+    <string name="reported_ok">புகார் அனுப்பப்பட்டது. நன்றி.</string>
+    <string name="block">தடு</string>
+    <string name="block_title">%1$s ஐத் தடுக்கவா?</string>
+    <string name="block_message">அவர்களின் பயணங்கள் உங்கள் தேடலில் மறைக்கப்படும், அவர்களுடன் முன்பதிவு செய்ய முடியாது. பாதுகாப்பு &amp; என் விவரங்களில் தடையை நீக்கலாம்.</string>
+    <string name="blocked_ok">ஓட்டுநர் தடுக்கப்பட்டார்</string>
+    <string name="err_blocked">இந்த ஓட்டுநரை நீங்கள் தடுத்துள்ளீர்கள். இருக்கையை முன்பதிவு செய்ய தடையை நீக்கவும்.</string>
+    <string name="women_only">பெண்கள் மட்டும்</string>
+    <string name="women_only_post">பெண் பயணிகள் மட்டும்</string>
+    <string name="women_only_post_sub">பெண் பயணிகள் மட்டுமே இந்தப் பயணத்தை முன்பதிவு செய்யக் கேட்கப்படுவர்.</string>
+    <string name="women_title">பெண் பயணிகள் மட்டும்</string>
+    <string name="women_message">இந்த ஓட்டுநர் பெண் பயணிகளுக்கு மட்டுமே இருக்கைகளை வழங்குகிறார். நீங்கள் பெண் பயணி என்பதை உறுதிசெய்யவும்.</string>
+    <string name="i_confirm">உறுதிசெய்கிறேன்</string>
+    <string-array name="report_reasons">
+        <item>தாமதம் அல்லது வரவில்லை</item>
+        <item>பாதுகாப்பற்ற ஓட்டுதல்</item>
+        <item>முரட்டுத்தனமான அல்லது தொந்தரவு நடத்தை</item>
+        <item>கார் அல்லது ஓட்டுநர் பொருந்தவில்லை</item>
+        <item>மற்றவை</item>
+    </string-array>
 </resources>

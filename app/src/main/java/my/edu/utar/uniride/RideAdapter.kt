@@ -39,14 +39,26 @@ class RideAdapter(
 
         if (big) {
             v.findViewById<TextView>(R.id.tag).text = ctx.getString(R.string.leaving_in, Fx.until(ctx, r.departMs))
-            v.findViewById<TextView>(R.id.time).text = listOf(r.driverName, stars, time).filter { it.isNotEmpty() }.joinToString(" · ")
+            val women = if (r.womenOnly) ctx.getString(R.string.women_only) else ""
+            v.findViewById<TextView>(R.id.time).text = listOf(r.driverName, stars, time, women).filter { it.isNotEmpty() }.joinToString(" · ")
             Fx.seatBars(seats, r.seatsTotal, r.seatsLeft, R.drawable.bg_seat_lime, R.drawable.bg_seat_dim)
         } else {
             val day = Rules.localDate("EEEdMMM", r.departMs)
             v.findViewById<TextView>(R.id.time).text = listOf("$day, $time", r.driverName, stars).filter { it.isNotEmpty() }.joinToString(" · ")
             Fx.seatBars(seats, r.seatsTotal, r.seatsLeft, R.drawable.bg_seat_on, R.drawable.bg_seat_off)
-            v.findViewById<TextView>(R.id.tag).text =
-                ctx.getString(if (r.type == "COMMUTE") R.string.chip_commute else R.string.chip_long)
+            // Women-only rides show that in the tag instead of the ride type.
+            val tag = v.findViewById<TextView>(R.id.tag)
+            if (r.womenOnly) {
+                tag.setText(R.string.women_only)
+                tag.setBackgroundResource(R.drawable.bg_tag_rose)
+                tag.setTextColor(ctx.getColor(R.color.rose))
+                tag.setPadding(ctx.dp(6), ctx.dp(1), ctx.dp(6), ctx.dp(1))
+            } else {
+                tag.setText(if (r.type == "COMMUTE") R.string.chip_commute else R.string.chip_long)
+                tag.background = null
+                tag.setTextColor(ctx.getColor(R.color.text_secondary))
+                tag.setPadding(0, 0, 0, 0)
+            }
         }
         Fx.staggerIn(v, position)
         return v

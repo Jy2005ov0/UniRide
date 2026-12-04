@@ -26,4 +26,6 @@
     <color name="amber_light">#FFF1DA</color>
     <color name="skeleton">#E1E4DA</color>
     <color name="heart">#E91E63</color>
+    <color name="rose">#B0285A</color>
+    <color name="rose_light">#FCE4EC</color>
 </resources>

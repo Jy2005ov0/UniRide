@@ -193,9 +193,14 @@ object Popup {
         check.play()
     }
 
-    /** Profile pop-up: name, UTAR email and the verified badge. */
-    /** "My profile": details, the language row, and a button to log out (or log in, for guests). */
-    fun profile(activity: Activity, user: User, guest: Boolean, onLanguage: () -> Unit, onLogout: () -> Unit) {
+    /**
+     * "My profile": details, the language row, the safety row (accounts only) and a button
+     * to log out (or log in, for guests).
+     */
+    fun profile(
+        activity: Activity, user: User, guest: Boolean,
+        onLanguage: () -> Unit, onSafety: () -> Unit, onLogout: () -> Unit
+    ) {
         val content = LayoutInflater.from(activity).inflate(R.layout.popup_profile, null)
         content.findViewById<TextView>(R.id.profile_name).text = user.name
         if (guest) {
@@ -216,6 +221,14 @@ object Popup {
             dialog?.dismiss()
             onLanguage()
         }
+        val safety = content.findViewById<View>(R.id.profile_safety)
+        if (guest) safety.visibility = View.GONE
+        Fx.pressable(safety)
+        safety.setOnClickListener {
+            if (dialog?.isShowing != true) return@setOnClickListener
+            dialog?.dismiss()
+            onSafety()
+        }
         dialog = show(
             activity,
             icon = R.drawable.ic_person,
@@ -225,6 +238,59 @@ object Popup {
             secondary = R.string.close,
             content = content
         )
+    }
+
+    /** One row in a [choices] pop-up. [tag] lets tests find the row. */
+    class Choice(val text: CharSequence, val icon: Int, val tag: String, val danger: Boolean = false, val action: () -> Unit)
+
+    /**
+     * A pop-up with a list of tappable rows, each with an icon. Tapping a row closes the pop-up
+     * and runs its action. Danger rows (such as calling 999) are red.
+     */
+    fun choices(
+        activity: Activity,
+        icon: Int,
+        title: CharSequence,
+        message: CharSequence?,
+        items: List<Choice>,
+        close: Int = R.string.close
+    ): Dialog {
+        val list = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        var dialog: Dialog? = null
+        for (c in items) {
+            val colour = activity.getColor(if (c.danger) R.color.danger else R.color.ink)
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(activity.dp(16), activity.dp(10), activity.dp(16), activity.dp(10))
+                minimumHeight = activity.dp(52)
+                setBackgroundResource(if (c.danger) R.drawable.bg_row_danger else R.drawable.bg_chip_off)
+                tag = c.tag
+                contentDescription = c.text
+            }
+            row.addView(ImageView(activity).apply {
+                setImageResource(c.icon)
+                setColorFilter(activity.getColor(if (c.danger) R.color.danger else R.color.emerald))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(activity.dp(20), activity.dp(20)))
+            row.addView(TextView(activity).apply {
+                text = c.text
+                textSize = 14f
+                typeface = activity.resources.getFont(R.font.jakarta_bold)
+                setTextColor(colour)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = activity.dp(12) })
+            Fx.pressable(row)
+            row.setOnClickListener {
+                if (dialog?.isShowing != true) return@setOnClickListener
+                dialog?.dismiss()
+                c.action()
+            }
+            list.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = activity.dp(8)
+            })
+        }
+        dialog = show(activity, icon = icon, title = title, message = message, primary = close, content = list)
+        return dialog
     }
 
     /** The four languages, each written in itself, with a tick on the one in use. */

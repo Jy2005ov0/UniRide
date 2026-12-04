@@ -233,7 +233,8 @@ class PostFragment : Fragment() {
         val whenMs = cal.timeInMillis
         Osrm.route(a, b) { route ->
             if (!isAdded) return@route
-            Db(activity).postRide(Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km)
+            val women = view?.findViewById<android.widget.Switch>(R.id.switch_women)?.isChecked == true
+            Db(activity).postRide(Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women)
             btnPost.isEnabled = true
             btnPost.setText(R.string.post_ride)
             Popup.banner(activity, R.string.posted_ok)
