@@ -141,7 +141,7 @@
     <string name="so_far">目前</string>
     <string name="tile_rides">共享行程</string>
     <string name="tile_km">共享公里</string>
-    <string name="tile_saved">已节省</string>
+    <string name="tile_saved">已节省 (RM)</string>
     <string name="chart_title">每周 CO₂ 减排</string>
     <string name="chart_unit">公斤</string>
     <string name="week_now">本周</string>
