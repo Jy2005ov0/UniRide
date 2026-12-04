@@ -47,6 +47,8 @@ class RideDetailActivity : BaseActivity() {
 
         map = findViewById(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
+        // Dark mode: invert the map tiles so the screen is not a bright block at night.
+        if (Theme.isNight(this)) map.overlayManager.tilesOverlay.setColorFilter(org.osmdroid.views.overlay.TilesOverlay.INVERTED_COLORS)
         map.setMultiTouchControls(true)
 
         val timeFmt = android.text.format.DateFormat.getTimeFormat(this)
@@ -75,6 +77,14 @@ class RideDetailActivity : BaseActivity() {
         Fx.pressable(btnNav)
         btnBook.setOnClickListener { onBookClicked() }
         btnNav.setOnClickListener { navigate() }
+        // The driver card opens the driver's profile with their reviews.
+        val card = findViewById<View>(R.id.driver_card)
+        Fx.pressable(card)
+        card.setOnClickListener {
+            startActivity(android.content.Intent(this, DriverActivity::class.java)
+                .putExtra(DriverActivity.EXTRA_ID, ride.driverId)
+                .putExtra(DriverActivity.EXTRA_NAME, ride.driverName))
+        }
         Fx.pressable(findViewById(R.id.btn_rate))
         findViewById<Button>(R.id.btn_rate).setOnClickListener { rateDriver() }
         findViewById<TextView>(R.id.women_tag).visibility = if (ride.womenOnly) View.VISIBLE else View.GONE
@@ -99,6 +109,9 @@ class RideDetailActivity : BaseActivity() {
 
         refreshRide()
         loadRoute()
+        // Opened from "Rate your trip" in the activity feed.
+        if (savedInstanceState == null && intent.getBooleanExtra("rate", false) && db.activeBookingId(ride.id, uid) != 0L)
+            findViewById<View>(R.id.btn_rate).post { rateDriver() }
     }
 
     private fun refreshRide() {
@@ -110,7 +123,8 @@ class RideDetailActivity : BaseActivity() {
             R.drawable.bg_seat_on, R.drawable.bg_seat_off, wDp = 28, hDp = 8)
         val rating = Fx.stars(ride)
         val count = getString(R.string.rides_given, db.ridesBy(ride.driverId))
-        findViewById<TextView>(R.id.driver_rating).text = listOf(rating, count).filter { it.isNotEmpty() }.joinToString(" · ")
+        findViewById<TextView>(R.id.driver_rating).text =
+            listOf(rating, count, getString(R.string.see_reviews)).filter { it.isNotEmpty() }.joinToString(" · ")
 
         val btnBook = findViewById<Button>(R.id.btn_book)
         val booked = db.activeBookingId(ride.id, uid) != 0L
@@ -230,8 +244,8 @@ class RideDetailActivity : BaseActivity() {
 
     /** Rating pop-up with five stars. Rating the same ride again updates the old rating. */
     private fun rateDriver() {
-        Popup.rate(this, ride.driverName, db.myRating(ride.id, uid)) { stars ->
-            db.rate(ride.id, uid, ride.driverId, stars)
+        Popup.rate(this, ride.driverName, db.myReview(ride.id, uid)) { stars, tags, comment ->
+            db.rate(ride.id, uid, ride.driverId, stars, tags, comment)
             Popup.banner(this, R.string.rated_ok)
             refreshRide()
         }
@@ -249,6 +263,7 @@ class RideDetailActivity : BaseActivity() {
         findViewById<View>(R.id.error).visibility = View.GONE
         if (db.activeBookingId(ride.id, uid) != 0L) {
             db.cancel(ride.id, uid)
+            Reminders.cancel(this, ride.id)
             refreshRide()
             Popup.banner(this, R.string.cancelled_ok)
             return
@@ -267,6 +282,8 @@ class RideDetailActivity : BaseActivity() {
         when (db.book(ride.id, uid)) {
             0 -> {
                 refreshRide()
+                Reminders.schedule(this, ride)
+                Reminders.askOnce(this)
                 Popup.booked(this, ride) {
                     val trips = Intent(this, MainActivity::class.java)
                     trips.putExtra("tab", 2)

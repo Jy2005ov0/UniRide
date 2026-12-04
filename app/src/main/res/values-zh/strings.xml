@@ -314,4 +314,65 @@
     <plurals name="streak_best">
         <item quantity="other">最长：%d 天</item>
     </plurals>
+    <!-- reviews, driver profile, reminders, activity feed, appearance -->
+    <string name="rate_tags_label">哪些方面不错？</string>
+    <string name="rate_comment_hint">写点评价（可选）</string>
+    <string name="rate_count">%1$d/%2$d</string>
+    <string name="a_rider">一位乘客</string>
+    <string name="ago_today">今天</string>
+    <string name="ago_yesterday">昨天</string>
+    <string name="stat_trips_driven">提供的行程</string>
+    <string name="stat_riders">载过的乘客</string>
+    <string name="stat_ratings">评分</string>
+    <string name="riders_say">乘客评价</string>
+    <string name="recent_reviews">最近评价</string>
+    <string name="no_reviews">还没有文字评价。乘客可在行程结束后添加。</string>
+    <string name="tag_count">%1$s · %2$d</string>
+    <string name="quoted">“%1$s”</string>
+    <string name="see_reviews">查看评价 ›</string>
+    <string name="appearance">外观</string>
+    <string name="reminders">行程提醒</string>
+    <string name="reminders_sub">在你预订或驾驶的每趟行程出发前发送通知。</string>
+    <string name="remind_off">关闭</string>
+    <string name="remind_minutes">提前 %1$d 分钟</string>
+    <string name="channel_reminders">行程提醒</string>
+    <string name="channel_reminders_desc">在你预订或驾驶的行程出发前提醒你</string>
+    <string name="remind_title_rider">你去 %1$s 的行程将在 %2$d 分钟后出发</string>
+    <string name="remind_title_driver">你将在 %2$d 分钟后开车去 %1$s</string>
+    <string name="feed_title">动态</string>
+    <string name="feed_needs_you">待处理</string>
+    <string name="feed_recent">最近</string>
+    <string name="feed_empty">暂无动态。预订或提供行程后，更新会显示在这里。</string>
+    <string name="feed_reminders_on">提醒已开启 · %1$s</string>
+    <string name="feed_reminders_off">提醒已关闭。可在个人资料中开启。</string>
+    <string name="feed_leaving">%1$s后出发</string>
+    <string name="feed_to_rate">和 %1$s 的行程怎么样？点击评分</string>
+    <string name="feed_my_booking">你预订了 %1$s 的座位</string>
+    <string name="feed_rider_joined">%1$s 预订了你行程的座位</string>
+    <string name="feed_rated_me">%1$s 给了你 %2$s</string>
+    <string-array name="review_tags">
+        <item>准时</item>
+        <item>驾驶安全</item>
+        <item>友善</item>
+        <item>车很干净</item>
+        <item>行驶平稳</item>
+        <item>聊得来</item>
+    </string-array>
+    <string-array name="theme_names">
+        <item>跟随手机</item>
+        <item>浅色</item>
+        <item>深色</item>
+    </string-array>
+    <plurals name="ago_days">
+        <item quantity="other">%d 天前</item>
+    </plurals>
+    <plurals name="ago_weeks">
+        <item quantity="other">%d 周前</item>
+    </plurals>
+    <plurals name="n_ratings">
+        <item quantity="other">%d 个评分</item>
+    </plurals>
+    <plurals name="remind_hours">
+        <item quantity="other">提前 %d 小时</item>
+    </plurals>
 </resources>

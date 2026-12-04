@@ -9,7 +9,7 @@
         android:layout_width="26dp" android:layout_height="26dp" android:background="@drawable/bg_circle_lime">
         <ImageView
             android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center"
-            android:src="@drawable/ic_check" android:tint="@color/ink" android:importantForAccessibility="no" />
+            android:src="@drawable/ic_check" android:tint="@color/ink_fixed" android:importantForAccessibility="no" />
     </FrameLayout>
     <TextView
         android:id="@+id/banner_text"

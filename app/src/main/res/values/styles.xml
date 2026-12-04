@@ -99,7 +99,7 @@
         <item name="android:background">@drawable/bg_avatar</item>
         <item name="android:gravity">center</item>
         <item name="android:fontFamily">@font/jakarta_extrabold</item>
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">@color/ink_fixed</item>
         <item name="android:textSize">14sp</item>
     </style>
     <style name="Dot">

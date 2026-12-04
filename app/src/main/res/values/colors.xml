@@ -26,9 +26,17 @@
     <color name="amber_light">#FFF1DA</color>
     <color name="skeleton">#E1E4DA</color>
     <color name="heart">#E91E63</color>
+    <color name="danger_light">#FDECEC</color>
+    <color name="danger_line">#F4C4C4</color>
     <color name="rose">#B0285A</color>
     <color name="rose_light">#FCE4EC</color>
     <color name="bronze">#D08A4E</color>
     <color name="silver">#C9D3CF</color>
     <color name="gold">#F4C542</color>
+    <!-- Always the dark forest ink, also in dark mode: the Impact and welcome pages, and text on lime or pastel. -->
+    <color name="ink_fixed">#0F1F1A</color>
+    <!-- Dark surfaces such as the tab bar, dark buttons and chosen chips (a lighter green in dark mode). -->
+    <color name="surface_ink">#0F1F1A</color>
+    <!-- text and icons on ink surfaces (chips that are on, the tab bar) -->
+    <color name="on_ink">#FFFFFF</color>
 </resources>

@@ -13,7 +13,7 @@
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:background="@drawable/bg_tag_lime" android:fontFamily="@font/jakarta_extrabold"
             android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="4dp" android:paddingBottom="4dp"
-            android:textColor="@color/ink" android:textSize="11sp" />
+            android:textColor="@color/ink_fixed" android:textSize="11sp" />
         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         <TextView android:id="@+id/price"
             android:layout_width="wrap_content" android:layout_height="wrap_content"

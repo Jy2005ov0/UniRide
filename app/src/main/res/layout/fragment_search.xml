@@ -22,7 +22,7 @@
         <LinearLayout
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:layout_marginStart="8dp" android:orientation="vertical">
-            <AutoCompleteTextView android:id="@+id/from_input"
+            <AutoCompleteTextView android:id="@+id/from_input" android:popupBackground="@drawable/bg_popup_small"
                 android:layout_width="match_parent" android:layout_height="50dp"
                 android:background="@android:color/transparent" android:completionThreshold="1"
                 android:dropDownVerticalOffset="4dp" android:fontFamily="@font/jakarta_bold"
@@ -31,7 +31,7 @@
                 android:singleLine="true" android:textColor="@color/ink" android:textColorHint="@color/text_secondary"
                 android:textSize="15sp" />
             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
-            <AutoCompleteTextView android:id="@+id/to_input"
+            <AutoCompleteTextView android:id="@+id/to_input" android:popupBackground="@drawable/bg_popup_small"
                 android:layout_width="match_parent" android:layout_height="50dp"
                 android:background="@android:color/transparent" android:completionThreshold="1"
                 android:dropDownVerticalOffset="4dp" android:fontFamily="@font/jakarta_bold"

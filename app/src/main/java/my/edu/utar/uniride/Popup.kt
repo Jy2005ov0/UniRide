@@ -115,16 +115,55 @@ object Popup {
     }
 
     /**
-     * Rate-the-driver pop-up with five tappable stars. [current] is the user's earlier rating
-     * (0 if none); [onRated] receives the new 1-5 value.
+     * Rate-the-driver pop-up: five tappable stars, then quick tags and an optional comment.
+     * [current] is the rider's earlier review (null if none); [onRated] receives stars, tags and comment.
      */
-    fun rate(activity: Activity, driverName: String, current: Int, onRated: (Int) -> Unit) {
+    fun rate(activity: Activity, driverName: String, current: Review?,
+             onRated: (Int, List<String>, String) -> Unit) {
         val content = LayoutInflater.from(activity).inflate(R.layout.popup_rate, null)
         val stars = listOf(R.id.star1, R.id.star2, R.id.star3, R.id.star4, R.id.star5)
             .map { content.findViewById<ImageView>(it) }
         val label = content.findViewById<TextView>(R.id.rate_label)
+        val more = content.findViewById<View>(R.id.rate_more)
+        val comment = content.findViewById<android.widget.EditText>(R.id.rate_comment)
+        val counter = content.findViewById<TextView>(R.id.rate_count)
         val words = activity.resources.getStringArray(R.array.rate_labels)
-        var chosen = current
+        var chosen = current?.stars ?: 0
+        val tags = LinkedHashSet(current?.tags ?: emptyList())
+
+        // Quick tags, three per row.
+        val rows = listOf(content.findViewById<LinearLayout>(R.id.tag_row1), content.findViewById<LinearLayout>(R.id.tag_row2))
+        Reviews.TAGS.forEachIndexed { i, key ->
+            val chip = TextView(activity, null, 0, R.style.Chip).apply {
+                text = Reviews.label(activity, key)
+                tag = "tag_$key"
+                textSize = 12f
+                minHeight = activity.dp(38)
+                setPadding(activity.dp(6), activity.dp(6), activity.dp(6), activity.dp(6))
+            }
+            fun paintChip() {
+                val on = key in tags
+                chip.setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+                chip.setTextColor(activity.getColor(if (on) R.color.on_ink else R.color.ink))
+            }
+            paintChip()
+            chip.setOnClickListener {
+                if (!tags.remove(key)) tags.add(key)
+                paintChip()
+            }
+            Fx.pressable(chip)
+            rows[i / 3].addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = if (i % 3 == 2) 0 else activity.dp(6)
+            })
+        }
+        comment.setText(current?.comment ?: "")
+        fun count() { counter.text = activity.getString(R.string.rate_count, comment.length(), Reviews.MAX_COMMENT) }
+        count()
+        comment.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) = count()
+        })
 
         fun paint(animateIndex: Int) {
             for (i in stars.indices) {
@@ -134,6 +173,7 @@ object Popup {
             if (chosen > 0) {
                 label.text = words[chosen - 1]
                 label.setTextColor(activity.getColor(R.color.teal_dark))
+                more.visibility = View.VISIBLE
             }
             if (animateIndex >= 0) {
                 // The tapped star bounces; the ones before it follow quickly.
@@ -153,10 +193,11 @@ object Popup {
             title = activity.getString(R.string.rate_title, driverName),
             message = activity.getString(R.string.rate_message, driverName),
             primary = R.string.rate_submit,
-            onPrimary = { onRated(chosen) },
+            onPrimary = { onRated(chosen, tags.toList(), comment.text.toString()) },
             secondary = R.string.not_now,
             content = content
         )
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         for (i in stars.indices) {
             stars[i].setOnClickListener {
                 chosen = i + 1
@@ -199,7 +240,8 @@ object Popup {
      */
     fun profile(
         activity: Activity, user: User, guest: Boolean,
-        onLanguage: () -> Unit, onSafety: () -> Unit, onLogout: () -> Unit
+        onLanguage: () -> Unit, onSafety: () -> Unit, onLogout: () -> Unit,
+        onTheme: () -> Unit = {}, onReminders: () -> Unit = {}
     ) {
         val content = LayoutInflater.from(activity).inflate(R.layout.popup_profile, null)
         content.findViewById<TextView>(R.id.profile_name).text = user.name
@@ -221,6 +263,19 @@ object Popup {
             dialog?.dismiss()
             onLanguage()
         }
+        content.findViewById<TextView>(R.id.profile_theme_value).text =
+            activity.resources.getStringArray(R.array.theme_names)[Theme.mode(activity)]
+        content.findViewById<TextView>(R.id.profile_remind_value).text = Popup.leadText(activity, Reminders.leadMinutes(activity))
+        for ((id, action) in listOf(R.id.profile_theme to onTheme, R.id.profile_remind to onReminders)) {
+            val v = content.findViewById<View>(id)
+            Fx.pressable(v)
+            v.setOnClickListener {
+                if (dialog?.isShowing != true) return@setOnClickListener
+                dialog?.dismiss()
+                action()
+            }
+        }
+        if (guest) content.findViewById<View>(R.id.profile_remind).visibility = View.GONE
         val safety = content.findViewById<View>(R.id.profile_safety)
         if (guest) safety.visibility = View.GONE
         Fx.pressable(safety)
@@ -238,6 +293,23 @@ object Popup {
             secondary = R.string.close,
             content = content
         )
+    }
+
+    /** "Off", "15 min before", "1 hour before". */
+    fun leadText(activity: Activity, min: Int): String = when {
+        min <= 0 -> activity.getString(R.string.remind_off)
+        min >= 60 -> activity.resources.getQuantityString(R.plurals.remind_hours, min / 60, min / 60)
+        else -> activity.getString(R.string.remind_minutes, min)
+    }
+
+    /** A list of options with the chosen one ticked, e.g. the theme or reminder time. */
+    fun pick(activity: Activity, icon: Int, title: Int, message: Int?, options: List<String>, chosen: Int,
+             tagPrefix: String, onPick: (Int) -> Unit) {
+        choices(activity, icon, activity.getString(title), message?.let { activity.getString(it) },
+            options.mapIndexed { i, text ->
+                Choice(text, if (i == chosen) R.drawable.ic_check else icon,
+                    "${tagPrefix}_$i") { onPick(i) }
+            })
     }
 
     /** One row in a [choices] pop-up. [tag] lets tests find the row. */

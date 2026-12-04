@@ -4,6 +4,9 @@
     <!-- Needed for the route service (OSRM) and the map tiles (OpenStreetMap). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- ride reminders -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -42,6 +45,10 @@
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <activity
+            android:name=".DriverActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".RideDetailActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
@@ -51,6 +58,12 @@
             android:authorities="${applicationId}.share"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

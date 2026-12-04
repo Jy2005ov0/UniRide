@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Driver profile: who they are, their car, score with a star breakdown, what riders say, and recent reviews. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg" android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="22dp" android:paddingEnd="22dp"
+        android:paddingTop="20dp" android:paddingBottom="28dp">
+
+        <ImageView
+            android:id="@+id/back"
+            android:layout_width="44dp" android:layout_height="44dp"
+            android:background="@drawable/bg_round_btn" android:elevation="2dp" android:padding="11dp"
+            android:src="@drawable/ic_arrow_back" android:tint="@color/ink"
+            android:contentDescription="@string/back" />
+
+        <!-- who -->
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/avatar" style="@style/Avatar"
+                android:layout_width="64dp" android:layout_height="64dp" android:textSize="22sp" />
+            <LinearLayout
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="14dp" android:orientation="vertical">
+                <TextView android:id="@+id/name"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="22sp" />
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:background="@drawable/bg_tag_mint"
+                    android:fontFamily="@font/jakarta_bold" android:paddingStart="7dp" android:paddingEnd="7dp"
+                    android:paddingTop="2dp" android:paddingBottom="2dp"
+                    android:text="@string/verified" android:textColor="@color/emerald_dark" android:textSize="11sp" />
+                <TextView android:id="@+id/car"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:fontFamily="@font/jakarta_bold"
+                    android:textColor="@color/text_secondary" android:textSize="13sp" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- trips, riders, reviews -->
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:orientation="horizontal">
+            <LinearLayout style="@style/StatCard" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" android:layout_marginEnd="8dp" android:padding="12dp">
+                <TextView android:id="@+id/stat_trips" style="@style/StatValue" />
+                <TextView style="@style/StatLabel" android:text="@string/stat_trips_driven" />
+            </LinearLayout>
+            <LinearLayout style="@style/StatCard" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" android:layout_marginEnd="8dp" android:padding="12dp">
+                <TextView android:id="@+id/stat_riders" style="@style/StatValue" />
+                <TextView style="@style/StatLabel" android:text="@string/stat_riders" />
+            </LinearLayout>
+            <LinearLayout style="@style/StatCard" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" android:padding="12dp">
+                <TextView android:id="@+id/stat_reviews" style="@style/StatValue" />
+                <TextView style="@style/StatLabel" android:text="@string/stat_ratings" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- score and breakdown -->
+        <LinearLayout
+            android:id="@+id/score_card"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:background="@drawable/bg_card"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:gravity="center_horizontal" android:minWidth="92dp" android:orientation="vertical">
+                <TextView android:id="@+id/avg"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="40sp" />
+                <TextView android:id="@+id/avg_stars"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="@color/amber" android:textSize="15sp" />
+                <TextView android:id="@+id/avg_count"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:textColor="@color/text_secondary" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/bars"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="14dp" android:orientation="vertical" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/tags_title" style="@style/Label" android:layout_marginTop="22dp"
+            android:text="@string/riders_say" />
+        <LinearLayout android:id="@+id/tags"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="vertical" />
+
+        <TextView style="@style/Label" android:layout_marginTop="22dp" android:text="@string/recent_reviews" />
+        <TextView android:id="@+id/no_reviews"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:padding="16dp"
+            android:text="@string/no_reviews" android:textColor="@color/text_secondary" android:textSize="14sp"
+            android:visibility="gone" />
+        <LinearLayout android:id="@+id/reviews"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

@@ -319,4 +319,69 @@
         <item quantity="one">Best: %d day</item>
         <item quantity="other">Best: %d days</item>
     </plurals>
+    <!-- reviews, driver profile, reminders, activity feed, appearance -->
+    <string name="rate_tags_label">What went well?</string>
+    <string name="rate_comment_hint">Add a comment (optional)</string>
+    <string name="rate_count">%1$d/%2$d</string>
+    <string name="a_rider">A rider</string>
+    <string name="ago_today">Today</string>
+    <string name="ago_yesterday">Yesterday</string>
+    <string name="stat_trips_driven">Rides offered</string>
+    <string name="stat_riders">Riders carried</string>
+    <string name="stat_ratings">Ratings</string>
+    <string name="riders_say">Riders say</string>
+    <string name="recent_reviews">Recent reviews</string>
+    <string name="no_reviews">No written reviews yet. Riders can add one after their trip.</string>
+    <string name="tag_count">%1$s · %2$d</string>
+    <string name="quoted">“%1$s”</string>
+    <string name="see_reviews">Reviews ›</string>
+    <string name="appearance">Appearance</string>
+    <string name="reminders">Ride reminders</string>
+    <string name="reminders_sub">We\'ll send a notification before each ride you booked or drive.</string>
+    <string name="remind_off">Off</string>
+    <string name="remind_minutes">%1$d min before</string>
+    <string name="channel_reminders">Ride reminders</string>
+    <string name="channel_reminders_desc">A reminder before rides you booked or drive</string>
+    <string name="remind_title_rider">Your ride to %1$s leaves in %2$d min</string>
+    <string name="remind_title_driver">You drive to %1$s in %2$d min</string>
+    <string name="feed_title">Activity</string>
+    <string name="feed_needs_you">Needs you</string>
+    <string name="feed_recent">Recent</string>
+    <string name="feed_empty">Nothing yet. Book or offer a ride and updates will show here.</string>
+    <string name="feed_reminders_on">Reminders on · %1$s</string>
+    <string name="feed_reminders_off">Reminders are off. Turn them on in your profile.</string>
+    <string name="feed_leaving">Leaves in %1$s</string>
+    <string name="feed_to_rate">How was your ride with %1$s? Tap to rate</string>
+    <string name="feed_my_booking">You booked a seat with %1$s</string>
+    <string name="feed_rider_joined">%1$s booked a seat on your ride</string>
+    <string name="feed_rated_me">%1$s rated you %2$s</string>
+    <string-array name="review_tags">
+        <item>On time</item>
+        <item>Safe driving</item>
+        <item>Friendly</item>
+        <item>Clean car</item>
+        <item>Smooth ride</item>
+        <item>Good chat</item>
+    </string-array>
+    <string-array name="theme_names">
+        <item>Follow phone</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <plurals name="ago_days">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="ago_weeks">
+        <item quantity="one">%d week ago</item>
+        <item quantity="other">%d weeks ago</item>
+    </plurals>
+    <plurals name="n_ratings">
+        <item quantity="one">%d rating</item>
+        <item quantity="other">%d ratings</item>
+    </plurals>
+    <plurals name="remind_hours">
+        <item quantity="one">%d hour before</item>
+        <item quantity="other">%d hours before</item>
+    </plurals>
 </resources>

@@ -51,12 +51,33 @@ class MainActivity : BaseActivity() {
             Popup.profile(this, user, guest,
                 onLanguage = { Popup.language(this) { code -> Lang.set(this, code) } },
                 onSafety = { startActivity(Intent(this, SafetyActivity::class.java)) },
+                onTheme = {
+                    Popup.pick(this, R.drawable.ic_moon, R.string.appearance, null,
+                        resources.getStringArray(R.array.theme_names).toList(), Theme.mode(this), "theme") { m -> Theme.set(this, m) }
+                },
+                onReminders = {
+                    val opts = Reminders.LEADS.map { Popup.leadText(this, it) }
+                    Popup.pick(this, R.drawable.ic_bell, R.string.reminders, R.string.reminders_sub, opts,
+                        Reminders.LEADS.indexOf(Reminders.leadMinutes(this)).coerceAtLeast(0), "remind") { i ->
+                        Reminders.setLead(this, Reminders.LEADS[i])
+                        if (Reminders.LEADS[i] > 0) Reminders.askOnce(this)
+                        Popup.banner(this, R.string.saved_ok)
+                    }
+                },
                 onLogout = {
+                    for (r in Reminders.upcoming(Db(this), Session.userId(this))) Reminders.cancel(this, r.id)
                     Session.clear(this)
                     startActivity(Intent(this, LoginActivity::class.java))
                     finish()
                 })
         }
+
+        val bell = findViewById<View>(R.id.bell)
+        Fx.pressable(bell)
+        bell.setOnClickListener {
+            if (Session.requireAccount(this)) Feed.show(this) { updateBell() }
+        }
+        if (!guest) Reminders.rescheduleAll(this)
 
         for (i in tabIds.indices) {
             val tab = findViewById<View>(tabIds[i])
@@ -64,6 +85,19 @@ class MainActivity : BaseActivity() {
             tab.setOnClickListener { select(i) }
         }
         select(savedInstanceState?.getInt("tab") ?: intent.getIntExtra("tab", 0))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateBell()
+    }
+
+    /** The red number on the bell. */
+    private fun updateBell() {
+        val badge = findViewById<TextView>(R.id.bell_badge) ?: return
+        val n = Feed.unread(this, Db(this), Session.userId(this))
+        badge.text = if (n > 9) "9+" else n.toString()
+        badge.visibility = if (n > 0) View.VISIBLE else View.GONE
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -85,12 +119,13 @@ class MainActivity : BaseActivity() {
         // The greeting header belongs to Find; the Impact tab is dark from top to bottom.
         val dark = i == 3
         findViewById<View>(R.id.header).visibility = if (i == 0) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.root).setBackgroundColor(getColor(if (dark) R.color.ink else R.color.bg))
-        window.statusBarColor = getColor(if (dark) R.color.ink else R.color.bg)
-        window.navigationBarColor = getColor(if (dark) R.color.ink else R.color.bg)
+        findViewById<View>(R.id.root).setBackgroundColor(getColor(if (dark) R.color.ink_fixed else R.color.bg))
+        window.statusBarColor = getColor(if (dark) R.color.ink_fixed else R.color.bg)
+        window.navigationBarColor = getColor(if (dark) R.color.ink_fixed else R.color.bg)
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
-            if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            if (dark || Theme.isNight(this)) 0
+            else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         findViewById<View>(R.id.nav).setBackgroundResource(if (dark) R.drawable.bg_popup else R.drawable.bg_nav)
 
         for (k in tabIds.indices) {
@@ -118,7 +153,7 @@ class MainActivity : BaseActivity() {
             text.textSize = if (on) 13f else 11f
             val colour = when {
                 on && dark -> getColor(R.color.lime)
-                on -> getColor(R.color.ink)
+                on -> getColor(R.color.ink_fixed)
                 dark -> getColor(R.color.text_secondary)
                 else -> getColor(R.color.ink_muted)
             }

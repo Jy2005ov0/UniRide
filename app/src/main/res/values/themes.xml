@@ -2,9 +2,10 @@
     <style name="Theme.UniRide.Base" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
         <item name="android:colorAccent">@color/emerald</item>
         <item name="android:colorPrimary">@color/emerald</item>
         <item name="android:colorControlActivated">@color/emerald</item>
@@ -18,7 +19,7 @@
 
     <!-- Screens with a dark top, like the welcome screen. -->
     <style name="Theme.UniRide.Dark" parent="Theme.UniRide">
-        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink_fixed</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

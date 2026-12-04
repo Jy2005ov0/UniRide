@@ -180,6 +180,28 @@ def type_into(id, value):
     time.sleep(0.5)
 
 
+def seen_below(t, contains=False):
+    """Whether [t] is on a scrolling screen: looks here, then scrolls down step by step."""
+    for _ in range(6):
+        if has_text(t, contains=contains, timeout=1):
+            return True
+        swipe_up()
+    return False
+
+
+def pixel(x, y):
+    """(r, g, b) of one screen pixel, from a raw screencap (its header is 12 or 16 bytes)."""
+    raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True).stdout
+    w, h = int.from_bytes(raw[0:4], "little"), int.from_bytes(raw[4:8], "little")
+    head = len(raw) - w * h * 4
+    i = head + (y * w + x) * 4
+    return raw[i], raw[i + 1], raw[i + 2]
+
+
+def is_dark(rgb):
+    return sum(rgb) / 3 < 80
+
+
 def clear_input(id):
     tap(id=id, wait=0.5)
     sh("input keyevent KEYCODE_MOVE_END")
@@ -224,6 +246,8 @@ def shot(name):
 def launch(fresh=False):
     if fresh:
         sh(f"pm clear {PKG}")
+        # Android 13+ would ask to allow notifications after the first booking; allow it up front.
+        sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS 2>/dev/null")
     sh(f"am force-stop {PKG}")
     for _ in range(6):
         sh(f"am start -n {PKG}/.LoginActivity", timeout=30)
@@ -360,9 +384,29 @@ def journey():
     check("Rate the driver pop-up opens", has_text("Rate", contains=True) and find(dump(), id="star5") is not None)
     tap(id="star5", wait=1)
     check("five stars says Excellent!", has_text("Excellent!"))
+    check("a star shows quick tags and a comment box", has_text("On time") and find(dump(), id="rate_comment") is not None)
+    tap(text="On time", wait=0.5, scroll=False)
+    tap(text="Clean car", wait=0.5, scroll=False)
+    type_into("rate_comment", "Journey test review")
+    check("the comment box counts letters", has_text("19/200"))
+    shot("j-rate")
     tap(id="popup_primary", wait=0.2)
     check("rating shows the thank-you banner", has_text("Thanks for rating", timeout=3))
     time.sleep(3)
+    tap(id="driver_card", wait=3, scroll=False)
+    check("the driver card opens the driver profile", top() == ".DriverActivity")
+    check("driver profile shows the score and star breakdown",
+          find(dump(), id="avg") is not None and find(dump(), id="bars") is not None and has_text("Ratings"))
+    shot("j-driver")
+    check("our tags count under Riders say", seen_below("On time · ", contains=True) and has_text("Clean car · ", contains=True))
+    check("our comment is in Recent reviews", seen_below("Journey test review", contains=True))
+    shot("j-driver-reviews")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    check("Back returns to the ride from the profile", top() == ".RideDetailActivity")
+    tap(id="btn_rate", wait=2)
+    check("rating again keeps the comment", has_text("Journey test review"))
+    tap(id="popup_secondary", wait=1)
     tap(id="btn_book", wait=0.2)
     check("cancelling shows the Booking cancelled banner", has_text("Booking cancelled", timeout=3))
     time.sleep(3)
@@ -569,6 +613,58 @@ def journey():
     time.sleep(2)
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
+
+    step("7c. Reminders, activity feed and dark mode")
+    tap(id="avatar", wait=2)
+    check("profile has Appearance and Ride reminders", has_text("Appearance") and has_text("Ride reminders"))
+    check("reminders start at 30 min", has_text("30 min before"))
+    tap(id="profile_remind", wait=2)
+    check("Ride reminders offers four choices",
+          has_text("Off") and has_text("15 min before") and has_text("30 min before") and has_text("1 hour before"))
+    tap(text="15 min before", wait=0.3)
+    check("choosing a reminder time shows Saved", has_text("Saved", timeout=3))
+    time.sleep(2)
+    tap(id="avatar", wait=2)
+    check("the profile shows the new reminder time", has_text("15 min before"))
+    tap(id="popup_secondary", wait=1)
+    alarms = sh("dumpsys alarm", timeout=60)
+    check("a reminder alarm is set for the booked ride", PKG in alarms)
+
+    tap(id="bell", wait=2)
+    check("the bell opens Activity", has_text("Activity"))
+    check("the feed lists our booking", has_text("You booked a seat with", contains=True))
+    check("the feed says reminders are on", has_text("Reminders on · 15 min before"))
+    shot("j-feed")
+    tap(contains="You booked a seat with", wait=3)
+    check("a feed item opens its ride", top() == ".RideDetailActivity")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+
+    tap(id="avatar", wait=2)
+    tap(id="profile_theme", wait=2)
+    check("Appearance offers phone, light and dark", has_text("Follow phone") and has_text("Light") and has_text("Dark"))
+    tap(text="Dark", wait=4)
+    w, h = screen()
+    check("Dark makes the Find screen dark", is_dark(pixel(6, h // 3)) and has_text("Find"))
+    shot("j-dark-find")
+    tap(id="route", wait=5)
+    check("a ride opens in dark mode", top() == ".RideDetailActivity")
+    shot("j-dark-ride")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    tap(id="tab_post", wait=2)
+    shot("j-dark-post")
+    tap(id="tab_search", wait=2)
+    launch()
+    check("dark mode is kept after closing the app", is_dark(pixel(6, h // 3)))
+    tap(id="avatar", wait=2)
+    shot("j-dark-profile")
+    tap(id="profile_theme", wait=2)
+    tap(text="Light", wait=4)
+    check("Light brings the light screens back", not is_dark(pixel(6, h // 3)))
+    tap(id="avatar", wait=2)
+    tap(id="profile_theme", wait=2)
+    tap(text="Follow phone", wait=4)
 
     step("8. Language")
     for name, find_word, trips_title in [("Bahasa Melayu", "Cari", "Perjalanan saya"), ("தமிழ்", "தேடு", "என் பயணங்கள்"),

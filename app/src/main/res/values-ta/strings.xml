@@ -318,4 +318,69 @@
         <item quantity="one">சிறந்தது: %d நாள்</item>
         <item quantity="other">சிறந்தது: %d நாட்கள்</item>
     </plurals>
+    <!-- reviews, driver profile, reminders, activity feed, appearance -->
+    <string name="rate_tags_label">எது நன்றாக இருந்தது?</string>
+    <string name="rate_comment_hint">கருத்தைச் சேர்க்கவும் (விருப்பம்)</string>
+    <string name="rate_count">%1$d/%2$d</string>
+    <string name="a_rider">ஒரு பயணி</string>
+    <string name="ago_today">இன்று</string>
+    <string name="ago_yesterday">நேற்று</string>
+    <string name="stat_trips_driven">வழங்கிய பயணங்கள்</string>
+    <string name="stat_riders">ஏற்றிய பயணிகள்</string>
+    <string name="stat_ratings">மதிப்பீடுகள்</string>
+    <string name="riders_say">பயணிகள் சொல்வது</string>
+    <string name="recent_reviews">சமீபத்திய மதிப்புரைகள்</string>
+    <string name="no_reviews">இன்னும் எழுத்து மதிப்புரைகள் இல்லை. பயணத்திற்குப் பிறகு பயணிகள் சேர்க்கலாம்.</string>
+    <string name="tag_count">%1$s · %2$d</string>
+    <string name="quoted">“%1$s”</string>
+    <string name="see_reviews">மதிப்புரைகள் ›</string>
+    <string name="appearance">தோற்றம்</string>
+    <string name="reminders">பயண நினைவூட்டல்கள்</string>
+    <string name="reminders_sub">நீங்கள் முன்பதிவு செய்த அல்லது ஓட்டும் ஒவ்வொரு பயணத்திற்கும் முன் அறிவிப்பு அனுப்புவோம்.</string>
+    <string name="remind_off">முடக்கம்</string>
+    <string name="remind_minutes">%1$d நிமி. முன்</string>
+    <string name="channel_reminders">பயண நினைவூட்டல்கள்</string>
+    <string name="channel_reminders_desc">நீங்கள் முன்பதிவு செய்த அல்லது ஓட்டும் பயணங்களுக்கு முன் நினைவூட்டல்</string>
+    <string name="remind_title_rider">%1$s செல்லும் உங்கள் பயணம் %2$d நிமிடத்தில் புறப்படும்</string>
+    <string name="remind_title_driver">%2$d நிமிடத்தில் நீங்கள் %1$s க்கு ஓட்டுகிறீர்கள்</string>
+    <string name="feed_title">செயல்பாடு</string>
+    <string name="feed_needs_you">உங்கள் கவனம் தேவை</string>
+    <string name="feed_recent">சமீபத்தியவை</string>
+    <string name="feed_empty">இன்னும் எதுவும் இல்லை. பயணத்தை முன்பதிவு செய்யுங்கள் அல்லது வழங்குங்கள்; புதுப்பிப்புகள் இங்கே தோன்றும்.</string>
+    <string name="feed_reminders_on">நினைவூட்டல் இயக்கத்தில் · %1$s</string>
+    <string name="feed_reminders_off">நினைவூட்டல்கள் முடக்கப்பட்டுள்ளன. உங்கள் சுயவிவரத்தில் இயக்கவும்.</string>
+    <string name="feed_leaving">%1$s இல் புறப்படும்</string>
+    <string name="feed_to_rate">%1$s உடனான பயணம் எப்படி? மதிப்பிடத் தட்டவும்</string>
+    <string name="feed_my_booking">%1$s உடன் இருக்கையை முன்பதிவு செய்தீர்கள்</string>
+    <string name="feed_rider_joined">%1$s உங்கள் பயணத்தில் இருக்கையை முன்பதிவு செய்தார்</string>
+    <string name="feed_rated_me">%1$s உங்களுக்கு %2$s கொடுத்தார்</string>
+    <string-array name="review_tags">
+        <item>நேரத்தில்</item>
+        <item>பாதுகாப்பான ஓட்டம்</item>
+        <item>நட்பானவர்</item>
+        <item>சுத்தமான கார்</item>
+        <item>சீரான பயணம்</item>
+        <item>நல்ல உரையாடல்</item>
+    </string-array>
+    <string-array name="theme_names">
+        <item>தொலைபேசியைப் பின்பற்று</item>
+        <item>வெளிர்</item>
+        <item>இருண்ட</item>
+    </string-array>
+    <plurals name="ago_days">
+        <item quantity="one">%d நாள் முன்</item>
+        <item quantity="other">%d நாட்கள் முன்</item>
+    </plurals>
+    <plurals name="ago_weeks">
+        <item quantity="one">%d வாரம் முன்</item>
+        <item quantity="other">%d வாரங்கள் முன்</item>
+    </plurals>
+    <plurals name="n_ratings">
+        <item quantity="one">%d மதிப்பீடு</item>
+        <item quantity="other">%d மதிப்பீடுகள்</item>
+    </plurals>
+    <plurals name="remind_hours">
+        <item quantity="one">%d மணி நேரம் முன்</item>
+        <item quantity="other">%d மணி நேரம் முன்</item>
+    </plurals>
 </resources>

@@ -26,10 +26,10 @@
             <LinearLayout
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="8dp" android:orientation="vertical">
-                <Spinner android:id="@+id/sp_from"
+                <Spinner android:id="@+id/sp_from" android:popupBackground="@drawable/bg_popup_small"
                     android:layout_width="match_parent" android:layout_height="50dp" />
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
-                <Spinner android:id="@+id/sp_to"
+                <Spinner android:id="@+id/sp_to" android:popupBackground="@drawable/bg_popup_small"
                     android:layout_width="match_parent" android:layout_height="50dp" />
             </LinearLayout>
         </LinearLayout>

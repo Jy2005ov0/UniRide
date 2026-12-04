@@ -114,7 +114,7 @@ class ImpactFragment : Fragment() {
             val row = LayoutInflater.from(activity).inflate(R.layout.item_achievement, box, false)
             val icon = row.findViewById<ImageView>(R.id.ach_icon)
             icon.setImageResource(if (a.done) R.drawable.ic_check else R.drawable.ic_lock)
-            icon.setColorFilter(activity.getColor(if (a.done) R.color.ink else R.color.ink_muted))
+            icon.setColorFilter(activity.getColor(if (a.done) R.color.ink_fixed else R.color.ink_muted))
             icon.setBackgroundResource(if (a.done) R.drawable.bg_circle_lime else R.drawable.bg_circle_dim)
             row.findViewById<TextView>(R.id.ach_name).setText(a.title)
             row.findViewById<TextView>(R.id.ach_desc).setText(a.desc)
@@ -142,7 +142,7 @@ class ImpactFragment : Fragment() {
         if (width <= 2 * pad || height <= 0) return
         val bmp = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(bmp)
-        c.drawColor(activity.getColor(R.color.ink))
+        c.drawColor(activity.getColor(R.color.ink_fixed))
         var y = pad.toFloat()
         for (v in parts) {
             c.save()

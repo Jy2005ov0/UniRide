@@ -251,7 +251,10 @@ class PostFragment : Fragment() {
         Osrm.route(a, b) { route ->
             if (!isAdded) return@route
             val women = view?.findViewById<android.widget.Switch>(R.id.switch_women)?.isChecked == true
-            Db(activity).postRide(Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women)
+            val db = Db(activity)
+            val id = db.postRide(Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women)
+            db.getRide(id)?.let { Reminders.schedule(activity, it) }
+            Reminders.askOnce(activity)
             btnPost.isEnabled = true
             btnPost.setText(R.string.post_ride)
             Popup.banner(activity, R.string.posted_ok)

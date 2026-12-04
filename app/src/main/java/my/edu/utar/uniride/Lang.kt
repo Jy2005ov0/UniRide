@@ -42,6 +42,7 @@ object Lang {
         val cfg = Configuration(base.resources.configuration)
         cfg.setLocale(loc)
         cfg.setLayoutDirection(loc)
+        Theme.apply(base, cfg)
         return base.createConfigurationContext(cfg)
     }
 
@@ -53,7 +54,7 @@ object Lang {
     }
 }
 
-/** Every screen extends this so it opens in the chosen language. */
+/** Every screen extends this so it opens in the chosen language and appearance. */
 open class BaseActivity : Activity() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(Lang.wrap(newBase))

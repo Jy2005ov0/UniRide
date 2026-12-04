@@ -313,4 +313,65 @@
     <plurals name="streak_best">
         <item quantity="other">Terbaik: %d hari</item>
     </plurals>
+    <!-- reviews, driver profile, reminders, activity feed, appearance -->
+    <string name="rate_tags_label">Apa yang baik?</string>
+    <string name="rate_comment_hint">Tambah ulasan (pilihan)</string>
+    <string name="rate_count">%1$d/%2$d</string>
+    <string name="a_rider">Seorang penumpang</string>
+    <string name="ago_today">Hari ini</string>
+    <string name="ago_yesterday">Semalam</string>
+    <string name="stat_trips_driven">Tumpangan ditawar</string>
+    <string name="stat_riders">Penumpang dibawa</string>
+    <string name="stat_ratings">Penilaian</string>
+    <string name="riders_say">Kata penumpang</string>
+    <string name="recent_reviews">Ulasan terkini</string>
+    <string name="no_reviews">Belum ada ulasan bertulis. Penumpang boleh menambahnya selepas perjalanan.</string>
+    <string name="tag_count">%1$s · %2$d</string>
+    <string name="quoted">“%1$s”</string>
+    <string name="see_reviews">Ulasan ›</string>
+    <string name="appearance">Penampilan</string>
+    <string name="reminders">Peringatan perjalanan</string>
+    <string name="reminders_sub">Kami akan menghantar pemberitahuan sebelum setiap perjalanan yang anda tempah atau pandu.</string>
+    <string name="remind_off">Mati</string>
+    <string name="remind_minutes">%1$d min sebelum</string>
+    <string name="channel_reminders">Peringatan perjalanan</string>
+    <string name="channel_reminders_desc">Peringatan sebelum perjalanan yang anda tempah atau pandu</string>
+    <string name="remind_title_rider">Tumpangan anda ke %1$s bertolak dalam %2$d min</string>
+    <string name="remind_title_driver">Anda memandu ke %1$s dalam %2$d min</string>
+    <string name="feed_title">Aktiviti</string>
+    <string name="feed_needs_you">Perlu tindakan</string>
+    <string name="feed_recent">Terkini</string>
+    <string name="feed_empty">Belum ada apa-apa. Tempah atau tawarkan tumpangan dan kemas kini akan dipaparkan di sini.</string>
+    <string name="feed_reminders_on">Peringatan hidup · %1$s</string>
+    <string name="feed_reminders_off">Peringatan dimatikan. Hidupkan dalam profil anda.</string>
+    <string name="feed_leaving">Bertolak dalam %1$s</string>
+    <string name="feed_to_rate">Bagaimana perjalanan dengan %1$s? Ketik untuk menilai</string>
+    <string name="feed_my_booking">Anda menempah tempat dengan %1$s</string>
+    <string name="feed_rider_joined">%1$s menempah tempat dalam tumpangan anda</string>
+    <string name="feed_rated_me">%1$s menilai anda %2$s</string>
+    <string-array name="review_tags">
+        <item>Tepat masa</item>
+        <item>Pemanduan selamat</item>
+        <item>Mesra</item>
+        <item>Kereta bersih</item>
+        <item>Perjalanan lancar</item>
+        <item>Seronok berbual</item>
+    </string-array>
+    <string-array name="theme_names">
+        <item>Ikut telefon</item>
+        <item>Cerah</item>
+        <item>Gelap</item>
+    </string-array>
+    <plurals name="ago_days">
+        <item quantity="other">%d hari lalu</item>
+    </plurals>
+    <plurals name="ago_weeks">
+        <item quantity="other">%d minggu lalu</item>
+    </plurals>
+    <plurals name="n_ratings">
+        <item quantity="other">%d penilaian</item>
+    </plurals>
+    <plurals name="remind_hours">
+        <item quantity="other">%d jam sebelum</item>
+    </plurals>
 </resources>

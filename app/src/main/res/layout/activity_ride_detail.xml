@@ -92,8 +92,9 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- driver card -->
+            <!-- driver card: tap for the driver's profile and reviews -->
             <LinearLayout
+                android:id="@+id/driver_card"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="14dp" android:background="@drawable/bg_card"
                 android:gravity="center_vertical" android:orientation="horizontal"
