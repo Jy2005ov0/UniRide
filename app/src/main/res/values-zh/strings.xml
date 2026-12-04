@@ -165,4 +165,58 @@
     <string name="tree_level">第 %1$d 阶段（共 %2$d）</string>
     <string name="tree_next">再减少 %1$s 公斤即可长成“%2$s”</string>
     <string name="tree_full">已完全长大，继续拼车让它一直开花！</string>
+    <!-- safety: SOS, share, report, block, women-only, my info -->
+    <string name="safety_title">安全与我的资料</string>
+    <string name="safety_sub">你的资料只保存在这部手机上，司机和乘客都看不到。</string>
+    <string name="my_info">我的资料</string>
+    <string name="phone_hint">你的电话号码（可选）</string>
+    <string name="emergency_label">紧急联系人</string>
+    <string name="emergency_sub">行程中的 SOS 按钮会打电话或发短信给此人。</string>
+    <string name="em_name_hint">联系人姓名</string>
+    <string name="em_phone_hint">联系人电话号码</string>
+    <string name="save">保存</string>
+    <string name="saved_ok">已保存</string>
+    <string name="err_phone">请输入有效的电话号码，例如 012-345 6789。</string>
+    <string name="err_em_both">请为紧急联系人填写姓名和电话号码。</string>
+    <string name="safety_section">安全</string>
+    <string name="reports_sent">已提交举报：%1$d</string>
+    <string name="blocked_title">已屏蔽的司机</string>
+    <string name="no_blocked">你还没有屏蔽任何人。</string>
+    <string name="unblock">取消屏蔽</string>
+    <string name="unblocked_ok">已取消屏蔽</string>
+    <string name="sos">SOS · 紧急求助</string>
+    <string name="sos_title">紧急求助</string>
+    <string name="sos_message">选择要联系的人。会先打开电话应用，确认后才会拨出或发送。</string>
+    <string name="sos_no_contact">你还没有紧急联系人。添加一位以便快速联系。你仍然可以拨打 999。</string>
+    <string name="sos_call">致电 %1$s</string>
+    <string name="sos_sms">发送行程详情给 %1$s</string>
+    <string name="sos_999">拨打 999（警察 / 救护车）</string>
+    <string name="sos_add_contact">添加紧急联系人</string>
+    <string name="sos_sms_body">UniRide SOS：我正在拼车，从 %1$s 到 %2$s（%3$s），司机是 %4$s。请确认我的安全。</string>
+    <string name="share_trip">分享行程</string>
+    <string name="share_text">我的 UniRide 行程：%1$s → %2$s，%3$s。司机：%4$s（UTAR 已验证）。每座 %5$s。</string>
+    <string name="no_app">这部手机上没有可以完成此操作的应用</string>
+    <string name="report">举报</string>
+    <string name="reported">已举报</string>
+    <string name="report_title">举报 %1$s</string>
+    <string name="report_message">你为什么要举报这位司机？举报会与此行程一起保存。</string>
+    <string name="reported_ok">举报已提交，谢谢。</string>
+    <string name="block">屏蔽</string>
+    <string name="block_title">屏蔽 %1$s？</string>
+    <string name="block_message">你将不会在搜索中看到他们的行程，也无法预订。你可以在“安全与我的资料”中取消屏蔽。</string>
+    <string name="blocked_ok">已屏蔽司机</string>
+    <string name="err_blocked">你已屏蔽这位司机。取消屏蔽后才能预订座位。</string>
+    <string name="women_only">仅限女性</string>
+    <string name="women_only_post">仅限女性乘客</string>
+    <string name="women_only_post_sub">只请女性乘客预订此行程。</string>
+    <string name="women_title">仅限女性乘客</string>
+    <string name="women_message">这位司机只向女性乘客提供座位。请确认你是女性乘客。</string>
+    <string name="i_confirm">我确认</string>
+    <string-array name="report_reasons">
+        <item>迟到或没有出现</item>
+        <item>危险驾驶</item>
+        <item>粗鲁或骚扰行为</item>
+        <item>车辆或司机与资料不符</item>
+        <item>其他</item>
+    </string-array>
 </resources>

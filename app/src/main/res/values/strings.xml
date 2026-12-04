@@ -166,4 +166,58 @@
     <string name="tree_level">Stage %1$d of %2$d</string>
     <string name="tree_next">%1$s kg more to reach %2$s</string>
     <string name="tree_full">Fully grown. Keep sharing rides to keep it in blossom!</string>
+    <!-- safety: SOS, share, report, block, women-only, my info -->
+    <string name="safety_title">Safety &amp; my info</string>
+    <string name="safety_sub">Your details stay on this phone. Drivers and riders cannot see them.</string>
+    <string name="my_info">My info</string>
+    <string name="phone_hint">Your phone number (optional)</string>
+    <string name="emergency_label">Emergency contact</string>
+    <string name="emergency_sub">The SOS button on your trips calls or texts this person.</string>
+    <string name="em_name_hint">Contact name</string>
+    <string name="em_phone_hint">Contact phone number</string>
+    <string name="save">Save</string>
+    <string name="saved_ok">Saved</string>
+    <string name="err_phone">Enter a valid phone number, such as 012-345 6789.</string>
+    <string name="err_em_both">Add both a name and a phone number for your emergency contact.</string>
+    <string name="safety_section">Safety</string>
+    <string name="reports_sent">Reports sent: %1$d</string>
+    <string name="blocked_title">Blocked drivers</string>
+    <string name="no_blocked">You have not blocked anyone.</string>
+    <string name="unblock">Unblock</string>
+    <string name="unblocked_ok">Driver unblocked</string>
+    <string name="sos">SOS · Emergency</string>
+    <string name="sos_title">Emergency</string>
+    <string name="sos_message">Choose who to contact. Your phone app opens first, so nothing is sent until you confirm.</string>
+    <string name="sos_no_contact">You have no emergency contact yet. Add one so you can reach them quickly. You can still call 999.</string>
+    <string name="sos_call">Call %1$s</string>
+    <string name="sos_sms">Text trip details to %1$s</string>
+    <string name="sos_999">Call 999 (police / ambulance)</string>
+    <string name="sos_add_contact">Add an emergency contact</string>
+    <string name="sos_sms_body">UniRide SOS: I\'m on a carpool trip from %1$s to %2$s (%3$s) with driver %4$s. Please check on me.</string>
+    <string name="share_trip">Share trip</string>
+    <string name="share_text">My UniRide trip: %1$s → %2$s, %3$s. Driver: %4$s (UTAR verified). %5$s per seat.</string>
+    <string name="no_app">No app on this phone can do that</string>
+    <string name="report">Report</string>
+    <string name="reported">Reported</string>
+    <string name="report_title">Report %1$s</string>
+    <string name="report_message">Why are you reporting this driver? The report is saved with this ride.</string>
+    <string name="reported_ok">Report sent. Thank you.</string>
+    <string name="block">Block</string>
+    <string name="block_title">Block %1$s?</string>
+    <string name="block_message">Their rides will be hidden from your search and you won\'t be able to book with them. You can unblock them in Safety &amp; my info.</string>
+    <string name="blocked_ok">Driver blocked</string>
+    <string name="err_blocked">You blocked this driver. Unblock them to book a seat.</string>
+    <string name="women_only">Women only</string>
+    <string name="women_only_post">Women passengers only</string>
+    <string name="women_only_post_sub">Only women passengers will be asked to book this ride.</string>
+    <string name="women_title">Women passengers only</string>
+    <string name="women_message">This driver offers seats to women passengers only. Please confirm that you are a woman passenger.</string>
+    <string name="i_confirm">I confirm</string>
+    <string-array name="report_reasons">
+        <item>Late or no-show</item>
+        <item>Unsafe driving</item>
+        <item>Rude or harassing behaviour</item>
+        <item>Car or driver did not match</item>
+        <item>Other</item>
+    </string-array>
 </resources>

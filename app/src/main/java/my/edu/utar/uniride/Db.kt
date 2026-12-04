@@ -10,8 +10,8 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-/** Local storage: users, rides and bookings in SQLite. */
-class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, 1) {
+/** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
+class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -33,14 +33,27 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             "CREATE TABLE bookings(id INTEGER PRIMARY KEY AUTOINCREMENT, ride_id INTEGER NOT NULL, " +
                 "user_id INTEGER NOT NULL, created_ms INTEGER NOT NULL, status TEXT NOT NULL)"
         )
+        onUpgrade(db, 1, 2)
     }
 
+    /** Upgrades keep the user's data: each step only adds columns and tables. */
     override fun onUpgrade(db: SQLiteDatabase, o: Int, n: Int) {
-        db.execSQL("DROP TABLE IF EXISTS bookings")
-        db.execSQL("DROP TABLE IF EXISTS ratings")
-        db.execSQL("DROP TABLE IF EXISTS rides")
-        db.execSQL("DROP TABLE IF EXISTS users")
-        onCreate(db)
+        if (o < 2) {
+            // Version 2: phone and emergency contact, women-only rides, reports and blocked drivers.
+            db.execSQL("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE users ADD COLUMN em_name TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE users ADD COLUMN em_phone TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE rides ADD COLUMN women_only INTEGER NOT NULL DEFAULT 0")
+            db.execSQL(
+                "CREATE TABLE reports(id INTEGER PRIMARY KEY AUTOINCREMENT, ride_id INTEGER NOT NULL, " +
+                    "reporter_id INTEGER NOT NULL, driver_id INTEGER NOT NULL, reason TEXT NOT NULL, " +
+                    "created_ms INTEGER NOT NULL, UNIQUE(ride_id, reporter_id))"
+            )
+            db.execSQL(
+                "CREATE TABLE blocks(user_id INTEGER NOT NULL, driver_id INTEGER NOT NULL, " +
+                    "PRIMARY KEY(user_id, driver_id))"
+            )
+        }
     }
 
     // ---------- users ----------
@@ -100,14 +113,18 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         rateCents = c.getInt(9),
         type = c.getString(10),
         rating = if (c.isNull(11)) 0.0 else c.getDouble(11),
+        womenOnly = c.getInt(12) == 1,
         bookingId = if (bookingIdCol >= 0) c.getLong(bookingIdCol) else 0L
     )
 
     private val rideCols =
         "r.id, r.driver_id, u.name, r.origin, r.dest, r.depart_ms, r.seats_total, r.seats_left, r.km, r.rate_cents, r.type, " +
-            "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id)"
+            "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id), r.women_only"
 
-    fun postRide(driverId: Long, origin: String, dest: String, departMs: Long, seats: Int, km: Double): Long {
+    fun postRide(
+        driverId: Long, origin: String, dest: String, departMs: Long, seats: Int, km: Double,
+        womenOnly: Boolean = false
+    ): Long {
         val cv = ContentValues().apply {
             put("driver_id", driverId)
             put("origin", origin)
@@ -118,13 +135,17 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             put("km", km)
             put("rate_cents", Rules.rateCents(km, seats))
             put("type", Rules.typeFor(km))
+            put("women_only", if (womenOnly) 1 else 0)
         }
         return writableDatabase.insert("rides", null, cv)
     }
 
     fun searchRides(from: String?, to: String?, type: String?, userId: Long): List<Ride> {
-        val where = StringBuilder("r.depart_ms > ? AND r.driver_id != ?")
-        val args = arrayListOf(System.currentTimeMillis().toString(), userId.toString())
+        // Rides from drivers this user blocked are left out.
+        val where = StringBuilder(
+            "r.depart_ms > ? AND r.driver_id != ? AND r.driver_id NOT IN (SELECT driver_id FROM blocks WHERE user_id = ?)"
+        )
+        val args = arrayListOf(System.currentTimeMillis().toString(), userId.toString(), userId.toString())
         if (from != null) { where.append(" AND r.origin = ?"); args.add(from) }
         if (to != null) { where.append(" AND r.dest = ?"); args.add(to) }
         if (type != null) { where.append(" AND r.type = ?"); args.add(type) }
@@ -165,7 +186,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         return c.use { if (it.moveToFirst()) it.getLong(0) else 0L }
     }
 
-    /** 0 = booked, 1 = full, 2 = already booked, 3 = own ride, 4 = not found. */
+    /** 0 = booked, 1 = full, 2 = already booked, 3 = own ride, 4 = not found, 5 = driver blocked. */
     fun book(rideId: Long, userId: Long): Int {
         val db = writableDatabase
         db.beginTransaction()
@@ -175,6 +196,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 ride == null -> 4
                 ride.driverId == userId -> 3
                 activeBookingId(rideId, userId) != 0L -> 2
+                isBlocked(userId, ride.driverId) -> 5
                 ride.seatsLeft <= 0 -> 1
                 else -> 0
             }
@@ -217,7 +239,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             arrayOf(userId.toString())
         )
         val out = ArrayList<Ride>()
-        c.use { while (it.moveToNext()) out.add(rideFrom(it, 12)) }
+        c.use { while (it.moveToNext()) out.add(rideFrom(it, 13)) }
         return out
     }
 
@@ -282,6 +304,79 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
     }
 
+    // ---------- my info (phone and emergency contact) ----------
+
+    fun getContact(userId: Long): Contact {
+        val c = readableDatabase.rawQuery(
+            "SELECT phone, em_name, em_phone FROM users WHERE id = ?", arrayOf(userId.toString())
+        )
+        return c.use { if (it.moveToFirst()) Contact(it.getString(0), it.getString(1), it.getString(2)) else Contact() }
+    }
+
+    fun saveContact(userId: Long, contact: Contact) {
+        val cv = ContentValues().apply {
+            put("phone", contact.phone.trim())
+            put("em_name", contact.emName.trim())
+            put("em_phone", contact.emPhone.trim())
+        }
+        writableDatabase.update("users", cv, "id = ?", arrayOf(userId.toString()))
+    }
+
+    // ---------- reports and blocked drivers ----------
+
+    /** Saves a report about the driver of [rideId]. Reporting the same ride again replaces the reason. */
+    fun report(rideId: Long, reporterId: Long, driverId: Long, reason: String) {
+        val cv = ContentValues().apply {
+            put("ride_id", rideId)
+            put("reporter_id", reporterId)
+            put("driver_id", driverId)
+            put("reason", reason)
+            put("created_ms", System.currentTimeMillis())
+        }
+        writableDatabase.insertWithOnConflict("reports", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun reportsBy(userId: Long): Int {
+        val c = readableDatabase.rawQuery("SELECT COUNT(*) FROM reports WHERE reporter_id = ?", arrayOf(userId.toString()))
+        return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
+    }
+
+    fun hasReported(rideId: Long, userId: Long): Boolean {
+        val c = readableDatabase.rawQuery(
+            "SELECT 1 FROM reports WHERE ride_id = ? AND reporter_id = ?", arrayOf(rideId.toString(), userId.toString())
+        )
+        return c.use { it.moveToFirst() }
+    }
+
+    fun block(userId: Long, driverId: Long) {
+        val cv = ContentValues().apply {
+            put("user_id", userId)
+            put("driver_id", driverId)
+        }
+        writableDatabase.insertWithOnConflict("blocks", null, cv, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    fun unblock(userId: Long, driverId: Long) {
+        writableDatabase.delete("blocks", "user_id = ? AND driver_id = ?", arrayOf(userId.toString(), driverId.toString()))
+    }
+
+    fun isBlocked(userId: Long, driverId: Long): Boolean {
+        val c = readableDatabase.rawQuery(
+            "SELECT 1 FROM blocks WHERE user_id = ? AND driver_id = ?", arrayOf(userId.toString(), driverId.toString())
+        )
+        return c.use { it.moveToFirst() }
+    }
+
+    fun blockedDrivers(userId: Long): List<User> {
+        val c = readableDatabase.rawQuery(
+            "SELECT u.id, u.name, u.email FROM blocks b JOIN users u ON u.id = b.driver_id WHERE b.user_id = ? ORDER BY u.name",
+            arrayOf(userId.toString())
+        )
+        val out = ArrayList<User>()
+        c.use { while (it.moveToNext()) out.add(User(it.getLong(0), it.getString(1), it.getString(2))) }
+        return out
+    }
+
     // ---------- demo data ----------
 
     fun seedIfEmpty() {
@@ -294,9 +389,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         }
         val h = 3600_000L
         val now = System.currentTimeMillis()
-        fun add(d: Int, o: String, t: String, inMs: Long, seats: Int): Long {
+        fun add(d: Int, o: String, t: String, inMs: Long, seats: Int, women: Boolean = false): Long {
             val km = Places.estimateRoadKm(Places.find(o), Places.find(t))
-            return postRide(ids[d], o, t, now + inMs, seats, km)
+            return postRide(ids[d], o, t, now + inMs, seats, km, women)
         }
         val r0 = add(0, "Westlake", "UTAR Kampar Campus", 20 * h, 3)
         add(0, "Taman Mahsuri Impian", "UTAR Kampar Campus", 44 * h, 3)
@@ -305,7 +400,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         val r2 = add(2, "UTAR Kampar Campus", "Kuala Lumpur", 72 * h, 3)
         add(2, "Meadow Park", "UTAR Kampar Campus", 25 * h, 2)
         add(2, "Champs Elysees", "UTAR Kampar Campus", 28 * h, 3)
-        add(1, "Stanford", "UTAR Kampar Campus", 47 * h, 3)
+        add(1, "Stanford", "UTAR Kampar Campus", 47 * h, 3, women = true)
         add(0, "UTAR Kampar Campus", "Penang (George Town)", 96 * h, 3)
         // demo ratings so drivers already have a score
         rate(r0, ids[1], ids[0], 5); rate(r0, ids[2], ids[0], 4)

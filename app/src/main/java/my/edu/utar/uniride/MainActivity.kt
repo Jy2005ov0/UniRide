@@ -50,6 +50,7 @@ class MainActivity : BaseActivity() {
         avatar.setOnClickListener {
             Popup.profile(this, user, guest,
                 onLanguage = { Popup.language(this) { code -> Lang.set(this, code) } },
+                onSafety = { startActivity(Intent(this, SafetyActivity::class.java)) },
                 onLogout = {
                     Session.clear(this)
                     startActivity(Intent(this, LoginActivity::class.java))

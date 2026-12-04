@@ -164,4 +164,58 @@
     <string name="tree_level">Peringkat %1$d daripada %2$d</string>
     <string name="tree_next">%1$s kg lagi untuk menjadi %2$s</string>
     <string name="tree_full">Sudah membesar sepenuhnya. Terus berkongsi tumpangan supaya ia terus berbunga!</string>
+    <!-- safety: SOS, share, report, block, women-only, my info -->
+    <string name="safety_title">Keselamatan &amp; maklumat saya</string>
+    <string name="safety_sub">Butiran anda kekal dalam telefon ini. Pemandu dan penumpang tidak dapat melihatnya.</string>
+    <string name="my_info">Maklumat saya</string>
+    <string name="phone_hint">Nombor telefon anda (pilihan)</string>
+    <string name="emergency_label">Kenalan kecemasan</string>
+    <string name="emergency_sub">Butang SOS pada perjalanan anda akan menelefon atau menghantar SMS kepada orang ini.</string>
+    <string name="em_name_hint">Nama kenalan</string>
+    <string name="em_phone_hint">Nombor telefon kenalan</string>
+    <string name="save">Simpan</string>
+    <string name="saved_ok">Disimpan</string>
+    <string name="err_phone">Masukkan nombor telefon yang sah, contohnya 012-345 6789.</string>
+    <string name="err_em_both">Masukkan nama dan nombor telefon untuk kenalan kecemasan anda.</string>
+    <string name="safety_section">Keselamatan</string>
+    <string name="reports_sent">Laporan dihantar: %1$d</string>
+    <string name="blocked_title">Pemandu yang disekat</string>
+    <string name="no_blocked">Anda belum menyekat sesiapa.</string>
+    <string name="unblock">Nyahsekat</string>
+    <string name="unblocked_ok">Pemandu dinyahsekat</string>
+    <string name="sos">SOS · Kecemasan</string>
+    <string name="sos_title">Kecemasan</string>
+    <string name="sos_message">Pilih siapa yang hendak dihubungi. Aplikasi telefon dibuka dahulu, jadi tiada apa dihantar sehingga anda sahkan.</string>
+    <string name="sos_no_contact">Anda belum ada kenalan kecemasan. Tambah satu supaya anda boleh menghubunginya dengan cepat. Anda masih boleh menelefon 999.</string>
+    <string name="sos_call">Telefon %1$s</string>
+    <string name="sos_sms">Hantar butiran perjalanan kepada %1$s</string>
+    <string name="sos_999">Telefon 999 (polis / ambulans)</string>
+    <string name="sos_add_contact">Tambah kenalan kecemasan</string>
+    <string name="sos_sms_body">SOS UniRide: Saya dalam perjalanan kongsi kereta dari %1$s ke %2$s (%3$s) dengan pemandu %4$s. Sila pastikan saya selamat.</string>
+    <string name="share_trip">Kongsi perjalanan</string>
+    <string name="share_text">Perjalanan UniRide saya: %1$s → %2$s, %3$s. Pemandu: %4$s (disahkan UTAR). %5$s setiap tempat duduk.</string>
+    <string name="no_app">Tiada aplikasi dalam telefon ini yang boleh melakukannya</string>
+    <string name="report">Lapor</string>
+    <string name="reported">Dilaporkan</string>
+    <string name="report_title">Laporkan %1$s</string>
+    <string name="report_message">Mengapa anda melaporkan pemandu ini? Laporan disimpan bersama perjalanan ini.</string>
+    <string name="reported_ok">Laporan dihantar. Terima kasih.</string>
+    <string name="block">Sekat</string>
+    <string name="block_title">Sekat %1$s?</string>
+    <string name="block_message">Perjalanan mereka akan disembunyikan daripada carian anda dan anda tidak boleh menempah dengan mereka. Anda boleh menyahsekat dalam Keselamatan &amp; maklumat saya.</string>
+    <string name="blocked_ok">Pemandu disekat</string>
+    <string name="err_blocked">Anda telah menyekat pemandu ini. Nyahsekat untuk menempah tempat duduk.</string>
+    <string name="women_only">Wanita sahaja</string>
+    <string name="women_only_post">Penumpang wanita sahaja</string>
+    <string name="women_only_post_sub">Hanya penumpang wanita diminta menempah perjalanan ini.</string>
+    <string name="women_title">Penumpang wanita sahaja</string>
+    <string name="women_message">Pemandu ini menawarkan tempat duduk kepada penumpang wanita sahaja. Sila sahkan bahawa anda penumpang wanita.</string>
+    <string name="i_confirm">Saya sahkan</string>
+    <string-array name="report_reasons">
+        <item>Lewat atau tidak datang</item>
+        <item>Pemanduan tidak selamat</item>
+        <item>Kelakuan biadab atau mengganggu</item>
+        <item>Kereta atau pemandu tidak sepadan</item>
+        <item>Lain-lain</item>
+    </string-array>
 </resources>

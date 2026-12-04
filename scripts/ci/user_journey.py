@@ -345,6 +345,8 @@ def journey():
     else:
         warn("could not test the past-time check (the clock may be just after 1 AM)")
     tap(text="Tmrw", wait=0.5)
+    tap(id="switch_women", wait=0.5)
+    check("women passengers only switch turns on", find(dump(), id="switch_women") is not None)
     tap(id="btn_post", wait=1)
     check("posting a ride shows the banner", has_text("Ride posted", timeout=20))
     time.sleep(2)
@@ -357,6 +359,11 @@ def journey():
         time.sleep(4)
         check("driver does not see a Book button on their own ride", not has_text("Book seat", contains=True, timeout=1)
               and find(dump(), id="btn_book") is None)
+        nodes = dump()
+        check("own women-only ride shows the Women only tag", find(nodes, id="women_tag") is not None)
+        check("driver sees SOS on their own ride", find(nodes, id="btn_sos") is not None)
+        check("driver cannot report or block themselves",
+              find(nodes, id="action_report") is None and find(nodes, id="action_block") is None)
         sh("input keyevent KEYCODE_BACK")
         time.sleep(2)
 
@@ -381,6 +388,102 @@ def journey():
     check("avatar opens My profile", has_text("My profile") and has_text("journey@1utar.my"))
     tap(id="popup_secondary")
     check("Close shuts the profile", not has_text("My profile", timeout=1))
+
+    step("7b. Safety: my info, SOS, share, report, block, women-only")
+    tap(id="avatar", wait=2)
+    tap(id="profile_safety", wait=3)
+    check("profile opens Safety & my info", top() == ".SafetyActivity")
+    shot("j-safety")
+    type_into("phone", "123")
+    tap(id="btn_save", wait=1)
+    check("short phone number is rejected", has_text("valid phone number", contains=True))
+    type_into("phone", "0123456789")
+    type_into("em_name", "Mum")
+    tap(id="btn_save", wait=1)
+    check("emergency contact needs a name and a number", has_text("both a name and a phone number", contains=True))
+    type_into("em_phone", "0198765432")
+    tap(id="btn_save", wait=0.3)
+    check("valid details are saved", has_text("Saved", timeout=3))
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    tap(id="avatar", wait=2)
+    tap(id="profile_safety", wait=3)
+    check("saved details are kept", get_text("em_name") == "Mum" and get_text("em_phone") == "0198765432",
+          f"{get_text('em_name')} {get_text('em_phone')}")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+
+    # The first ride in Find is the one booked in step 4.
+    tap(id="route", wait=4)
+    check("booked ride shows the SOS button", find(dump(), id="btn_sos") is not None)
+    tap(id="btn_sos", wait=2)
+    check("SOS offers to call and text the emergency contact",
+          has_text("Call Mum") and has_text("Text trip details to Mum") and has_text("Call 999 (police / ambulance)"))
+    shot("j-sos")
+    tap(text="Call 999 (police / ambulance)", wait=3)
+    check("Call 999 opens the phone's dialler (it does not call by itself)", not in_app())
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    if not in_app():
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+    check("Back returns to the ride", top() == ".RideDetailActivity")
+    tap(id="action_share", wait=3)
+    check("Share trip opens the share sheet", not in_app())
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    sh("input keyevent KEYCODE_BACK")   # back to Find
+    time.sleep(2)
+
+    # Report and block the driver of another ride.
+    routes = [n for n in dump() if n["id"] == "route"]
+    if len(routes) > 1:
+        tap_xy(*centre(routes[1]))
+        time.sleep(4)
+    driver = get_text("driver") or "?"
+    tap(id="action_report", wait=2)
+    check("Report lists the reasons", has_text("Unsafe driving"))
+    tap(text="Unsafe driving", wait=0.3)
+    check("report shows the thank-you banner", has_text("Report sent", contains=True, timeout=3))
+    time.sleep(2)
+    check("Report button now says Reported", get_text("action_report") == "Reported")
+    tap(id="action_block", wait=2)
+    check("Block asks first", has_text(f"Block {driver}?"))
+    tap(id="popup_primary", wait=0.3)
+    check("blocking shows the banner", has_text("Driver blocked", timeout=3))
+    time.sleep(2)
+    nodes = dump()
+    check("blocked driver's ride cannot be booked",
+          find(nodes, id="btn_book") is None and find(nodes, contains="You blocked this driver") is not None)
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    times = [n["text"] for n in dump() if n["id"] == "time"]
+    check("blocked driver's rides are hidden from Find", times and all(driver not in t for t in times), str(times[:4]))
+    tap(id="avatar", wait=2)
+    tap(id="profile_safety", wait=3)
+    check("Safety lists the blocked driver and the report",
+          has_text(driver) and has_text("Reports sent: 1"))
+    tap(text="Unblock", wait=0.3)
+    check("Unblock removes the driver from the list", has_text("You have not blocked anyone.", timeout=3))
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+
+    # Women-only ride: the rider confirms before booking.
+    tap(text="Women only", wait=4)
+    check("women-only ride shows its tag", find(dump(), id="women_tag") is not None)
+    tap(id="btn_book", wait=2)
+    check("booking a women-only ride asks the rider to confirm", has_text("Women passengers only") and has_text("I confirm"))
+    tap(id="popup_secondary", wait=1)
+    check("Cancel does not book the seat", find(dump(), contains="Seat booked") is None and has_text("Book seat", contains=True))
+    tap(id="btn_book", wait=2)
+    tap(id="popup_primary", wait=2)
+    check("I confirm books the seat", has_text("Seat booked!"))
+    tap(id="popup_secondary", wait=1)
+    tap(id="btn_book", wait=0.3)   # cancel again so later counts stay the same
+    check("women-only booking can be cancelled", has_text("Booking cancelled", timeout=3))
+    time.sleep(2)
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
 
     step("8. Language")
     for name, find_word, trips_title in [("Bahasa Melayu", "Cari", "Perjalanan saya"), ("தமிழ்", "தேடு", "என் பயணங்கள்"),
