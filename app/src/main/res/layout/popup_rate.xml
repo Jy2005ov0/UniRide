@@ -6,11 +6,11 @@
     <LinearLayout
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:orientation="horizontal">
-        <ImageView android:id="@+id/star1" style="@style/RateStar" android:contentDescription="1 star" />
-        <ImageView android:id="@+id/star2" style="@style/RateStar" android:contentDescription="2 stars" />
-        <ImageView android:id="@+id/star3" style="@style/RateStar" android:contentDescription="3 stars" />
-        <ImageView android:id="@+id/star4" style="@style/RateStar" android:contentDescription="4 stars" />
-        <ImageView android:id="@+id/star5" style="@style/RateStar" android:contentDescription="5 stars" />
+        <ImageView android:id="@+id/star1" style="@style/RateStar" />
+        <ImageView android:id="@+id/star2" style="@style/RateStar" />
+        <ImageView android:id="@+id/star3" style="@style/RateStar" />
+        <ImageView android:id="@+id/star4" style="@style/RateStar" />
+        <ImageView android:id="@+id/star5" style="@style/RateStar" />
     </LinearLayout>
     <TextView
         android:id="@+id/rate_label"

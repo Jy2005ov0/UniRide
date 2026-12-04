@@ -203,7 +203,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         return c.use { if (it.moveToFirst()) it.getLong(0) else 0L }
     }
 
-    /** 0 = booked, 1 = full, 2 = already booked, 3 = own ride, 4 = not found, 5 = driver blocked. */
+    /** 0 = booked, 1 = full, 2 = already booked, 3 = own ride, 4 = not found, 5 = driver blocked, 6 = already left. */
     fun book(rideId: Long, userId: Long): Int {
         val db = writableDatabase
         db.beginTransaction()
@@ -212,6 +212,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             val code = when {
                 ride == null -> 4
                 ride.driverId == userId -> 3
+                ride.departMs <= System.currentTimeMillis() -> 6
                 activeBookingId(rideId, userId) != 0L -> 2
                 isBlocked(userId, ride.driverId) -> 5
                 ride.seatsLeft <= 0 -> 1
@@ -240,6 +241,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         try {
             val bid = activeBookingId(rideId, userId)
             if (bid == 0L) return false
+            // A ride that has left cannot be cancelled: the seat was used.
+            if ((getRide(rideId)?.departMs ?: 0L) <= System.currentTimeMillis()) return false
             db.execSQL("UPDATE bookings SET status = 'CANCELLED' WHERE id = ?", arrayOf<Any>(bid))
             db.execSQL("UPDATE rides SET seats_left = seats_left + 1 WHERE id = ?", arrayOf<Any>(rideId))
             db.setTransactionSuccessful()
