@@ -369,10 +369,10 @@ def journey():
     shot("j-impact")
     # Every stage of the tree (debug builds read "tree_kg" from the launch intent).
     for kg in ["0", "0.3", "1.2", "3.5", "7.5", "25"]:
-        sh(f"am start -S -n {PKG}/.MainActivity --ei tab 3 --ef tree_kg {kg}", timeout=30)
+        sh(f"am start -S -n {PKG}/.LoginActivity --ei tab 3 --ef tree_kg {kg}", timeout=30)
         time.sleep(5)
         shot("tree-" + kg.replace(".", "_"))
-    sh(f"am start -S -n {PKG}/.MainActivity", timeout=30)
+    sh(f"am start -S -n {PKG}/.LoginActivity", timeout=30)
     time.sleep(5)
 
     step("7. Profile")
