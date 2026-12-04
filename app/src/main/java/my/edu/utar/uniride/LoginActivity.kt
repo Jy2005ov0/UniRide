@@ -60,7 +60,10 @@ class LoginActivity : BaseActivity() {
     }
 
     private fun openMain() {
-        startActivity(Intent(this, MainActivity::class.java))
+        val main = Intent(this, MainActivity::class.java)
+        // Debug builds pass test extras (tab, tree_kg) on, so CI can open a tab directly.
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) intent.extras?.let { main.putExtras(it) }
+        startActivity(main)
         finish()
     }
 }
