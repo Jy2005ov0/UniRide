@@ -1,0 +1,47 @@
+name: Teammate build preview (temporary)
+
+# TEMPORARY: builds wj-07/UniRide (a teammate's version) and screenshots every screen on an emulator,
+# so the two versions can be compared. Run by hand. Will be removed after the comparison.
+on:
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ours
+      - uses: actions/checkout@v4
+        with:
+          repository: wj-07/UniRide
+          path: theirs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build debug APK
+        working-directory: theirs
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug)
+          ls -la app/build/outputs/apk/debug/
+      - name: Walk through the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2.33.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 ours/scripts/ci/teammate_preview.py theirs/app/build/outputs/apk/debug/app-debug.apk shots
+      - name: Print screenshots as base64
+        if: always()
+        run: for f in shots/*.png; do echo "=====BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "=====END"; done
