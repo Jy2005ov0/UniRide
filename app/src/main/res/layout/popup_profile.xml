@@ -57,6 +57,45 @@
             android:src="@drawable/ic_arrow_forward" android:tint="@color/text_secondary"
             android:importantForAccessibility="no" />
     </LinearLayout>
+    <!-- appearance and reminder rows -->
+    <LinearLayout
+        android:id="@+id/profile_theme"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="8dp" android:background="@drawable/bg_chip_off"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="16dp" android:paddingEnd="16dp">
+        <TextView
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:fontFamily="@font/jakarta_bold" android:text="@string/appearance"
+            android:textColor="@color/ink" android:textSize="14sp" />
+        <TextView
+            android:id="@+id/profile_theme_value"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <ImageView
+            android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="6dp"
+            android:src="@drawable/ic_arrow_forward" android:tint="@color/text_secondary"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/profile_remind"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="8dp" android:background="@drawable/bg_chip_off"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="16dp" android:paddingEnd="16dp">
+        <TextView
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:fontFamily="@font/jakarta_bold" android:text="@string/reminders"
+            android:textColor="@color/ink" android:textSize="14sp" />
+        <TextView
+            android:id="@+id/profile_remind_value"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <ImageView
+            android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="6dp"
+            android:src="@drawable/ic_arrow_forward" android:tint="@color/text_secondary"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
     <!-- safety and my info row -->
     <LinearLayout
         android:id="@+id/profile_safety"

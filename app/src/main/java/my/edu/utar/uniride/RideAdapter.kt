@@ -105,7 +105,7 @@ class TripAdapter(
         val tag = v.findViewById<TextView>(R.id.tag)
         tag.setText(if (driving) R.string.tag_driving else R.string.tag_booked)
         tag.setBackgroundResource(if (driving) R.drawable.bg_tag_lime else R.drawable.bg_tag_mint)
-        tag.setTextColor(if (driving) ink else ctx.getColor(R.color.emerald_dark))
+        tag.setTextColor(if (driving) ctx.getColor(R.color.ink_fixed) else ctx.getColor(R.color.emerald_dark))
 
         v.findViewById<TextView>(R.id.route).apply {
             text = r.origin + " → " + r.dest

@@ -70,24 +70,30 @@ Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
 ## Features
 
 ### Account and access
-- **Campus-verified sign-up.** You can register only with a UTAR email (`@1utar.my` or `@utar.edu.my`). Your name must not be empty, your password must be at least 6 characters, and both password fields must match.
+- **Campus-verified sign-up.** You can register only with a UTAR email (`@1utar.my` or `@utar.edu.my`). Your name must not be empty, your password must be at least 8 characters with a letter and a number, and both password fields must match. A three-step meter shows how strong the password is as you type.
 - **Secure log-in.** Passwords are never stored in plain text. Each one is hashed with PBKDF2-HMAC-SHA256 (10,000 iterations) and a random 16-byte salt.
 - **Remembered session.** You stay logged in between launches (SharedPreferences) until you tap **Log out**.
 - **Guest mode.** Tap **Continue as guest** to browse rides without an account. Booking, posting and rating show a prompt to log in.
-- **Profile.** Tap your initials at the top to see your name, email and verified status, change the language or log out.
+- **Profile.** Tap your initials at the top to see your name, email and verified status, and to change the language, appearance, ride reminders and safety details, or log out.
+- **Dark mode.** **Appearance** offers *Follow phone*, *Light* or *Dark*. Every screen and pop-up has dark colours, and the route map is inverted so it is not a bright block at night. The Impact tab and welcome screen stay dark in both.
 - **Four languages.** English, Chinese (Simplified), Malay and Tamil. The choice is saved and every screen, pop-up, date and time follows it.
 
 ### Find a ride (Find tab)
-- See all upcoming rides from other users, soonest first.
-- Filter by **From** and **To** place, and by ride type: **All**, **Commute** (30 km or less) or **Long trip** (over 30 km).
+- **Smart search.** Type part of a place in **From** and **To** (with suggestions). Rides are ranked by a match score: how close the pickup and drop-off are to yours (rides within 3 km still match), the driver's rating, the price, free seats and how soon it leaves. Each card shows its match, e.g. *92% match* or *1.2 km from your pickup*.
+- **Filters sheet:** when it leaves (any time, today, tomorrow, this week), peak hours only, women-only rides, a price cap, minimum free seats, minimum driver rating, and sort by best match, soonest or cheapest. The button counts how many rides your choices leave as you change them, and **Reset** clears them all.
+- Chips for ride type: **All**, **Commute** (30 km or less) or **Long trip** (over 30 km).
 - The next ride to leave is highlighted with a countdown. Each card shows the route, departure time, driver and rating (★), seat bars and the price per seat.
 - The swap button flips **From** and **To**.
+- **The bell** shows a red number for things that need you and news since your last look. It opens **Activity**: rides leaving within a day, past trips you have not rated yet (tap to rate), seats you booked, riders who joined your rides and ratings you received. Every item opens its ride.
 
 ### Ride details
 - **Route map** on OpenStreetMap (osmdroid), showing the real road route drawn from the OSRM routing service, with start and end markers.
 - **Book a seat** or **Cancel booking**. The seat count and seat bar update immediately. A **Seat booked!** pop-up with an animated tick and a ticket of the ride confirms the booking, with a shortcut to My Trips. Cancelling shows a **Booking cancelled** banner.
 - Clear messages when a ride is full, already booked by you, or is your own ride.
-- **Rate the driver** from 1 to 5 stars after booking, using a star picker pop-up. Rating the same ride again updates your earlier rating, which is pre-selected.
+- **Rate the driver** from 1 to 5 stars after booking. After a star, quick tags appear (*On time*, *Safe driving*, *Friendly*, *Clean car*, *Smooth ride*, *Good chat*) with an optional comment of up to 200 characters. Rating the same ride again updates your earlier review, which is filled in.
+- **Driver profile.** Tap the driver card to see their car, rides offered, riders carried, the average score with a 5-to-1 star breakdown, the tags riders give most, and recent reviews with the rider's short name and when.
+- **The driver's car** (colour, model and plate) shows as *Look for: White Perodua Myvi · AKN 4821*.
+- **Safety:** an **SOS** button for the rider and driver of a booked trip (call or text your emergency contact with the trip details, or call 999), **Share trip** to send the trip details to anyone, **Report** the driver with a reason, and **Block** them so their rides no longer show. **Women-only** rides are marked in rose and ask the rider to confirm before booking.
 - **Navigate with live traffic** opens the same trip in Google Maps.
 - **Works offline.** Without internet, the app shows a straight-line estimate instead of the OSRM route.
 
@@ -101,6 +107,16 @@ Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
 
   The driver counts as one of the people sharing the cost. The rate is fixed when you post, using the real road distance from OSRM.
 - Checks that the two places are different and the time is in the future.
+- A **Women-only ride** switch, and a line that shows the car riders will look for (or a link to add it).
+
+### Ride reminders
+- A notification before every ride you booked or drive: *Your ride to UTAR Kampar Campus leaves in 15 min*, with the route, driver and car. Tapping it opens the ride.
+- Choose **Off**, **15 min**, **30 min** (the default) or **1 hour** before in the profile. Android 13 and later ask to allow notifications once, after your first booking or post.
+- Reminders are local alarms (no server needed). They are cancelled when you cancel a booking or log out, and set again after the phone restarts.
+
+### Safety & my info
+- Your phone number, an emergency contact for SOS, and your car (model, colour, plate), each checked before saving.
+- How many reports you have sent, and the drivers you blocked, with **Unblock**.
 
 ### My Trips tab
 - Tickets for the rides you booked and the rides you drive, split into **Upcoming** and **Past**, with a countdown to the next one.
@@ -113,6 +129,11 @@ Your personal sustainability dashboard: a ring of CO₂ saved against a 5 kg goa
 - **CO₂ avoided (kg)**, estimated at 0.17 kg CO₂ per car-km avoided
 - **Money saved vs driving alone (RM)**, estimated at RM0.50 per km
 
+- **Streak:** days in a row with a shared trip, and your best streak.
+- **Medals** in bronze, silver and gold for trips shared, CO₂ saved, streak days and rides driven, each with progress to the next tier.
+- **Achievements** such as *Early bird*, *Peak-hour hero*, *Full car*, *Helpful reviewer* and *Safety first*.
+- **Share my impact** makes a picture of your ring, tree and totals for the share sheet.
+
 A **carpool tree** grows with the CO₂ you save, through six stages: Seed (0 kg), Sprout (0.5 kg), Sapling (2 kg), Young tree (5 kg), Big tree (10 kg) and In blossom (20 kg). A bar shows how many kg are left to the next stage, and tapping the tree replays its growth.
 
 ---
@@ -122,7 +143,7 @@ A **carpool tree** grows with the CO₂ you save, through six stages: Seed (0 kg
 | Requirement | Where in UniRide |
 |---|---|
 | Custom launcher icon | `res/mipmap-anydpi-v26/ic_launcher.xml`, `res/drawable/ic_launcher_fg.xml` |
-| Stores, updates **and** retrieves data on the device | SQLite in `Db.kt`: users, rides, bookings and ratings. Booking and cancelling update seat counts. The session is kept in SharedPreferences (`Session.kt`). |
+| Stores, updates **and** retrieves data on the device | SQLite in `Db.kt`: users, rides, bookings, reviews, reports and blocked drivers. Booking and cancelling update seat counts. The session is kept in SharedPreferences (`Session.kt`). |
 | Connects to an external endpoint | OSRM REST API (`Osrm.kt`), which calls `router.project-osrm.org/route/v1/driving/…` for the road distance, travel time and route shape. OpenStreetMap map tiles also load from the network. |
 
 ---
@@ -160,10 +181,20 @@ app/src/main/java/my/edu/utar/uniride/
 ├── PostFragment.kt        Post tab: offer a ride, live rate preview
 ├── TripsFragment.kt       My Trips tab: bookings and posted rides
 ├── ImpactFragment.kt      Impact tab: CO₂ and savings dashboard
-├── RideDetailActivity.kt  Map, book or cancel, rate, navigate
+├── RideDetailActivity.kt  Map, book or cancel, rate, navigate, SOS, share, report, block
+├── DriverActivity.kt      Driver profile: score, star breakdown, tags, reviews
+├── SafetyActivity.kt      Safety & my info: phone, emergency contact, car, blocked drivers
+├── Reviews.kt             Review data, quick tags, short names, "3 days ago"
+├── Feed.kt                The bell: Activity sheet and unread count
+├── Reminders.kt           Ride reminder alarms and notifications
+├── Theme.kt               Appearance: follow phone, light or dark
+├── Match.kt               Match score for search, and the filter rules
+├── FiltersSheet.kt        The Filters bottom sheet
+├── Rewards.kt             Streaks, medals and achievements
+├── ShareProvider.kt       Shares the Impact picture with other apps
 ├── RideAdapter.kt         Ride cards (Find) and trip tickets (My Trips)
 ├── Charts.kt              Impact ring, weekly bar chart and growing tree
-├── Db.kt                  SQLite: users, rides, bookings, ratings, demo data
+├── Db.kt                  SQLite: users, rides, bookings, reviews, reports, blocks, feed
 ├── Osrm.kt                REST client for the OSRM routing API
 ├── Session.kt             Logged-in user and guest handling
 ├── Popup.kt               UniRide pop-ups: guest, profile, language, rating, booked, banner

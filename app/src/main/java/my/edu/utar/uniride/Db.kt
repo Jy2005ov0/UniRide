@@ -10,7 +10,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 3
+private const val DB_VERSION = 4
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -63,6 +63,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             db.execSQL("ALTER TABLE users ADD COLUMN car_plate TEXT NOT NULL DEFAULT ''")
             db.execSQL("ALTER TABLE ratings ADD COLUMN comment TEXT NOT NULL DEFAULT ''")
             db.execSQL("ALTER TABLE ratings ADD COLUMN created_ms INTEGER NOT NULL DEFAULT 0")
+        }
+        if (o < 4) {
+            // Version 4: quick tags with a rating ("on_time,safe").
+            db.execSQL("ALTER TABLE ratings ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
         }
     }
 
@@ -388,23 +392,86 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
 
     // ---------- ratings ----------
 
-    /** Stores a rating (1-5), or updates it when this rider already rated this ride. */
-    fun rate(rideId: Long, raterId: Long, driverId: Long, stars: Int) {
+    /** Stores a rating (1-5) with optional quick tags and a comment, or updates it when this rider already rated this ride. */
+    fun rate(rideId: Long, raterId: Long, driverId: Long, stars: Int,
+             tags: Collection<String> = emptyList(), comment: String = "",
+             createdMs: Long = System.currentTimeMillis()) {
         val cv = ContentValues().apply {
             put("ride_id", rideId)
             put("rater_id", raterId)
             put("driver_id", driverId)
             put("stars", stars)
+            put("tags", tags.filter { it in Reviews.TAGS }.joinToString(","))
+            put("comment", comment.trim().take(Reviews.MAX_COMMENT))
+            put("created_ms", createdMs)
         }
         writableDatabase.insertWithOnConflict("ratings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun myRating(rideId: Long, raterId: Long): Int {
+    fun myRating(rideId: Long, raterId: Long): Int = myReview(rideId, raterId)?.stars ?: 0
+
+    /** This rider's earlier review of this ride, or null. */
+    fun myReview(rideId: Long, raterId: Long): Review? = reviews(
+        "g.ride_id = ? AND g.rater_id = ?", arrayOf(rideId.toString(), raterId.toString()), 1
+    ).firstOrNull()
+
+    private fun reviews(where: String, args: Array<String>, limit: Int): List<Review> {
         val c = readableDatabase.rawQuery(
-            "SELECT stars FROM ratings WHERE ride_id = ? AND rater_id = ?",
-            arrayOf(rideId.toString(), raterId.toString())
+            "SELECT g.stars, g.tags, g.comment, g.created_ms, u.name FROM ratings g " +
+                "LEFT JOIN users u ON u.id = g.rater_id WHERE $where " +
+                "ORDER BY g.created_ms DESC, g.id DESC LIMIT $limit", args
         )
-        return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
+        val out = ArrayList<Review>()
+        c.use {
+            while (it.moveToNext()) out.add(Review(
+                it.getInt(0),
+                it.getString(1).split(",").filter { t -> t.isNotBlank() },
+                it.getString(2),
+                it.getLong(3),
+                it.getString(4) ?: ""
+            ))
+        }
+        return out
+    }
+
+    /** Everything the driver profile shows: score, star breakdown, top tags, trips and recent reviews. */
+    fun driverProfile(driverId: Long): DriverProfile {
+        val id = arrayOf(driverId.toString())
+        val hist = IntArray(5)
+        readableDatabase.rawQuery("SELECT stars, COUNT(*) FROM ratings WHERE driver_id = ? GROUP BY stars", id).use {
+            while (it.moveToNext()) { val s = it.getInt(0); if (s in 1..5) hist[s - 1] = it.getInt(1) }
+        }
+        val tagCounts = LinkedHashMap<String, Int>()
+        readableDatabase.rawQuery("SELECT tags FROM ratings WHERE driver_id = ? AND tags != ''", id).use {
+            while (it.moveToNext()) for (t in it.getString(0).split(",")) if (t in Reviews.TAGS) tagCounts[t] = (tagCounts[t] ?: 0) + 1
+        }
+        val riders = readableDatabase.rawQuery(
+            "SELECT COUNT(*) FROM bookings b JOIN rides r ON r.id = b.ride_id WHERE r.driver_id = ? AND b.status = 'BOOKED'", id
+        ).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+        val recent = reviews("g.driver_id = ? AND (g.comment != '' OR g.tags != '')", id, 20)
+        return DriverProfile(hist, tagCounts.entries.sortedByDescending { it.value }.map { it.key to it.value },
+            ridesBy(driverId), riders, recent)
+    }
+
+    // ---------- activity feed ----------
+
+    /** Things that happened around this user, newest first: their bookings, riders on their rides, ratings they got. */
+    fun feedEvents(uid: Long, limit: Int = 40): List<FeedItem> {
+        val id = arrayOf(uid.toString())
+        val out = ArrayList<FeedItem>()
+        readableDatabase.rawQuery(
+            "SELECT b.created_ms, u.name, r.id, r.origin, r.dest FROM bookings b JOIN rides r ON r.id = b.ride_id " +
+                "JOIN users u ON u.id = r.driver_id WHERE b.user_id = ? AND b.status = 'BOOKED' ORDER BY b.created_ms DESC LIMIT $limit", id
+        ).use { while (it.moveToNext()) out.add(FeedItem(FeedItem.MY_BOOKING, it.getLong(0), it.getString(1), it.getLong(2), it.getString(3), it.getString(4))) }
+        readableDatabase.rawQuery(
+            "SELECT b.created_ms, u.name, r.id, r.origin, r.dest FROM bookings b JOIN rides r ON r.id = b.ride_id " +
+                "JOIN users u ON u.id = b.user_id WHERE r.driver_id = ? AND b.status = 'BOOKED' ORDER BY b.created_ms DESC LIMIT $limit", id
+        ).use { while (it.moveToNext()) out.add(FeedItem(FeedItem.RIDER_JOINED, it.getLong(0), it.getString(1), it.getLong(2), it.getString(3), it.getString(4))) }
+        readableDatabase.rawQuery(
+            "SELECT g.created_ms, u.name, r.id, r.origin, r.dest, g.stars, g.comment FROM ratings g JOIN rides r ON r.id = g.ride_id " +
+                "JOIN users u ON u.id = g.rater_id WHERE g.driver_id = ? AND g.created_ms > 0 ORDER BY g.created_ms DESC LIMIT $limit", id
+        ).use { while (it.moveToNext()) out.add(FeedItem(FeedItem.RATED_ME, it.getLong(0), it.getString(1), it.getLong(2), it.getString(3), it.getString(4), it.getInt(5), it.getString(6))) }
+        return out.sortedByDescending { it.timeMs }.take(limit)
     }
 
     // ---------- my info (phone and emergency contact) ----------
@@ -527,8 +594,12 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         add(1, "Stanford", "UTAR Kampar Campus", 47 * h, 3, women = true)
         add(0, "UTAR Kampar Campus", "Penang (George Town)", 96 * h, 3)
         // demo ratings so drivers already have a score
-        rate(r0, ids[1], ids[0], 5); rate(r0, ids[2], ids[0], 4)
-        rate(r1, ids[0], ids[1], 5); rate(r1, ids[2], ids[1], 5)
-        rate(r2, ids[0], ids[2], 4); rate(r2, ids[1], ids[2], 4)
+        val d = 24 * h
+        rate(r0, ids[1], ids[0], 5, listOf("on_time", "friendly"), "Picked me up right at the Westlake gate. Great music too!", now - 2 * d)
+        rate(r0, ids[2], ids[0], 4, listOf("safe"), "Careful driver, a few minutes late because of the rain.", now - 9 * d)
+        rate(r1, ids[0], ids[1], 5, listOf("on_time", "clean", "safe"), "Super clean car and very punctual.", now - 1 * d)
+        rate(r1, ids[2], ids[1], 5, listOf("friendly", "chat"), "", now - 5 * d)
+        rate(r2, ids[0], ids[2], 4, listOf("smooth"), "Smooth highway drive to KL, stopped once at R&R.", now - 4 * d)
+        rate(r2, ids[1], ids[2], 4, listOf("on_time"), "", now - 20 * d)
     }
 }
