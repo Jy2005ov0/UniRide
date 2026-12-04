@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Safety & my info: phone, emergency contact (for SOS), reports sent and blocked drivers. -->
+<!-- Safety & my info: phone, emergency contact (for SOS), car, reports sent and blocked drivers. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/bg" android:fillViewport="true">
@@ -38,6 +38,23 @@
             android:drawableStart="@drawable/ic_phone" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/em_phone_hint" android:inputType="phone" />
+
+        <TextView style="@style/Label" android:layout_marginTop="22dp" android:text="@string/car_label" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="@string/car_sub"
+            android:textColor="@color/text_secondary" android:textSize="13sp" />
+        <EditText android:id="@+id/car_model" style="@style/Input" android:layout_marginTop="8dp"
+            android:hint="@string/car_model_hint" android:inputType="textCapWords" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <EditText android:id="@+id/car_colour" style="@style/Input"
+                android:layout_width="0dp" android:layout_weight="1"
+                android:hint="@string/car_colour_hint" android:inputType="textCapWords" />
+            <EditText android:id="@+id/car_plate" style="@style/Input"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="10dp"
+                android:hint="@string/car_plate_hint" android:inputType="textCapCharacters|textNoSuggestions" />
+        </LinearLayout>
 
         <TextView android:id="@+id/error"
             android:layout_width="match_parent" android:layout_height="wrap_content"

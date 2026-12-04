@@ -33,6 +33,22 @@
         <EditText android:id="@+id/password" style="@style/Input" android:layout_marginTop="8dp"
             android:fontFamily="@font/jakarta"
             android:hint="@string/password_hint" android:inputType="textPassword" />
+        <LinearLayout android:id="@+id/pw_meter"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+            <View android:id="@+id/pw_bar1" android:layout_width="0dp" android:layout_height="5dp"
+                android:layout_weight="1"  android:background="@drawable/bg_bar_track" />
+            <View android:id="@+id/pw_bar2" android:layout_width="0dp" android:layout_height="5dp"
+                android:layout_weight="1" android:layout_marginStart="6dp" android:background="@drawable/bg_bar_track" />
+            <View android:id="@+id/pw_bar3" android:layout_width="0dp" android:layout_height="5dp"
+                android:layout_weight="1" android:layout_marginStart="6dp" android:background="@drawable/bg_bar_track" />
+            </LinearLayout>
+            <TextView android:id="@+id/pw_strength"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:fontFamily="@font/jakarta_bold" android:textSize="12sp" />
+        </LinearLayout>
         <EditText android:id="@+id/confirm" style="@style/Input"
             android:fontFamily="@font/jakarta"
             android:hint="@string/confirm_hint" android:inputType="textPassword" />

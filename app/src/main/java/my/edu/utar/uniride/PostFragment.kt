@@ -204,6 +204,23 @@ class PostFragment : Fragment() {
 
     // ---- seats and fare --------------------------------------------------------------------
 
+    override fun onResume() {
+        super.onResume()
+        showCar()
+    }
+
+    /** "Riders will look for: White Perodua Myvi · AKN 4821", or a nudge to add the car. Tapping opens Safety & my info. */
+    private fun showCar() {
+        val line = view?.findViewById<TextView>(R.id.car_line) ?: return
+        val uid = Session.userId(activity)
+        val car = if (Session.isGuest(activity)) Car() else Db(activity).getCar(uid)
+        line.text = if (car.isSet) getString(R.string.riders_look_for, car.describe()) else getString(R.string.add_car)
+        Fx.pressable(line)
+        line.setOnClickListener {
+            if (Session.requireAccount(activity)) startActivity(android.content.Intent(activity, SafetyActivity::class.java))
+        }
+    }
+
     private fun refresh() {
         seatCountView.text = seats.toString()
         seatsLabel.text = getString(R.string.seats_sub, seats)

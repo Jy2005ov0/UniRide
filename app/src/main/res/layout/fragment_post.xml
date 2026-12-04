@@ -125,6 +125,14 @@
                 android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="26sp" />
         </LinearLayout>
 
+        <TextView android:id="@+id/car_line"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_chip_off"
+            android:drawableStart="@drawable/ic_trips" android:drawablePadding="10dp" android:drawableTint="@color/emerald"
+            android:gravity="center_vertical" android:minHeight="48dp"
+            android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+            android:textColor="@color/ink" android:textSize="13sp" />
+
         <TextView android:id="@+id/error"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" android:textColor="@color/danger" android:textSize="13sp"
