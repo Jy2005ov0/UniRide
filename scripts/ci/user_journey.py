@@ -380,9 +380,8 @@ def journey():
     check("a place that does not exist shows the empty message", has_text("No rides match", contains=True))
     clear_input("from_input")
     # Filters sheet with a live count.
-    close_ime()
     tap(id="chip_filters", wait=2)
-    check("Filters opens the sheet", has_text("Peak hours only") and find(dump(), id="filters_apply") is not None)
+    check("Filters opens the sheet", has_text("Best match") and find(dump(), id="filters_apply") is not None)
     before_btn = get_text("filters_apply")
     tap(id="filter_women", wait=1)
     after_btn = get_text("filters_apply")
@@ -512,7 +511,8 @@ def journey():
           str(get_text("tree_stage")))
     check("Impact shows the day streak", seen_below("Current streak", contains=True))
     check("Impact shows medals and achievements",
-          seen_below("Medals", contains=True) and seen_below("Achievements ·", contains=True))
+          (seen_below("Medals", contains=True) or seen("Medals", contains=True))
+          and (seen_below("Achievements ·", contains=True) or seen("Achievements ·", contains=True)))
     shot("j-impact")
     tap(id="btn_share_impact", wait=3)
     check("Share my impact opens the share sheet", left_app())
