@@ -256,7 +256,7 @@
     <string name="car_sub">乘客会看到这些资料，方便找到你的车。</string>
     <string name="car_model_hint">车型，例如 Perodua Myvi</string>
     <string name="car_colour_hint">颜色</string>
-    <string name="car_plate_hint">车牌，例如 AKN 4821</string>
+    <string name="car_plate_hint">车牌号</string>
     <string name="err_plate">请输入类似 AKN 4821 的车牌</string>
     <string name="err_car_model">请同时填写车型</string>
     <string name="look_for">请找：%1$s</string>

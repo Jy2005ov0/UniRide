@@ -255,7 +255,7 @@
     <string name="car_sub">Penumpang melihat ini supaya tahu kereta mana yang perlu dicari.</string>
     <string name="car_model_hint">Model, cth. Perodua Myvi</string>
     <string name="car_colour_hint">Warna</string>
-    <string name="car_plate_hint">Nombor plat, cth. AKN 4821</string>
+    <string name="car_plate_hint">Nombor plat</string>
     <string name="err_plate">Masukkan nombor plat seperti AKN 4821</string>
     <string name="err_car_model">Tambah model kereta anda juga</string>
     <string name="look_for">Cari: %1$s</string>
