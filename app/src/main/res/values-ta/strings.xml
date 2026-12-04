@@ -256,7 +256,7 @@
     <string name="car_sub">எந்தக் காரைத் தேட வேண்டும் எனப் பயணிகள் அறிய இது காட்டப்படும்.</string>
     <string name="car_model_hint">மாடல், எ.கா. Perodua Myvi</string>
     <string name="car_colour_hint">நிறம்</string>
-    <string name="car_plate_hint">பதிவெண், எ.கா. AKN 4821</string>
+    <string name="car_plate_hint">பதிவெண்</string>
     <string name="err_plate">AKN 4821 போன்ற பதிவெண்ணை உள்ளிடவும்</string>
     <string name="err_car_model">காரின் மாடலையும் சேர்க்கவும்</string>
     <string name="look_for">தேடவும்: %1$s</string>

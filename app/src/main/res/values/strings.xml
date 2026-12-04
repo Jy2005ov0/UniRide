@@ -257,7 +257,7 @@
     <string name="car_sub">Riders see this so they know which car to look for.</string>
     <string name="car_model_hint">Model, e.g. Perodua Myvi</string>
     <string name="car_colour_hint">Colour</string>
-    <string name="car_plate_hint">Plate, e.g. AKN 4821</string>
+    <string name="car_plate_hint">Plate number</string>
     <string name="err_plate">Enter a plate like AKN 4821</string>
     <string name="err_car_model">Add your car\'s model too</string>
     <string name="look_for">Look for: %1$s</string>
