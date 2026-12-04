@@ -113,6 +113,8 @@ Your personal sustainability dashboard: a ring of CO₂ saved against a 5 kg goa
 - **CO₂ avoided (kg)**, estimated at 0.17 kg CO₂ per car-km avoided
 - **Money saved vs driving alone (RM)**, estimated at RM0.50 per km
 
+A **carpool tree** grows with the CO₂ you save, through six stages: Seed (0 kg), Sprout (0.5 kg), Sapling (2 kg), Young tree (5 kg), Big tree (10 kg) and In blossom (20 kg). A bar shows how many kg are left to the next stage, and tapping the tree replays its growth.
+
 ---
 
 ## Assignment requirements
@@ -160,7 +162,7 @@ app/src/main/java/my/edu/utar/uniride/
 ├── ImpactFragment.kt      Impact tab: CO₂ and savings dashboard
 ├── RideDetailActivity.kt  Map, book or cancel, rate, navigate
 ├── RideAdapter.kt         Ride cards (Find) and trip tickets (My Trips)
-├── Charts.kt              Impact ring and weekly bar chart
+├── Charts.kt              Impact ring, weekly bar chart and growing tree
 ├── Db.kt                  SQLite: users, rides, bookings, ratings, demo data
 ├── Osrm.kt                REST client for the OSRM routing API
 ├── Session.kt             Logged-in user and guest handling
