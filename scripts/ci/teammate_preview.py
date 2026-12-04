@@ -75,6 +75,17 @@ def shot(name):
     print("shot", os.path.basename(path), "| texts:", " | ".join(t for t, _, _ in nodes() if t)[:300])
 
 
+def ensure_app():
+    if PKG not in sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"):
+        sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+        time.sleep(4)
+
+
+def tab(label):
+    ensure_app()
+    return tap(label, scroll=False)
+
+
 def back():
     sh("input keyevent KEYCODE_BACK")
     time.sleep(1.5)
@@ -95,33 +106,36 @@ def main():
     tap("Find a Ride"); shot("search-results")
     tap("Notifications"); shot("notifications"); tap("Close")
     # Ride details, booking, SOS, complete, rate
-    tap("John D.", wait=3); shot("ride-details"); swipe(); shot("ride-details-scrolled")
+    tap("John D.", contains=True, wait=3); shot("ride-details"); swipe(); shot("ride-details-scrolled")
     tap("Book Seat", wait=2); shot("booked")
-    tap("SOS / Emergency"); shot("sos"); tap("Close")
-    tap("Report driver"); shot("report-driver"); tap("Cancel")
-    tap("Mark trip as completed"); shot("completed-rate")
-    back()
+    if tap("I confirm", scroll=False): shot("booked-confirmed")
+    if tap("SOS / Emergency"): shot("sos"); back()
+    if tap("Report driver"): shot("report-driver"); back()
+    if tap("Mark trip as completed"): shot("completed-rate"); swipe(); shot("completed-rate-2")
+    ensure_app(); back(); ensure_app()
     # Trips
-    tap("Trips", scroll=False); shot("trips-upcoming"); tap("History", scroll=False); shot("trips-history")
+    tab("Trips"); shot("trips-upcoming"); tap("History", scroll=False); shot("trips-history")
     # Post
-    tap("Post", scroll=False); shot("post")
-    tap("Suggest fare from route distance", wait=6); shot("post-fare"); swipe(); shot("post-scrolled")
+    tab("Post"); shot("post")
+    tap("Suggest fare from route distance", wait=8); shot("post-fare"); swipe(); shot("post-scrolled")
     # Impact
-    tap("Impact", scroll=False); shot("impact"); swipe(); shot("impact-2"); swipe(); shot("impact-3")
-    tap("Load demo history (debug only)", wait=3); top_of_page(); shot("impact-demo"); swipe(); shot("impact-demo-2")
+    tab("Impact"); shot("impact"); swipe(); shot("impact-2"); swipe(); shot("impact-3")
+    if tap("Load demo history (debug only)", wait=3):
+        top_of_page(); shot("impact-demo"); swipe(); shot("impact-demo-2"); swipe(); shot("impact-demo-3")
     # Profile
-    tap("Profile", scroll=False); shot("profile"); swipe(); shot("profile-scrolled"); top_of_page()
-    if tap("My Information"):
-        shot("my-information"); swipe(); shot("my-information-2"); back()
-    for label in ("My Car", "Car details", "Reviews", "My Reviews"):
-        if tap(label, scroll=False):
-            shot(label.lower().replace(" ", "-")); back()
+    tab("Profile"); shot("profile"); swipe(); shot("profile-scrolled")
+    for label in ("My Information", "Vehicle", "Ratings & Reviews"):
+        top_of_page()
+        if tap(label, contains=True):
+            shot(label.split()[0].lower()); swipe(); shot(label.split()[0].lower() + "-2"); back(); ensure_app()
+    top_of_page()
     if tap("Settings"):
-        shot("settings"); tap("Dark"); shot("settings-dark"); back()
-        tap("Home", scroll=False); shot("home-dark")
-        tap("Profile", scroll=False); tap("Settings"); tap("Light"); back()
+        shot("settings"); tap("Dark", scroll=False); shot("settings-dark"); swipe(); shot("settings-dark-2"); back()
+        tab("Home"); shot("home-dark")
+        tab("Impact"); shot("impact-dark")
+        tab("Profile"); top_of_page(); tap("Settings"); tap("Light", scroll=False); back()
     # Log out -> login and register
-    tap("Profile", scroll=False); tap("Log out", wait=3); shot("login")
+    tab("Profile"); tap("Log out", wait=3); shot("login")
     tap("Log in", wait=2); shot("login-errors")
     tap("Create account", contains=True, wait=2); shot("register"); swipe(); shot("register-scrolled")
 
