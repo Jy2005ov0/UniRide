@@ -125,10 +125,37 @@ def in_app():
     return top() is not None
 
 
+def focus_pkg():
+    """Package of the window that has focus now (e.g. the dialler or the share sheet), or ''."""
+    for _ in range(6):
+        m = re.search(r"mCurrentFocus=Window\{\S+ \S+ ([\w.]+)", sh("dumpsys window"))
+        if m:
+            return m.group(1)
+        time.sleep(0.5)
+    return ""
+
+
+def left_app():
+    """True once another app (dialler, share sheet) is in front of UniRide."""
+    for _ in range(6):
+        p = focus_pkg()
+        if p and p != PKG:
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def close_ime():
+    """Close the on-screen keyboard if it is showing (Back closes only the keyboard then)."""
+    if "mInputShown=true" in sh("dumpsys input_method"):
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(1)
+
+
 def back_to_app():
     """Bring UniRide's task to the front again, as tapping its icon would, after another app opened."""
     for _ in range(3):
-        if in_app():
+        if focus_pkg().startswith(PKG):
             return
         sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
         time.sleep(3)
@@ -353,6 +380,7 @@ def journey():
     check("a place that does not exist shows the empty message", has_text("No rides match", contains=True))
     clear_input("from_input")
     # Filters sheet with a live count.
+    close_ime()
     tap(id="chip_filters", wait=2)
     check("Filters opens the sheet", has_text("Peak hours only") and find(dump(), id="filters_apply") is not None)
     before_btn = get_text("filters_apply")
@@ -482,12 +510,12 @@ def journey():
     check("Impact counts the booked ride", get_text("v_rides") == "1", str(get_text("v_rides")))
     check("Impact shows the growing tree", bool(get_text("tree_stage")) and find(dump(), id="tree") is not None,
           str(get_text("tree_stage")))
-    check("Impact shows the day streak", has_text("Current streak", contains=True))
+    check("Impact shows the day streak", seen_below("Current streak", contains=True))
     check("Impact shows medals and achievements",
-          has_text("Medals", contains=True) and has_text("Achievements ·", contains=True))
+          seen_below("Medals", contains=True) and seen_below("Achievements ·", contains=True))
     shot("j-impact")
     tap(id="btn_share_impact", wait=3)
-    check("Share my impact opens the share sheet", not in_app())
+    check("Share my impact opens the share sheet", left_app())
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
     back_to_app()
@@ -553,11 +581,11 @@ def journey():
           has_text("Call Mum") and has_text("Text trip details to Mum") and has_text("Call 999 (police / ambulance)"))
     shot("j-sos")
     tap(text="Call 999 (police / ambulance)", wait=3)
-    check("Call 999 opens the phone's dialler (it does not call by itself)", not in_app())
+    check("Call 999 opens the phone's dialler (it does not call by itself)", left_app())
     back_to_app()
     check("UniRide comes back on the same ride", top() == ".RideDetailActivity")
     tap(id="action_share", wait=3)
-    check("Share trip opens the share sheet", not in_app())
+    check("Share trip opens the share sheet", left_app())
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
     back_to_app()
@@ -591,7 +619,7 @@ def journey():
     tap(id="avatar", wait=2)
     tap(id="profile_safety", wait=3)
     check("Safety lists the blocked driver and the report",
-          has_text(driver) and has_text("Reports sent: 1"))
+          seen_below("Reports sent: 1") and seen_below(driver))
     tap(text="Unblock", wait=0.3)
     check("Unblock removes the driver from the list", has_text("You have not blocked anyone.", timeout=3))
     sh("input keyevent KEYCODE_BACK")

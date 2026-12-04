@@ -11,6 +11,12 @@ class LoginActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Tapping the app icon while UniRide is already open (e.g. after the dialler or share sheet)
+        // should bring back the screen you were on, not start again from the welcome screen.
+        if (!isTaskRoot && intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish()
+            return
+        }
         val db = Db(this)
         if (Session.isGuest(this)) Session.clear(this)
         db.seedIfEmpty()

@@ -56,6 +56,11 @@ class RideDetailActivity : BaseActivity() {
                 0f, 0f, -0.85f, 0f, 232f,
                 0f, 0f, 0f, 1f, 0f)))
         map.setMultiTouchControls(true)
+        // Start on the pickup instead of a zoomed-out world map while the route loads.
+        Places.all.firstOrNull { it.name == ride.origin }?.let {
+            map.controller.setZoom(14.0)
+            map.controller.setCenter(org.osmdroid.util.GeoPoint(it.lat, it.lon))
+        }
 
         val timeFmt = android.text.format.DateFormat.getTimeFormat(this)
         findViewById<TextView>(R.id.from).text = ride.origin

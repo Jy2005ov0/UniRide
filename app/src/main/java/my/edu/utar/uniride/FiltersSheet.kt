@@ -137,7 +137,10 @@ class FiltersSheet(
         section(R.string.f_sort)
         chips(listOf(R.string.f_best_match, R.string.f_soonest, R.string.f_cheapest), f.sort) { f = f.copy(sort = it) }
 
-        apply = Button(activity, null, 0, R.style.BtnDark).apply { id = R.id.filters_apply }
+        apply = Button(activity, null, 0, R.style.BtnDark).apply {
+            id = R.id.filters_apply
+            gravity = Gravity.CENTER
+        }
         Fx.pressable(apply)
         apply.setOnClickListener {
             if (!dialog.isShowing) return@setOnClickListener
