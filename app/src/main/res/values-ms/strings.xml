@@ -152,4 +152,16 @@
     <string name="language">Bahasa</string>
     <string name="language_title">Pilih bahasa</string>
     <string name="guest_profile">Melayari sebagai tetamu</string>
+    <string name="tree_title">Pokok kongsi kereta anda membesar dengan setiap kg CO₂ yang dijimatkan.</string>
+    <string-array name="tree_stages">
+        <item>Benih</item>
+        <item>Tunas</item>
+        <item>Anak pokok</item>
+        <item>Pokok muda</item>
+        <item>Pokok besar</item>
+        <item>Berbunga</item>
+    </string-array>
+    <string name="tree_level">Peringkat %1$d daripada %2$d</string>
+    <string name="tree_next">%1$s kg lagi untuk menjadi %2$s</string>
+    <string name="tree_full">Sudah membesar sepenuhnya. Terus berkongsi tumpangan supaya ia terus berbunga!</string>
 </resources>

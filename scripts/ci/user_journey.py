@@ -364,7 +364,16 @@ def journey():
     tap(id="tab_impact", wait=4)
     check("Impact tab opens", has_text("Your impact"))
     check("Impact counts the booked ride", get_text("v_rides") == "1", str(get_text("v_rides")))
+    check("Impact shows the growing tree", bool(get_text("tree_stage")) and find(dump(), id="tree") is not None,
+          str(get_text("tree_stage")))
     shot("j-impact")
+    # Every stage of the tree (debug builds read "tree_kg" from the launch intent).
+    for kg in ["0", "0.3", "1.2", "3.5", "7.5", "25"]:
+        sh(f"am start -S -n {PKG}/.MainActivity --ei tab 3 --ef tree_kg {kg}", timeout=30)
+        time.sleep(5)
+        shot("tree-" + kg.replace(".", "_"))
+    sh(f"am start -S -n {PKG}/.MainActivity", timeout=30)
+    time.sleep(5)
 
     step("7. Profile")
     tap(id="tab_search", wait=2)

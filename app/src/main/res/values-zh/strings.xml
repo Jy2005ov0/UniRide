@@ -153,4 +153,16 @@
     <string name="language">语言</string>
     <string name="language_title">选择语言</string>
     <string name="guest_profile">以访客身份浏览</string>
+    <string name="tree_title">你的拼车树会随着你减少的每一公斤 CO₂ 而长大。</string>
+    <string-array name="tree_stages">
+        <item>种子</item>
+        <item>嫩芽</item>
+        <item>树苗</item>
+        <item>小树</item>
+        <item>大树</item>
+        <item>开花</item>
+    </string-array>
+    <string name="tree_level">第 %1$d 阶段（共 %2$d）</string>
+    <string name="tree_next">再减少 %1$s 公斤即可长成“%2$s”</string>
+    <string name="tree_full">已完全长大，继续拼车让它一直开花！</string>
 </resources>

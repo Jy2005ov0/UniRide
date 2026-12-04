@@ -154,4 +154,16 @@
     <string name="language">Language</string>
     <string name="language_title">Choose language</string>
     <string name="guest_profile">Browsing as a guest</string>
+    <string name="tree_title">Your carpool tree grows with every kg of CO₂ you save.</string>
+    <string-array name="tree_stages">
+        <item>Seed</item>
+        <item>Sprout</item>
+        <item>Sapling</item>
+        <item>Young tree</item>
+        <item>Big tree</item>
+        <item>In blossom</item>
+    </string-array>
+    <string name="tree_level">Stage %1$d of %2$d</string>
+    <string name="tree_next">%1$s kg more to reach %2$s</string>
+    <string name="tree_full">Fully grown. Keep sharing rides to keep it in blossom!</string>
 </resources>

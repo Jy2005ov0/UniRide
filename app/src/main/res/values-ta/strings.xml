@@ -153,4 +153,16 @@
     <string name="language">மொழி</string>
     <string name="language_title">மொழியைத் தேர்ந்தெடு</string>
     <string name="guest_profile">விருந்தினராகப் பார்க்கிறீர்கள்</string>
+    <string name="tree_title">நீங்கள் சேமிக்கும் ஒவ்வொரு கி.கி CO₂ உடனும் உங்கள் பகிர்வு மரம் வளர்கிறது.</string>
+    <string-array name="tree_stages">
+        <item>விதை</item>
+        <item>முளை</item>
+        <item>மரக்கன்று</item>
+        <item>இளம் மரம்</item>
+        <item>பெரிய மரம்</item>
+        <item>பூத்த மரம்</item>
+    </string-array>
+    <string name="tree_level">நிலை %1$d / %2$d</string>
+    <string name="tree_next">%2$s ஆக இன்னும் %1$s கி.கி</string>
+    <string name="tree_full">முழுமையாக வளர்ந்துவிட்டது. தொடர்ந்து பயணங்களைப் பகிர்ந்து அதைப் பூக்கச் செய்யுங்கள்!</string>
 </resources>
