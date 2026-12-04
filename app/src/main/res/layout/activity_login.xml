@@ -51,12 +51,12 @@
             android:paddingStart="22dp" android:paddingEnd="22dp" android:paddingTop="16dp" android:paddingBottom="28dp">
 
             <EditText
-                android:id="@+id/email" style="@style/Input"
+                android:id="@+id/email" android:autofillHints="emailAddress" style="@style/Input"
                 android:drawableStart="@drawable/ic_mail" android:drawablePadding="12dp"
                 android:drawableTint="@color/text_secondary"
                 android:hint="@string/email_hint" android:inputType="textEmailAddress" />
             <EditText
-                android:id="@+id/password" style="@style/Input"
+                android:id="@+id/password" android:autofillHints="password" style="@style/Input"
                 android:drawableStart="@drawable/ic_lock" android:drawablePadding="12dp"
                 android:drawableTint="@color/text_secondary"
                 android:hint="@string/password_hint" android:inputType="textPassword"

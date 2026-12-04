@@ -23,9 +23,7 @@
     <color name="text_secondary">#6B7A73</color>
     <color name="danger">#D64545</color>
     <color name="amber">@color/sun</color>
-    <color name="amber_light">#FFF1DA</color>
     <color name="skeleton">#E1E4DA</color>
-    <color name="heart">#E91E63</color>
     <color name="danger_light">#FDECEC</color>
     <color name="danger_line">#F4C4C4</color>
     <color name="rose">#B0285A</color>

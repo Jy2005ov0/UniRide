@@ -95,7 +95,9 @@
     <string name="other_time">其他</string>
     <string name="label_time">出发时间</string>
     <string name="seats_title">提供座位</string>
-    <string name="seats_sub">你和 %1$d 位乘客分摊费用</string>
+    <plurals name="seats_sub">
+        <item quantity="other">你和 %1$d 位乘客分摊费用</item>
+    </plurals>
     <string name="fare_title">公平费用 · %1$.1f 公里</string>
     <string name="trips_title">我的行程</string>
     <string name="upcoming_n">即将出发 · %1$d</string>
@@ -113,7 +115,9 @@
     <string name="book_seat_price">预订座位  %1$s</string>
     <string name="verified_short">✓ 已认证</string>
     <string name="route_info">%1$.1f 公里 · 约 %2$d 分钟</string>
-    <string name="rides_given">%1$d 趟</string>
+    <plurals name="rides_given">
+        <item quantity="other">%1$d 趟</item>
+    </plurals>
     <string name="back">返回</string>
     <string name="co2_saved_ring">公斤 CO₂ 减排</string>
     <string name="goal_line">占 %1$s 公斤目标</string>
@@ -278,7 +282,9 @@
     <string name="ach_safety_d">添加紧急联系人</string>
     <string name="share_impact">分享我的影响</string>
     <string name="share_footer">UniRide · 为 SDG 11 共享出行</string>
-    <string name="share_impact_text">我在 UniRide 上拼车 %1$d 次，减少了 %2$s 公斤 CO₂。我的拼车树：%3$s 🌳</string>
+    <plurals name="share_impact_text">
+        <item quantity="other">我在 UniRide 上拼车 %1$d 次，减少了 %2$s 公斤 CO₂。我的拼车树：%3$s 🌳</item>
+    </plurals>
     <string name="demo_load">载入示范记录（仅调试版）</string>
     <string name="demo_remove">移除示范记录</string>
     <string-array name="medal_tiers">
