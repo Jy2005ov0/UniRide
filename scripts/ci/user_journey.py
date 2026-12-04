@@ -103,6 +103,14 @@ def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
         if dismiss_anr(nodes):
             nodes = dump()
         n = find(nodes, text=text, id=id, contains=contains)
+        nav = find(nodes, id="nav")
+        if n and nav and scroll and not n["id"].startswith(("tab_", "ic_", "tx_")) and n["id"] != "nav":
+            # The tab bar floats over the page: a view behind it would get the tap meant for a tab.
+            x, y = centre(n)
+            a, b, c, d = nav["bounds"]
+            if a <= x <= c and b <= y <= d:
+                swipe_up()
+                continue
         if n:
             tap_xy(*centre(n))
             time.sleep(wait)
@@ -511,8 +519,7 @@ def journey():
           str(get_text("tree_stage")))
     check("Impact shows the day streak", seen_below("Current streak", contains=True))
     check("Impact shows medals and achievements",
-          (seen_below("Medals", contains=True) or seen("Medals", contains=True))
-          and (seen_below("Achievements ·", contains=True) or seen("Achievements ·", contains=True)))
+          (seen_below("Shared trips") or seen("Shared trips")) and (seen_below("First ride") or seen("First ride")))
     shot("j-impact")
     tap(id="btn_share_impact", wait=3)
     check("Share my impact opens the share sheet", left_app())
