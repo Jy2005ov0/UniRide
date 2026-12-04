@@ -109,6 +109,12 @@ def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
             x, y = centre(n)
             a, b, c, d = nav["bounds"]
             if a <= x <= c and b <= y <= d:
+                top_y = n["bounds"][1]
+                if top_y < b - 20:
+                    # Part of it shows above the tab bar: tap that part, as a person would.
+                    tap_xy(x, (top_y + b) // 2)
+                    time.sleep(wait)
+                    return True
                 swipe_up()
                 continue
         if n:
