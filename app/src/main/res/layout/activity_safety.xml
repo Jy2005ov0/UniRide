@@ -22,7 +22,7 @@
             android:textColor="@color/text_secondary" android:textSize="14sp" />
 
         <TextView style="@style/Label" android:layout_marginTop="24dp" android:text="@string/my_info" />
-        <EditText android:id="@+id/phone" style="@style/Input" android:layout_marginTop="8dp"
+        <EditText android:id="@+id/phone" android:autofillHints="phone" style="@style/Input" android:layout_marginTop="8dp"
             android:drawableStart="@drawable/ic_phone" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/phone_hint" android:inputType="phone" />
@@ -32,11 +32,11 @@
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:text="@string/emergency_sub"
             android:textColor="@color/text_secondary" android:textSize="13sp" />
-        <EditText android:id="@+id/em_name" style="@style/Input" android:layout_marginTop="8dp"
+        <EditText android:id="@+id/em_name" android:importantForAutofill="no" style="@style/Input" android:layout_marginTop="8dp"
             android:drawableStart="@drawable/ic_person" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/em_name_hint" android:inputType="textPersonName|textCapWords" />
-        <EditText android:id="@+id/em_phone" style="@style/Input"
+        <EditText android:id="@+id/em_phone" android:importantForAutofill="no" style="@style/Input"
             android:drawableStart="@drawable/ic_phone" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/em_phone_hint" android:inputType="phone" />
@@ -46,18 +46,18 @@
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:text="@string/car_sub"
             android:textColor="@color/text_secondary" android:textSize="13sp" />
-        <EditText android:id="@+id/car_model" style="@style/Input" android:layout_marginTop="8dp"
+        <EditText android:id="@+id/car_model" android:importantForAutofill="no" style="@style/Input" android:layout_marginTop="8dp"
             android:drawableStart="@drawable/ic_trips" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/car_model_hint" android:inputType="textCapWords" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal">
-            <EditText android:id="@+id/car_colour" style="@style/Input"
+            <EditText android:id="@+id/car_colour" android:importantForAutofill="no" style="@style/Input"
                 android:layout_width="0dp" android:layout_weight="1"
                 android:drawableStart="@drawable/ic_palette" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/car_colour_hint" android:inputType="textCapWords" />
-            <EditText android:id="@+id/car_plate" style="@style/Input"
+            <EditText android:id="@+id/car_plate" android:importantForAutofill="no" style="@style/Input"
                 android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="10dp"
                 android:drawableStart="@drawable/ic_plate" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"

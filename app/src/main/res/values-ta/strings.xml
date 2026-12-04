@@ -28,7 +28,7 @@
     <string name="post_title">பயணம் வழங்கு</string>
     <string name="rate_formula">கட்டணம் = கி.மீ x RM0.50 / (இருக்கைகள் + 1)</string>
     <string name="post_ride">பயணத்தைப் பதிவிடு</string>
-    <string name="posting">வழியைக் கணக்கிடுகிறது...</string>
+    <string name="posting">வழியைக் கணக்கிடுகிறது…</string>
     <string name="same_place">இரண்டு வெவ்வேறு இடங்களைத் தேர்ந்தெடுக்கவும்</string>
     <string name="past_time">எதிர்கால நேரத்தைத் தேர்ந்தெடுக்கவும்</string>
     <string name="posted_ok">பயணம் பதிவிடப்பட்டது</string>
@@ -39,7 +39,7 @@
     <string name="err_already">இந்தப் பயணத்தை ஏற்கனவே முன்பதிவு செய்துள்ளீர்கள்</string>
     <string name="err_own">இது உங்கள் சொந்தப் பயணம்</string>
     <string name="cancelled_ok">முன்பதிவு ரத்து செய்யப்பட்டது</string>
-    <string name="route_loading">வழி ஏற்றப்படுகிறது...</string>
+    <string name="route_loading">வழி ஏற்றப்படுகிறது…</string>
     <string name="route_offline">இணைப்பு இல்லை: நேர்கோட்டு மதிப்பீடு</string>
     <string name="route_live">OSRM இலிருந்து வழி</string>
     <string name="impact_title">உங்கள் தாக்கம்</string>
@@ -95,7 +95,10 @@
     <string name="other_time">வேறு</string>
     <string name="label_time">புறப்படும் நேரம்</string>
     <string name="seats_title">வழங்கும் இருக்கைகள்</string>
-    <string name="seats_sub">நீங்கள் + %1$d பயணிகள் செலவைப் பகிர்கிறீர்கள்</string>
+    <plurals name="seats_sub">
+        <item quantity="one">நீங்கள் + %1$d பயணிகள் செலவைப் பகிர்கிறீர்கள்</item>
+        <item quantity="other">நீங்கள் + %1$d பயணிகள் செலவைப் பகிர்கிறீர்கள்</item>
+    </plurals>
     <string name="fare_title">நியாயக் கட்டணம் · %1$.1f கி.மீ</string>
     <string name="trips_title">என் பயணங்கள்</string>
     <string name="upcoming_n">வரவிருப்பவை · %1$d</string>
@@ -113,7 +116,10 @@
     <string name="book_seat_price">முன்பதிவு  %1$s</string>
     <string name="verified_short">✓ சரிபார்க்கப்பட்டது</string>
     <string name="route_info">%1$.1f கி.மீ · சுமார் %2$d நிமி</string>
-    <string name="rides_given">%1$d பயணங்கள்</string>
+    <plurals name="rides_given">
+        <item quantity="one">%1$d பயணங்கள்</item>
+        <item quantity="other">%1$d பயணங்கள்</item>
+    </plurals>
     <string name="back">பின்செல்</string>
     <string name="co2_saved_ring">கி.கி CO₂ சேமிப்பு</string>
     <string name="goal_line">%1$s கி.கி இலக்கில்</string>
@@ -280,7 +286,10 @@
     <string name="ach_safety_d">அவசரத் தொடர்பைச் சேருங்கள்</string>
     <string name="share_impact">என் தாக்கத்தைப் பகிர்</string>
     <string name="share_footer">UniRide · SDG 11 க்காகப் பயணங்களைப் பகிர்தல்</string>
-    <string name="share_impact_text">நான் UniRide இல் %1$d பயணங்களைப் பகிர்ந்து %2$s கி.கி CO₂ சேமித்துள்ளேன். என் பகிர்வு மரம்: %3$s 🌳</string>
+    <plurals name="share_impact_text">
+        <item quantity="one">நான் UniRide இல் %1$d பயணங்களைப் பகிர்ந்து %2$s கி.கி CO₂ சேமித்துள்ளேன். என் பகிர்வு மரம்: %3$s 🌳</item>
+        <item quantity="other">நான் UniRide இல் %1$d பயணங்களைப் பகிர்ந்து %2$s கி.கி CO₂ சேமித்துள்ளேன். என் பகிர்வு மரம்: %3$s 🌳</item>
+    </plurals>
     <string name="demo_load">மாதிரி வரலாற்றை ஏற்று (debug பதிப்பு மட்டும்)</string>
     <string name="demo_remove">மாதிரி வரலாற்றை நீக்கு</string>
     <string-array name="medal_tiers">

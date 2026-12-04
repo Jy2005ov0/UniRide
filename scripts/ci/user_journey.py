@@ -845,6 +845,7 @@ def monkey():
 def main():
     adb("install", "-r", APK, timeout=300)
     sh("settings put secure show_ime_with_hard_keyboard 0")
+    sh("settings put secure autofill_service null")  # no autofill pop-ups over the forms
     # Switch off the on-screen keyboards so they never cover buttons. "input text" still types.
     for ime in sh("ime list -s").split():
         sh("ime disable " + ime)

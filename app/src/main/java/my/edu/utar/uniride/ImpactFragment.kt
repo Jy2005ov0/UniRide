@@ -160,7 +160,7 @@ class ImpactFragment : Fragment() {
 
         val file = java.io.File(ShareProvider.folder(activity), "uniride-impact.png")
         file.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        val caption = getString(R.string.share_impact_text, i.rides, String.format(Locale.US, "%.1f", i.co2),
+        val caption = resources.getQuantityString(R.plurals.share_impact_text, i.rides, i.rides, String.format(Locale.US, "%.1f", i.co2),
             root.findViewById<TextView>(R.id.tree_stage).text)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"

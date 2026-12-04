@@ -28,7 +28,7 @@
     <string name="post_title">Tawarkan tumpangan</string>
     <string name="rate_formula">Kadar = km x RM0.50 / (tempat + 1)</string>
     <string name="post_ride">Siarkan perjalanan</string>
-    <string name="posting">Mengira laluan...</string>
+    <string name="posting">Mengira laluan…</string>
     <string name="same_place">Pilih dua tempat yang berbeza</string>
     <string name="past_time">Pilih masa pada masa hadapan</string>
     <string name="posted_ok">Perjalanan disiarkan</string>
@@ -39,7 +39,7 @@
     <string name="err_already">Anda sudah menempah perjalanan ini</string>
     <string name="err_own">Ini perjalanan anda sendiri</string>
     <string name="cancelled_ok">Tempahan dibatalkan</string>
-    <string name="route_loading">Memuatkan laluan...</string>
+    <string name="route_loading">Memuatkan laluan…</string>
     <string name="route_offline">Luar talian: anggaran garis lurus</string>
     <string name="route_live">Laluan daripada OSRM</string>
     <string name="impact_title">Impak anda</string>
@@ -95,7 +95,9 @@
     <string name="other_time">Lain</string>
     <string name="label_time">Bertolak pada</string>
     <string name="seats_title">Tempat ditawarkan</string>
-    <string name="seats_sub">Anda + %1$d penumpang berkongsi kos</string>
+    <plurals name="seats_sub">
+        <item quantity="other">Anda + %1$d penumpang berkongsi kos</item>
+    </plurals>
     <string name="fare_title">KADAR ADIL · %1$.1f KM</string>
     <string name="trips_title">Perjalanan saya</string>
     <string name="upcoming_n">Akan datang · %1$d</string>
@@ -113,7 +115,9 @@
     <string name="book_seat_price">Tempah  %1$s</string>
     <string name="verified_short">✓ Disahkan</string>
     <string name="route_info">%1$.1f km · kira-kira %2$d min</string>
-    <string name="rides_given">%1$d perjalanan</string>
+    <plurals name="rides_given">
+        <item quantity="other">%1$d perjalanan</item>
+    </plurals>
     <string name="back">Kembali</string>
     <string name="co2_saved_ring">kg CO₂ dijimatkan</string>
     <string name="goal_line">daripada sasaran %1$s kg</string>
@@ -277,7 +281,9 @@
     <string name="ach_safety_d">Tambah kenalan kecemasan</string>
     <string name="share_impact">Kongsi impak saya</string>
     <string name="share_footer">UniRide · berkongsi tumpangan untuk SDG 11</string>
-    <string name="share_impact_text">Saya telah berkongsi %1$d perjalanan di UniRide dan menjimatkan %2$s kg CO₂. Pokok kongsi kereta saya: %3$s 🌳</string>
+    <plurals name="share_impact_text">
+        <item quantity="other">Saya telah berkongsi %1$d perjalanan di UniRide dan menjimatkan %2$s kg CO₂. Pokok kongsi kereta saya: %3$s 🌳</item>
+    </plurals>
     <string name="demo_load">Muat sejarah demo (versi debug sahaja)</string>
     <string name="demo_remove">Buang sejarah demo</string>
     <string-array name="medal_tiers">
@@ -360,4 +366,5 @@
     <string name="cd_seat_minus">Kurangkan satu tempat duduk</string>
     <string name="cd_seat_plus">Tambah satu tempat duduk</string>
     <string name="err_departed">Perjalanan ini sudah bertolak.</string>
+    <string name="chart_unit">kg</string>
 </resources>

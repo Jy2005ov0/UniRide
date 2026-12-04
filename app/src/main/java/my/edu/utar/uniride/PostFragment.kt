@@ -223,7 +223,7 @@ class PostFragment : Fragment() {
 
     private fun refresh() {
         seatCountView.text = seats.toString()
-        seatsLabel.text = getString(R.string.seats_sub, seats)
+        seatsLabel.text = resources.getQuantityString(R.plurals.seats_sub, seats, seats)
         val a = Places.all[spFrom.selectedItemPosition]
         val b = Places.all[spTo.selectedItemPosition]
         val km = Places.estimateRoadKm(a, b)

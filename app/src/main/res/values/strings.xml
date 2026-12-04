@@ -27,7 +27,7 @@
     <string name="post_title">Offer a ride</string>
     <string name="rate_formula">Rate = km x RM0.50 / (seats + 1)</string>
     <string name="post_ride">Post ride</string>
-    <string name="posting">Calculating route...</string>
+    <string name="posting">Calculating route…</string>
     <string name="same_place">Pick two different places</string>
     <string name="past_time">Pick a time in the future</string>
     <string name="posted_ok">Ride posted</string>
@@ -38,7 +38,7 @@
     <string name="err_already">You already booked this ride</string>
     <string name="err_own">This is your own ride</string>
     <string name="cancelled_ok">Booking cancelled</string>
-    <string name="route_loading">Loading route...</string>
+    <string name="route_loading">Loading route…</string>
     <string name="route_offline">Offline: showing a straight-line estimate</string>
     <string name="route_live">Route from OSRM</string>
     <string name="impact_title">Your impact</string>
@@ -94,7 +94,10 @@
     <string name="other_time">Other</string>
     <string name="label_time">Leave at</string>
     <string name="seats_title">Seats offered</string>
-    <string name="seats_sub">You + %1$d riders share the cost</string>
+    <plurals name="seats_sub">
+        <item quantity="one">You + %1$d rider share the cost</item>
+        <item quantity="other">You + %1$d riders share the cost</item>
+    </plurals>
     <string name="fare_title">FAIR RATE · %1$.1f KM</string>
     <string name="trips_title">My trips</string>
     <string name="upcoming_n">Upcoming · %1$d</string>
@@ -112,7 +115,10 @@
     <string name="book_seat_price">Book seat  %1$s</string>
     <string name="verified_short">✓ Verified</string>
     <string name="route_info">%1$.1f km · about %2$d min</string>
-    <string name="rides_given">%1$d rides</string>
+    <plurals name="rides_given">
+        <item quantity="one">%1$d ride</item>
+        <item quantity="other">%1$d rides</item>
+    </plurals>
     <string name="back">Back</string>
     <string name="co2_saved_ring">kg CO₂ saved</string>
     <string name="goal_line">of your %1$s kg goal</string>
@@ -281,7 +287,10 @@
     <string name="ach_safety_d">Add an emergency contact</string>
     <string name="share_impact">Share my impact</string>
     <string name="share_footer">UniRide · sharing rides for SDG 11</string>
-    <string name="share_impact_text">I have shared %1$d trips on UniRide and saved %2$s kg of CO₂. My carpool tree: %3$s 🌳</string>
+    <plurals name="share_impact_text">
+        <item quantity="one">I have shared %1$d trip on UniRide and saved %2$s kg of CO₂. My carpool tree: %3$s 🌳</item>
+        <item quantity="other">I have shared %1$d trips on UniRide and saved %2$s kg of CO₂. My carpool tree: %3$s 🌳</item>
+    </plurals>
     <string name="demo_load">Load demo history (debug builds only)</string>
     <string name="demo_remove">Remove demo history</string>
     <string-array name="medal_tiers">

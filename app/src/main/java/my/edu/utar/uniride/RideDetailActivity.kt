@@ -133,7 +133,7 @@ class RideDetailActivity : BaseActivity() {
         Fx.seatBars(findViewById<LinearLayout>(R.id.seat_bar), ride.seatsTotal, ride.seatsLeft,
             R.drawable.bg_seat_on, R.drawable.bg_seat_off, wDp = 28, hDp = 8)
         val rating = Fx.stars(ride)
-        val count = getString(R.string.rides_given, db.ridesBy(ride.driverId))
+        val count = db.ridesBy(ride.driverId).let { resources.getQuantityString(R.plurals.rides_given, it, it) }
         findViewById<TextView>(R.id.driver_rating).text =
             listOf(rating, count, getString(R.string.see_reviews)).filter { it.isNotEmpty() }.joinToString(" · ")
 
