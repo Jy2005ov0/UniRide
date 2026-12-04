@@ -78,6 +78,12 @@ class RideDetailActivity : BaseActivity() {
         Fx.pressable(findViewById(R.id.btn_rate))
         findViewById<Button>(R.id.btn_rate).setOnClickListener { rateDriver() }
         findViewById<TextView>(R.id.women_tag).visibility = if (ride.womenOnly) View.VISIBLE else View.GONE
+        // So riders know which car to look for.
+        val car = db.getCar(ride.driverId)
+        if (car.isSet) findViewById<TextView>(R.id.driver_car).apply {
+            text = getString(R.string.look_for, car.describe())
+            visibility = View.VISIBLE
+        }
 
         val sos = findViewById<Button>(R.id.btn_sos)
         Fx.pressable(sos)

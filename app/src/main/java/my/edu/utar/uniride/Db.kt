@@ -10,8 +10,10 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+private const val DB_VERSION = 3
+
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
-class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, 2) {
+class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -33,7 +35,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             "CREATE TABLE bookings(id INTEGER PRIMARY KEY AUTOINCREMENT, ride_id INTEGER NOT NULL, " +
                 "user_id INTEGER NOT NULL, created_ms INTEGER NOT NULL, status TEXT NOT NULL)"
         )
-        onUpgrade(db, 1, 2)
+        onUpgrade(db, 1, DB_VERSION)
     }
 
     /** Upgrades keep the user's data: each step only adds columns and tables. */
@@ -53,6 +55,14 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 "CREATE TABLE blocks(user_id INTEGER NOT NULL, driver_id INTEGER NOT NULL, " +
                     "PRIMARY KEY(user_id, driver_id))"
             )
+        }
+        if (o < 3) {
+            // Version 3: the driver's car, and an optional comment with a rating.
+            db.execSQL("ALTER TABLE users ADD COLUMN car_model TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE users ADD COLUMN car_colour TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE users ADD COLUMN car_plate TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE ratings ADD COLUMN comment TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE ratings ADD COLUMN created_ms INTEGER NOT NULL DEFAULT 0")
         }
     }
 
@@ -139,6 +149,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         }
         return writableDatabase.insert("rides", null, cv)
     }
+
+    /** Every upcoming ride this user could book: not their own, not from a driver they blocked. */
+    fun upcomingRides(userId: Long): List<Ride> = searchRides(null, null, null, userId)
 
     fun searchRides(from: String?, to: String?, type: String?, userId: Long): List<Ride> {
         // Rides from drivers this user blocked are left out.
@@ -243,38 +256,128 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         return out
     }
 
-    /** Impact of the rides this user has taken as a passenger. */
-    fun impact(userId: Long): Impact {
-        var rides = 0
-        var km = 0.0
-        var saved = 0.0
-        for (r in myBookings(userId)) {
-            rides++
-            km += r.km
-            saved += r.km * Rules.COST_PER_KM - r.rateCents / 100.0
+    /**
+     * Every trip this user shared: seats they booked, and rides they drove that had at least one rider.
+     * Both count for the Impact tab, because each rider in a car is one car trip fewer.
+     */
+    fun sharedTrips(userId: Long): List<SharedTrip> {
+        val out = ArrayList<SharedTrip>()
+        for (r in myBookings(userId)) out.add(SharedTrip(r, asDriver = false, riders = 1))
+        for (r in myPosts(userId)) {
+            val riders = r.seatsTotal - r.seatsLeft
+            if (riders > 0) out.add(SharedTrip(r, asDriver = true, riders = riders))
         }
-        return Impact(rides, km, km * Rules.CO2_PER_KM, saved)
+        return out
     }
 
     /**
-     * CO2 saved (kg) in each of the last [weeks] weeks, oldest first, counted from when the seat was booked.
+     * Impact of the user's shared trips. A rider saves one car trip; a driver saves one for each
+     * rider they carry. Money is what riders save against driving alone, plus the fuel cost drivers get back.
      */
+    fun impact(userId: Long): Impact {
+        var km = 0.0
+        var co2Km = 0.0
+        var saved = 0.0
+        val trips = sharedTrips(userId)
+        for (t in trips) {
+            km += t.ride.km
+            if (t.asDriver) {
+                co2Km += t.ride.km * t.riders
+                saved += t.ride.rateCents * t.riders / 100.0
+            } else {
+                co2Km += t.ride.km
+                saved += t.ride.km * Rules.COST_PER_KM - t.ride.rateCents / 100.0
+            }
+        }
+        return Impact(trips.size, km, co2Km * Rules.CO2_PER_KM, saved)
+    }
+
+    /** CO2 saved (kg) in each of the last [weeks] weeks, oldest first, by the day each trip leaves. */
     fun weeklyCo2(userId: Long, weeks: Int = 4): FloatArray {
         val out = FloatArray(weeks)
         val week = 7L * 24 * 3600 * 1000
         val now = System.currentTimeMillis()
-        val c = readableDatabase.rawQuery(
-            "SELECT b.created_ms, r.km FROM bookings b JOIN rides r ON r.id = b.ride_id " +
-                "WHERE b.user_id = ? AND b.status = 'BOOKED' AND b.created_ms > ?",
-            arrayOf(userId.toString(), (now - weeks * week).toString())
-        )
-        c.use {
-            while (it.moveToNext()) {
-                val ago = ((now - it.getLong(0)) / week).toInt().coerceIn(0, weeks - 1)
-                out[weeks - 1 - ago] += (it.getDouble(1) * Rules.CO2_PER_KM).toFloat()
-            }
+        for (t in sharedTrips(userId)) {
+            // Upcoming trips count in this week.
+            val ago = Math.floorDiv(now - t.ride.departMs, week).coerceAtLeast(0)
+            if (ago >= weeks) continue
+            out[weeks - 1 - ago.toInt()] += (t.ride.km * Rules.CO2_PER_KM * (if (t.asDriver) t.riders else 1)).toFloat()
         }
         return out
+    }
+
+    fun ratingsGiven(userId: Long): Int {
+        val c = readableDatabase.rawQuery("SELECT COUNT(*) FROM ratings WHERE rater_id = ?", arrayOf(userId.toString()))
+        return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
+    }
+
+    // ---------- demo history (debug builds only) ----------
+
+    /**
+     * Adds four weeks of past shared trips for [userId] so the Impact tab can be shown full in a demo.
+     * Returns the ids of the rides it made, so [removeDemo] can take them out again.
+     */
+    fun loadDemo(userId: Long): List<Long> {
+        val drivers = ArrayList<Long>()
+        readableDatabase.rawQuery("SELECT id FROM users WHERE id != ? ORDER BY id LIMIT 3", arrayOf(userId.toString())).use {
+            while (it.moveToNext()) drivers.add(it.getLong(0))
+        }
+        if (drivers.isEmpty()) return emptyList()
+        val day = 86_400_000L
+        val today = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val routes = listOf("Westlake", "Unisuites", "Meadow Park", "Champs Elysees", "Stanford", "Kampar Town")
+        val ids = ArrayList<Long>()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            // Weekday mornings and evenings over the last 26 days, with a 5-day streak ending yesterday.
+            val daysAgo = listOf(1, 2, 3, 4, 5, 8, 9, 11, 12, 15, 16, 18, 22, 23, 25)
+            for ((i, d) in daysAgo.withIndex()) {
+                val evening = i % 3 == 2
+                val depart = today - d * day + (if (evening) 17 * 60 + 30 else 7 * 60 + 40) * 60_000L
+                val home = routes[i % routes.size]
+                val (o, t) = if (evening) "UTAR Kampar Campus" to home else home to "UTAR Kampar Campus"
+                val km = Places.estimateRoadKm(Places.find(o), Places.find(t))
+                val rideId = postRide(drivers[i % drivers.size], o, t, depart, 3, km)
+                db.execSQL("UPDATE rides SET seats_left = 2 WHERE id = ?", arrayOf<Any>(rideId))
+                val cv = ContentValues().apply {
+                    put("ride_id", rideId); put("user_id", userId)
+                    put("created_ms", depart - 12 * 3_600_000L); put("status", "BOOKED")
+                }
+                db.insert("bookings", null, cv)
+                ids.add(rideId)
+            }
+            // One long trip home for the holidays.
+            val far = postRide(drivers[0], "UTAR Kampar Campus", "Kuala Lumpur", today - 20 * day + 15 * 3_600_000L, 3,
+                Places.estimateRoadKm(Places.find("UTAR Kampar Campus"), Places.find("Kuala Lumpur")))
+            db.execSQL("UPDATE rides SET seats_left = 2 WHERE id = ?", arrayOf<Any>(far))
+            db.insert("bookings", null, ContentValues().apply {
+                put("ride_id", far); put("user_id", userId); put("created_ms", today - 21 * day); put("status", "BOOKED")
+            })
+            ids.add(far)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return ids
+    }
+
+    fun removeDemo(rideIds: Collection<Long>) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (id in rideIds) {
+                db.delete("bookings", "ride_id = ?", arrayOf(id.toString()))
+                db.delete("ratings", "ride_id = ?", arrayOf(id.toString()))
+                db.delete("rides", "id = ?", arrayOf(id.toString()))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     /** How many rides this driver has posted. */
@@ -318,6 +421,24 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             put("phone", contact.phone.trim())
             put("em_name", contact.emName.trim())
             put("em_phone", contact.emPhone.trim())
+        }
+        writableDatabase.update("users", cv, "id = ?", arrayOf(userId.toString()))
+    }
+
+    // ---------- the driver's car ----------
+
+    fun getCar(userId: Long): Car {
+        val c = readableDatabase.rawQuery(
+            "SELECT car_model, car_colour, car_plate FROM users WHERE id = ?", arrayOf(userId.toString())
+        )
+        return c.use { if (it.moveToFirst()) Car(it.getString(0), it.getString(1), it.getString(2)) else Car() }
+    }
+
+    fun saveCar(userId: Long, car: Car) {
+        val cv = ContentValues().apply {
+            put("car_model", car.model.trim())
+            put("car_colour", car.colour.trim())
+            put("car_plate", Rules.plate(car.plate))
         }
         writableDatabase.update("users", cv, "id = ?", arrayOf(userId.toString()))
     }
@@ -387,6 +508,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         val ids = names.map { nm ->
             register(nm, nm.lowercase().replace(" ", "") + "@1utar.my", "demo-" + System.nanoTime())
         }
+        saveCar(ids[0], Car("Perodua Myvi", "White", "AKN 4821"))
+        saveCar(ids[1], Car("Honda City", "Silver", "WVB 3307"))
+        saveCar(ids[2], Car("Proton Saga", "Red", "PKA 1295"))
         val h = 3600_000L
         val now = System.currentTimeMillis()
         fun add(d: Int, o: String, t: String, inMs: Long, seats: Int, women: Boolean = false): Long {

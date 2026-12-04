@@ -45,6 +45,12 @@
             android:name=".RideDetailActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <!-- Lets the share sheet read the "Share my impact" picture. -->
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 
 </manifest>

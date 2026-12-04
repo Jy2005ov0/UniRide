@@ -9,7 +9,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Safety & my info: the user's phone and emergency contact, reports sent, and drivers they blocked. */
+/** Safety & my info: the user's phone, emergency contact and car, reports sent, and drivers they blocked. */
 class SafetyActivity : BaseActivity() {
 
     private lateinit var db: Db
@@ -32,7 +32,14 @@ class SafetyActivity : BaseActivity() {
         val phone = findViewById<EditText>(R.id.phone)
         val emName = findViewById<EditText>(R.id.em_name)
         val emPhone = findViewById<EditText>(R.id.em_phone)
+        val carModel = findViewById<EditText>(R.id.car_model)
+        val carColour = findViewById<EditText>(R.id.car_colour)
+        val carPlate = findViewById<EditText>(R.id.car_plate)
         if (savedInstanceState == null) {
+            val car = db.getCar(uid)
+            carModel.setText(car.model)
+            carColour.setText(car.colour)
+            carPlate.setText(car.plate)
             val c = db.getContact(uid)
             phone.setText(c.phone)
             emName.setText(c.emName)
@@ -43,10 +50,13 @@ class SafetyActivity : BaseActivity() {
         Fx.pressable(save)
         save.setOnClickListener {
             val c = Contact(phone.text.toString().trim(), emName.text.toString().trim(), emPhone.text.toString().trim())
+            val car = Car(carModel.text.toString().trim(), carColour.text.toString().trim(), carPlate.text.toString().trim())
             val err = when {
                 c.phone.isNotEmpty() && !Rules.isPhone(c.phone) -> R.string.err_phone
                 (c.emName.isEmpty()) != (c.emPhone.isEmpty()) -> R.string.err_em_both
                 c.emPhone.isNotEmpty() && !Rules.isPhone(c.emPhone) -> R.string.err_phone
+                car.plate.isNotEmpty() && !Rules.isPlate(car.plate) -> R.string.err_plate
+                car.plate.isNotEmpty() && car.model.isEmpty() -> R.string.err_car_model
                 else -> 0
             }
             val error = findViewById<TextView>(R.id.error)
@@ -58,6 +68,8 @@ class SafetyActivity : BaseActivity() {
             }
             error.visibility = View.GONE
             db.saveContact(uid, c)
+            db.saveCar(uid, car)
+            carPlate.setText(Rules.plate(car.plate))
             Popup.banner(this, R.string.saved_ok)
         }
         showSafety()

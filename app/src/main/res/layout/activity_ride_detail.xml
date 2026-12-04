@@ -118,6 +118,10 @@
                     <TextView android:id="@+id/driver_rating"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginTop="3dp" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                    <TextView android:id="@+id/driver_car"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp" android:fontFamily="@font/jakarta_bold"
+                        android:textColor="@color/emerald_dark" android:textSize="12sp" android:visibility="gone" />
                 </LinearLayout>
                 <ImageView
                     android:id="@+id/btn_nav"

@@ -32,7 +32,7 @@ class RegisterActivity : BaseActivity() {
             when {
                 name.text.toString().isBlank() -> fail(R.string.err_name_empty)
                 !Rules.isCampusEmail(email.text.toString()) -> fail(R.string.err_email_domain)
-                password.text.length < 6 -> fail(R.string.err_password_short)
+                Rules.passwordProblem(password.text.toString()) != 0 -> fail(Rules.passwordProblem(password.text.toString()))
                 password.text.toString() != confirm.text.toString() -> fail(R.string.err_password_match)
                 else -> {
                     val id = db.register(name.text.toString(), email.text.toString(), password.text.toString())
@@ -46,6 +46,28 @@ class RegisterActivity : BaseActivity() {
                 }
             }
         }
+        // Live strength meter: three bars and a word, shown once the user starts typing.
+        val meter = findViewById<android.view.View>(R.id.pw_meter)
+        val bars = listOf(R.id.pw_bar1, R.id.pw_bar2, R.id.pw_bar3).map { findViewById<android.view.View>(it) }
+        val word = findViewById<TextView>(R.id.pw_strength)
+        password.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val p = s?.toString().orEmpty()
+                meter.visibility = if (p.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+                val level = Rules.passwordStrength(p)
+                val colour = getColor(listOf(R.color.danger, R.color.sun, R.color.emerald)[level])
+                bars.forEachIndexed { i, bar ->
+                    bar.background.mutate().setTint(if (i <= level) colour else getColor(R.color.line))
+                }
+                word.setTextColor(colour)
+                word.text = when {
+                    Rules.passwordProblem(p) != 0 -> getString(Rules.passwordProblem(p))
+                    else -> getString(listOf(R.string.pw_weak, R.string.pw_okay, R.string.pw_strong)[level])
+                }
+            }
+        })
         findViewById<TextView>(R.id.link_login).setOnClickListener { finish() }
         findViewById<android.view.View>(R.id.back).apply {
             Fx.pressable(this)

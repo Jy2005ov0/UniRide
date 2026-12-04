@@ -12,7 +12,7 @@
     <string name="no_account_action">Cipta akaun</string>
     <string name="have_account">Sudah berdaftar? Log masuk</string>
     <string name="err_email_domain">Gunakan e-mel UTAR anda (@1utar.my atau @utar.edu.my)</string>
-    <string name="err_password_short">Kata laluan mesti sekurang-kurangnya 6 aksara</string>
+    <string name="err_password_short">Kata laluan mesti sekurang-kurangnya 8 aksara</string>
     <string name="err_password_match">Kata laluan tidak sepadan</string>
     <string name="err_name_empty">Masukkan nama anda</string>
     <string name="err_email_exists">E-mel itu sudah didaftarkan</string>
@@ -218,4 +218,99 @@
         <item>Kereta atau pemandu tidak sepadan</item>
         <item>Lain-lain</item>
     </string-array>
+    <!-- search, filters, password strength, car -->
+    <string name="from_hint">Bertolak dari (mana-mana)</string>
+    <string name="to_hint">Pergi ke (mana-mana)</string>
+    <string name="filters">Penapis</string>
+    <string name="filters_n">Penapis · %1$d</string>
+    <string name="reset">Set semula</string>
+    <string name="f_leaving">Bertolak</string>
+    <string name="f_any_time">Bila-bila masa</string>
+    <string name="tomorrow_full">Esok</string>
+    <string name="f_this_week">Minggu ini</string>
+    <string name="f_peak">Waktu puncak sahaja</string>
+    <string name="f_peak_sub">7–9 pagi dan 5–7 petang, ketika trafik kampus paling sesak</string>
+    <string name="f_max_price">Harga maksimum setiap tempat duduk</string>
+    <string name="f_any_price">Sebarang harga</string>
+    <string name="f_up_to">Sehingga %1$s</string>
+    <string name="f_seats">Tempat duduk kosong</string>
+    <string name="f_any">Sebarang</string>
+    <string name="f_2plus">2+</string>
+    <string name="f_3plus">3+</string>
+    <string name="f_rating">Penilaian pemandu</string>
+    <string name="f_4stars">4★ ke atas</string>
+    <string name="f_45stars">4.5★ ke atas</string>
+    <string name="f_sort">Susun mengikut</string>
+    <string name="f_best_match">Padanan terbaik</string>
+    <string name="f_soonest">Paling awal</string>
+    <string name="f_cheapest">Paling murah</string>
+    <string name="sorted_by_match">padanan terbaik dahulu</string>
+    <string name="match_pct">%1$d%% padan</string>
+    <string name="match_near">%1$d%% padan · %2$.1f km jauh</string>
+    <string name="err_password_mix">Gunakan huruf dan nombor dalam kata laluan anda</string>
+    <string name="pw_weak">Lemah</string>
+    <string name="pw_okay">Sederhana</string>
+    <string name="pw_strong">Kuat</string>
+    <string name="car_label">Kereta anda (jika anda memandu)</string>
+    <string name="car_sub">Penumpang melihat ini supaya tahu kereta mana yang perlu dicari.</string>
+    <string name="car_model_hint">Model, cth. Perodua Myvi</string>
+    <string name="car_colour_hint">Warna</string>
+    <string name="car_plate_hint">Nombor plat, cth. AKN 4821</string>
+    <string name="err_plate">Masukkan nombor plat seperti AKN 4821</string>
+    <string name="err_car_model">Tambah model kereta anda juga</string>
+    <string name="look_for">Cari: %1$s</string>
+    <string name="riders_look_for">Penumpang akan mencari: %1$s</string>
+    <string name="add_car">Tambah kereta anda supaya penumpang tahu apa yang perlu dicari</string>
+    <plurals name="show_rides">
+        <item quantity="other">Tunjuk %d perjalanan</item>
+    </plurals>
+    <plurals name="rides_found">
+        <item quantity="other">%d perjalanan dijumpai</item>
+    </plurals>
+    <!-- impact: streak, medals, achievements, share, demo -->
+    <string name="medals">Pingat</string>
+    <string name="medal_trips">Perjalanan dikongsi</string>
+    <string name="medal_co2">CO₂ dijimatkan</string>
+    <string name="medal_streak">Hari berturut-turut</string>
+    <string name="medal_driver">Memandu</string>
+    <string name="unit_trips">perjalanan</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_days">hari</string>
+    <string name="unit_drives">kali memandu</string>
+    <string name="medal_next">%1$s daripada %2$s %3$s</string>
+    <string name="medal_done">%1$s %2$s · tahap tertinggi!</string>
+    <string name="achievements_n">Pencapaian · %1$d daripada %2$d</string>
+    <string name="ach_first">Perjalanan pertama</string>
+    <string name="ach_first_d">Kongsi perjalanan pertama anda</string>
+    <string name="ach_early">Burung awal</string>
+    <string name="ach_early_d">Kongsi perjalanan yang bertolak sebelum 8 pagi</string>
+    <string name="ach_peak">Wira waktu puncak</string>
+    <string name="ach_peak_d">Kongsi 5 perjalanan pada waktu puncak</string>
+    <string name="ach_long">Rakan jarak jauh</string>
+    <string name="ach_long_d">Kongsi satu perjalanan jauh</string>
+    <string name="ach_week">Minggu hijau</string>
+    <string name="ach_week_d">Jimatkan 1 kg CO₂ dalam seminggu</string>
+    <string name="ach_full">Kereta penuh</string>
+    <string name="ach_full_d">Pandu perjalanan dengan semua tempat duduk penuh</string>
+    <string name="ach_reviewer">Pengulas membantu</string>
+    <string name="ach_reviewer_d">Nilai 3 pemandu</string>
+    <string name="ach_safety">Keselamatan dahulu</string>
+    <string name="ach_safety_d">Tambah kenalan kecemasan</string>
+    <string name="share_impact">Kongsi impak saya</string>
+    <string name="share_footer">UniRide · berkongsi tumpangan untuk SDG 11</string>
+    <string name="share_impact_text">Saya telah berkongsi %1$d perjalanan di UniRide dan menjimatkan %2$s kg CO₂. Pokok kongsi kereta saya: %3$s 🌳</string>
+    <string name="demo_load">Muat sejarah demo (versi debug sahaja)</string>
+    <string name="demo_remove">Buang sejarah demo</string>
+    <string-array name="medal_tiers">
+        <item>Belum</item>
+        <item>Gangsa</item>
+        <item>Perak</item>
+        <item>Emas</item>
+    </string-array>
+    <plurals name="streak_now">
+        <item quantity="other">Berturut-turut sekarang: %d hari</item>
+    </plurals>
+    <plurals name="streak_best">
+        <item quantity="other">Terbaik: %d hari</item>
+    </plurals>
 </resources>

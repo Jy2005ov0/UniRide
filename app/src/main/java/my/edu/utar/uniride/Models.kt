@@ -33,6 +33,15 @@ data class Contact(val phone: String = "", val emName: String = "", val emPhone:
     val hasEmergency get() = emName.isNotBlank() && emPhone.isNotBlank()
 }
 
+/** A driver's car, shown to riders so they know what to look for. All optional. */
+data class Car(val model: String = "", val colour: String = "", val plate: String = "") {
+    val isSet get() = model.isNotBlank() || plate.isNotBlank()
+
+    /** "White Perodua Myvi · AKN 4821" */
+    fun describe(): String = listOf(listOf(colour, model).filter { it.isNotBlank() }.joinToString(" "), plate)
+        .filter { it.isNotBlank() }.joinToString(" · ")
+}
+
 data class Place(val name: String, val lat: Double, val lon: Double)
 
 data class Impact(val rides: Int, val km: Double, val co2: Double, val saved: Double)
@@ -48,6 +57,32 @@ object Rules {
         val t = s.trim()
         if (!Regex("""\+?[0-9 -]+""").matches(t)) return false
         return t.count { it.isDigit() } in 8..15
+    }
+
+    /** Upper case with single spaces, e.g. "akn  4821" becomes "AKN 4821". */
+    fun plate(s: String): String = s.trim().uppercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+
+    /** A Malaysian-style plate: letters then digits, optionally a letter at the end (e.g. "WVB 3307", "PKA 1295 A"). */
+    fun isPlate(s: String): Boolean = Regex("[A-Z]{1,3} ?[0-9]{1,4} ?[A-Z]?").matches(plate(s))
+
+    const val MIN_PASSWORD = 8
+
+    /** Why a password is not allowed (a string id), or 0 when it is fine: 8+ characters with a letter and a digit. */
+    fun passwordProblem(p: String): Int = when {
+        p.length < MIN_PASSWORD -> R.string.err_password_short
+        p.none { it.isLetter() } || p.none { it.isDigit() } -> R.string.err_password_mix
+        else -> 0
+    }
+
+    /** 0 = weak, 1 = okay, 2 = strong. Longer passwords and a mix of letter cases, digits and symbols score higher. */
+    fun passwordStrength(p: String): Int {
+        if (passwordProblem(p) != 0) return 0
+        var kinds = 0
+        if (p.any { it.isLowerCase() }) kinds++
+        if (p.any { it.isUpperCase() }) kinds++
+        if (p.any { it.isDigit() }) kinds++
+        if (p.any { !it.isLetterOrDigit() }) kinds++
+        return if (p.length >= 12 || kinds >= 4 || (p.length >= 10 && kinds >= 3)) 2 else 1
     }
 
     fun isCampusEmail(email: String): Boolean {

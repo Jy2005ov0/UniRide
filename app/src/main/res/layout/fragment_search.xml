@@ -22,13 +22,23 @@
         <LinearLayout
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:layout_marginStart="8dp" android:orientation="vertical">
-            <Spinner android:id="@+id/sp_from"
+            <AutoCompleteTextView android:id="@+id/from_input"
                 android:layout_width="match_parent" android:layout_height="50dp"
-                android:background="@android:color/transparent" />
+                android:background="@android:color/transparent" android:completionThreshold="1"
+                android:dropDownVerticalOffset="4dp" android:fontFamily="@font/jakarta_bold"
+                android:hint="@string/from_hint" android:imeOptions="actionNext"
+                android:inputType="textCapWords|textNoSuggestions" android:paddingStart="4dp" android:paddingEnd="4dp"
+                android:singleLine="true" android:textColor="@color/ink" android:textColorHint="@color/text_secondary"
+                android:textSize="15sp" />
             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
-            <Spinner android:id="@+id/sp_to"
+            <AutoCompleteTextView android:id="@+id/to_input"
                 android:layout_width="match_parent" android:layout_height="50dp"
-                android:background="@android:color/transparent" />
+                android:background="@android:color/transparent" android:completionThreshold="1"
+                android:dropDownVerticalOffset="4dp" android:fontFamily="@font/jakarta_bold"
+                android:hint="@string/to_hint" android:imeOptions="actionDone"
+                android:inputType="textCapWords|textNoSuggestions" android:paddingStart="4dp" android:paddingEnd="4dp"
+                android:singleLine="true" android:textColor="@color/ink" android:textColorHint="@color/text_secondary"
+                android:textSize="15sp" />
         </LinearLayout>
         <ImageView
             android:id="@+id/btn_swap"
@@ -47,8 +57,16 @@
             <TextView android:id="@+id/chip_all" style="@style/Chip" android:text="@string/chip_all" />
             <TextView android:id="@+id/chip_commute" style="@style/Chip" android:text="@string/chip_commute" />
             <TextView android:id="@+id/chip_long" style="@style/Chip" android:text="@string/chip_long" />
+            <TextView android:id="@+id/chip_filters" style="@style/Chip"
+                android:drawableStart="@drawable/ic_tune" android:drawablePadding="6dp"
+                android:drawableTint="@color/ink" android:text="@string/filters" />
         </LinearLayout>
     </HorizontalScrollView>
+
+    <TextView android:id="@+id/summary"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="22dp" android:layout_marginEnd="22dp" android:layout_marginTop="8dp"
+        android:textColor="@color/text_secondary" android:textSize="12sp" android:visibility="gone" />
 
     <FrameLayout
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A ride in a list: driver avatar, route, time and rating, seat bars and the price tag. -->
+<!-- A ride in a list: driver avatar, route, time and rating, seat bars, how well it matches the search, and the price tag. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="5dp" android:paddingBottom="5dp">
@@ -19,9 +19,18 @@
         <TextView android:id="@+id/time"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="3dp" android:textColor="@color/text_secondary" android:textSize="12sp" />
-        <LinearLayout android:id="@+id/seats"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:orientation="horizontal" />
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/seats"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+            <TextView android:id="@+id/match"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="10dp" android:fontFamily="@font/jakarta_bold"
+                android:maxLines="1" android:ellipsize="end"
+                android:textColor="@color/emerald_dark" android:textSize="11sp" android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout

@@ -121,7 +121,17 @@ def hide_keyboard():
 
 
 def in_app():
-    return PKG in sh("dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'")
+    """True when one of UniRide's screens is the resumed activity."""
+    return top() is not None
+
+
+def back_to_app():
+    """Bring UniRide's task to the front again, as tapping its icon would, after another app opened."""
+    for _ in range(3):
+        if in_app():
+            return
+        sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+        time.sleep(3)
 
 
 def swipe_up():
@@ -131,6 +141,23 @@ def swipe_up():
         return
     sh(f"input swipe {w // 2} {h * 11 // 20} {w // 2} {h * 5 // 20} 300")
     time.sleep(1)
+
+
+def swipe_down():
+    w, h = screen()
+    if not in_app():
+        return
+    sh(f"input swipe {w // 2} {h * 5 // 20} {w // 2} {h * 11 // 20} 300")
+    time.sleep(1)
+
+
+def seen(t, contains=False):
+    """Whether [t] is anywhere on a scrolling screen: looks here, then scrolls up step by step."""
+    for _ in range(6):
+        if has_text(t, contains=contains, timeout=1):
+            return True
+        swipe_down()
+    return False
 
 
 def screen():
@@ -151,6 +178,14 @@ def type_into(id, value):
     sh("input text " + value.replace(" ", "%s"))
     hide_keyboard()
     time.sleep(0.5)
+
+
+def clear_input(id):
+    tap(id=id, wait=0.5)
+    sh("input keyevent KEYCODE_MOVE_END")
+    for _ in range(40):
+        sh("input keyevent KEYCODE_DEL")
+    time.sleep(1)
 
 
 def top():
@@ -253,7 +288,13 @@ def journey():
     type_into("password", "123")
     type_into("confirm", "123")
     tap(id="btn_register")
-    check("short password is rejected", has_text("at least 6", contains=True))
+    check("short password is rejected", has_text("at least 8", contains=True))
+    type_into("password", "password")
+    type_into("confirm", "password")
+    tap(id="btn_register")
+    check("password without a number is rejected", has_text("letters and numbers", contains=True))
+    type_into("password", "secret123")
+    check("strength meter shows while typing", get_text("pw_strength") in ("Okay", "Strong"), str(get_text("pw_strength")))
     type_into("password", "secret123")
     type_into("confirm", "secret999")
     tap(id="btn_register")
@@ -278,6 +319,30 @@ def journey():
     tap(text="All")
     tap(id="btn_swap")
     check("swap button keeps the app running", top() == ".MainActivity")
+    # Typed search: part of a name is enough, and results show how well they match.
+    type_into("from_input", "West")
+    tap(text="Westlake", wait=2, scroll=False)
+    check("typing part of a place finds rides with a match score",
+          has_text("rides found", contains=True) and has_text("% match", contains=True))
+    shot("j-search")
+    type_into("from_input", "zzz")
+    check("a place that does not exist shows the empty message", has_text("No rides match", contains=True))
+    clear_input("from_input")
+    # Filters sheet with a live count.
+    tap(id="chip_filters", wait=2)
+    check("Filters opens the sheet", has_text("Peak hours only") and find(dump(), id="filters_apply") is not None)
+    before_btn = get_text("filters_apply")
+    tap(id="filter_women", wait=1)
+    after_btn = get_text("filters_apply")
+    check("the button counts rides as filters change", before_btn != after_btn, f"{before_btn} -> {after_btn}")
+    shot("j-filters")
+    tap(id="filters_apply", wait=2)
+    check("women-only filter leaves only women-only rides",
+          has_text("Filters · 1") and all(n["text"] == "Women only" for n in dump() if n["id"] == "tag"))
+    tap(id="chip_filters", wait=2)
+    tap(id="filters_reset", wait=1)
+    tap(id="filters_apply", wait=2)
+    check("Reset clears the filters", has_text("Filters") and not has_text("Filters · 1", timeout=1))
 
     step("4. Book, rate and cancel")
     tap(id="route", wait=4)
@@ -373,7 +438,22 @@ def journey():
     check("Impact counts the booked ride", get_text("v_rides") == "1", str(get_text("v_rides")))
     check("Impact shows the growing tree", bool(get_text("tree_stage")) and find(dump(), id="tree") is not None,
           str(get_text("tree_stage")))
+    check("Impact shows the day streak", has_text("Current streak", contains=True))
+    check("Impact shows medals and achievements",
+          has_text("Medals", contains=True) and has_text("Achievements ·", contains=True))
     shot("j-impact")
+    tap(id="btn_share_impact", wait=3)
+    check("Share my impact opens the share sheet", not in_app())
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    back_to_app()
+    if tap(id="btn_demo", wait=3):
+        check("demo history fills the medals", seen("Gold"))
+        shot("j-impact-demo")
+        tap(id="btn_demo", wait=3)
+        check("demo history can be removed again", has_text("Load demo history", contains=True))
+    else:
+        check("debug build shows the demo history button", False)
     # Every stage of the tree (debug builds read "tree_kg" from the launch intent).
     for kg in ["0", "0.3", "1.2", "3.5", "7.5", "25"]:
         sh(f"am start -S -n {PKG}/.LoginActivity --ei tab 3 --ef tree_kg {kg}", timeout=30)
@@ -402,6 +482,12 @@ def journey():
     tap(id="btn_save", wait=1)
     check("emergency contact needs a name and a number", has_text("both a name and a phone number", contains=True))
     type_into("em_phone", "0198765432")
+    type_into("car_model", "Perodua Axia")
+    type_into("car_plate", "12AB")
+    tap(id="btn_save", wait=1)
+    check("a wrong car plate is rejected", has_text("plate like", contains=True))
+    type_into("car_colour", "Blue")
+    type_into("car_plate", "pkb 7788")
     tap(id="btn_save", wait=0.3)
     check("valid details are saved", has_text("Saved", timeout=3))
     sh("input keyevent KEYCODE_BACK")
@@ -410,28 +496,27 @@ def journey():
     tap(id="profile_safety", wait=3)
     check("saved details are kept", get_text("em_name") == "Mum" and get_text("em_phone") == "0198765432",
           f"{get_text('em_name')} {get_text('em_phone')}")
+    check("car plate is tidied to capitals", get_text("car_plate") == "PKB 7788", str(get_text("car_plate")))
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
 
     # The first ride in Find is the one booked in step 4.
     tap(id="route", wait=4)
     check("booked ride shows the SOS button", find(dump(), id="btn_sos") is not None)
+    check("ride shows the driver's car", "Look for:" in (get_text("driver_car") or ""), str(get_text("driver_car")))
     tap(id="btn_sos", wait=2)
     check("SOS offers to call and text the emergency contact",
           has_text("Call Mum") and has_text("Text trip details to Mum") and has_text("Call 999 (police / ambulance)"))
     shot("j-sos")
     tap(text="Call 999 (police / ambulance)", wait=3)
     check("Call 999 opens the phone's dialler (it does not call by itself)", not in_app())
-    sh("input keyevent KEYCODE_BACK")
-    time.sleep(2)
-    if not in_app():
-        sh("input keyevent KEYCODE_BACK")
-        time.sleep(2)
-    check("Back returns to the ride", top() == ".RideDetailActivity")
+    back_to_app()
+    check("UniRide comes back on the same ride", top() == ".RideDetailActivity")
     tap(id="action_share", wait=3)
     check("Share trip opens the share sheet", not in_app())
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
+    back_to_app()
     sh("input keyevent KEYCODE_BACK")   # back to Find
     time.sleep(2)
 

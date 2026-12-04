@@ -11,7 +11,7 @@
     <string name="no_account_action">Create an account</string>
     <string name="have_account">Already registered? Log in</string>
     <string name="err_email_domain">Use your UTAR email (@1utar.my or @utar.edu.my)</string>
-    <string name="err_password_short">Password must be at least 6 characters</string>
+    <string name="err_password_short">Password must be at least 8 characters</string>
     <string name="err_password_match">Passwords do not match</string>
     <string name="err_name_empty">Enter your name</string>
     <string name="err_email_exists">That email is already registered</string>
@@ -220,4 +220,103 @@
         <item>Car or driver did not match</item>
         <item>Other</item>
     </string-array>
+    <!-- search, filters, password strength, car -->
+    <string name="from_hint">Leaving from (any place)</string>
+    <string name="to_hint">Going to (any place)</string>
+    <string name="filters">Filters</string>
+    <string name="filters_n">Filters · %1$d</string>
+    <string name="reset">Reset</string>
+    <string name="f_leaving">Leaving</string>
+    <string name="f_any_time">Any time</string>
+    <string name="tomorrow_full">Tomorrow</string>
+    <string name="f_this_week">This week</string>
+    <string name="f_peak">Peak hours only</string>
+    <string name="f_peak_sub">7–9 AM and 5–7 PM, when campus traffic is heaviest</string>
+    <string name="f_max_price">Max price per seat</string>
+    <string name="f_any_price">Any price</string>
+    <string name="f_up_to">Up to %1$s</string>
+    <string name="f_seats">Seats left</string>
+    <string name="f_any">Any</string>
+    <string name="f_2plus">2+</string>
+    <string name="f_3plus">3+</string>
+    <string name="f_rating">Driver rating</string>
+    <string name="f_4stars">4★ and up</string>
+    <string name="f_45stars">4.5★ and up</string>
+    <string name="f_sort">Sort by</string>
+    <string name="f_best_match">Best match</string>
+    <string name="f_soonest">Soonest</string>
+    <string name="f_cheapest">Cheapest</string>
+    <string name="sorted_by_match">best match first</string>
+    <string name="match_pct">%1$d%% match</string>
+    <string name="match_near">%1$d%% match · %2$.1f km away</string>
+    <string name="err_password_mix">Use both letters and numbers in your password</string>
+    <string name="pw_weak">Weak</string>
+    <string name="pw_okay">Okay</string>
+    <string name="pw_strong">Strong</string>
+    <string name="car_label">Your car (if you drive)</string>
+    <string name="car_sub">Riders see this so they know which car to look for.</string>
+    <string name="car_model_hint">Model, e.g. Perodua Myvi</string>
+    <string name="car_colour_hint">Colour</string>
+    <string name="car_plate_hint">Plate, e.g. AKN 4821</string>
+    <string name="err_plate">Enter a plate like AKN 4821</string>
+    <string name="err_car_model">Add your car\'s model too</string>
+    <string name="look_for">Look for: %1$s</string>
+    <string name="riders_look_for">Riders will look for: %1$s</string>
+    <string name="add_car">Add your car so riders know what to look for</string>
+    <plurals name="show_rides">
+        <item quantity="one">Show %d ride</item>
+        <item quantity="other">Show %d rides</item>
+    </plurals>
+    <plurals name="rides_found">
+        <item quantity="one">%d ride found</item>
+        <item quantity="other">%d rides found</item>
+    </plurals>
+    <!-- impact: streak, medals, achievements, share, demo -->
+    <string name="medals">Medals</string>
+    <string name="medal_trips">Shared trips</string>
+    <string name="medal_co2">CO₂ saved</string>
+    <string name="medal_streak">Day streak</string>
+    <string name="medal_driver">Driving</string>
+    <string name="unit_trips">trips</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_days">days</string>
+    <string name="unit_drives">rides driven</string>
+    <string name="medal_next">%1$s of %2$s %3$s</string>
+    <string name="medal_done">%1$s %2$s · top tier!</string>
+    <string name="achievements_n">Achievements · %1$d of %2$d</string>
+    <string name="ach_first">First ride</string>
+    <string name="ach_first_d">Share your first trip</string>
+    <string name="ach_early">Early bird</string>
+    <string name="ach_early_d">Share a trip that leaves before 8 AM</string>
+    <string name="ach_peak">Peak-hour hero</string>
+    <string name="ach_peak_d">Share 5 trips at peak hours</string>
+    <string name="ach_long">Long-haul buddy</string>
+    <string name="ach_long_d">Share a long trip</string>
+    <string name="ach_week">Green week</string>
+    <string name="ach_week_d">Save 1 kg of CO₂ in one week</string>
+    <string name="ach_full">Full car</string>
+    <string name="ach_full_d">Drive a ride with every seat taken</string>
+    <string name="ach_reviewer">Helpful reviewer</string>
+    <string name="ach_reviewer_d">Rate 3 drivers</string>
+    <string name="ach_safety">Safety first</string>
+    <string name="ach_safety_d">Add an emergency contact</string>
+    <string name="share_impact">Share my impact</string>
+    <string name="share_footer">UniRide · sharing rides for SDG 11</string>
+    <string name="share_impact_text">I have shared %1$d trips on UniRide and saved %2$s kg of CO₂. My carpool tree: %3$s 🌳</string>
+    <string name="demo_load">Load demo history (debug builds only)</string>
+    <string name="demo_remove">Remove demo history</string>
+    <string-array name="medal_tiers">
+        <item>Not yet</item>
+        <item>Bronze</item>
+        <item>Silver</item>
+        <item>Gold</item>
+    </string-array>
+    <plurals name="streak_now">
+        <item quantity="one">Current streak: %d day</item>
+        <item quantity="other">Current streak: %d days</item>
+    </plurals>
+    <plurals name="streak_best">
+        <item quantity="one">Best: %d day</item>
+        <item quantity="other">Best: %d days</item>
+    </plurals>
 </resources>

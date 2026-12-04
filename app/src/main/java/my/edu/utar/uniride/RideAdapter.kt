@@ -11,11 +11,13 @@ import android.widget.TextView
 /**
  * Rides in the Find list. With [featured] the first ride (the next to leave) gets the dark
  * highlighted card; the rest are white cards with an avatar, seat bars and a price tag.
+ * [matches] adds "92% match" (and the distance to the pick-up) when the user searched.
  */
 class RideAdapter(
     private val ctx: Context,
     private val items: List<Ride>,
-    private val featured: Boolean = false
+    private val featured: Boolean = false,
+    private val matches: Map<Long, Match> = emptyMap()
 ) : BaseAdapter() {
 
     override fun getCount() = items.size
@@ -46,6 +48,14 @@ class RideAdapter(
             val day = Rules.localDate("EEEdMMM", r.departMs)
             v.findViewById<TextView>(R.id.time).text = listOf("$day, $time", r.driverName, stars).filter { it.isNotEmpty() }.joinToString(" · ")
             Fx.seatBars(seats, r.seatsTotal, r.seatsLeft, R.drawable.bg_seat_on, R.drawable.bg_seat_off)
+            // How well the ride matches the search, and how far its pick-up is from the place typed.
+            val m = matches[r.id]
+            val matchView = v.findViewById<TextView>(R.id.match)
+            if (m != null) {
+                matchView.text = if (m.pickupKm >= 0.1) ctx.getString(R.string.match_near, m.percent, m.pickupKm)
+                    else ctx.getString(R.string.match_pct, m.percent)
+                matchView.visibility = View.VISIBLE
+            } else matchView.visibility = View.GONE
             // Women-only rides show that in the tag instead of the ride type.
             val tag = v.findViewById<TextView>(R.id.tag)
             if (r.womenOnly) {
