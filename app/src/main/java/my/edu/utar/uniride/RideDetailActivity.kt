@@ -48,7 +48,13 @@ class RideDetailActivity : BaseActivity() {
         map = findViewById(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
         // Dark mode: invert the map tiles so the screen is not a bright block at night.
-        if (Theme.isNight(this)) map.overlayManager.tilesOverlay.setColorFilter(org.osmdroid.views.overlay.TilesOverlay.INVERTED_COLORS)
+        if (Theme.isNight(this)) map.overlayManager.tilesOverlay.setColorFilter(
+            // invert brightness, keep it a little green and dim so it matches the app
+            android.graphics.ColorMatrixColorFilter(floatArrayOf(
+                -0.85f, 0f, 0f, 0f, 230f,
+                0f, -0.85f, 0f, 0f, 236f,
+                0f, 0f, -0.85f, 0f, 232f,
+                0f, 0f, 0f, 1f, 0f)))
         map.setMultiTouchControls(true)
 
         val timeFmt = android.text.format.DateFormat.getTimeFormat(this)
