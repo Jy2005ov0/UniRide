@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Impact dashboard on a dark background: CO2 ring, three tiles, weekly chart, SDG 11 note. -->
+<!-- Impact dashboard on a dark background: CO2 ring, growing tree, three tiles, weekly chart, SDG 11 note. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/ink" android:clipToPadding="false" android:paddingBottom="104dp">
@@ -38,8 +38,34 @@
             </LinearLayout>
         </LinearLayout>
 
+
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:orientation="horizontal">
+            android:layout_marginTop="18dp" android:background="@drawable/bg_tile_dark"
+            android:orientation="vertical" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView android:id="@+id/tree_stage" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:fontFamily="@font/jakarta_extrabold"
+                    android:textColor="@color/lime" android:textSize="20sp" />
+                <TextView android:id="@+id/tree_level" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="@color/ink_muted" android:textSize="13sp" />
+            </LinearLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/tree_title" android:textColor="#FFFFFF" android:textSize="13sp" />
+            <my.edu.utar.uniride.TreeView android:id="@+id/tree"
+                android:layout_width="match_parent" android:layout_height="190dp" android:layout_marginTop="4dp" />
+            <LinearLayout android:id="@+id/tree_bar" android:layout_width="match_parent" android:layout_height="6dp"
+                android:layout_marginTop="6dp" android:background="@drawable/bg_bar_track" android:orientation="horizontal">
+                <View android:id="@+id/tree_bar_fill" android:layout_width="0dp" android:layout_height="match_parent"
+                    android:background="@drawable/bg_bar_fill" />
+                <View android:id="@+id/tree_bar_rest" android:layout_width="0dp" android:layout_height="match_parent" />
+            </LinearLayout>
+            <TextView android:id="@+id/tree_next" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textColor="@color/ink_muted" android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:orientation="horizontal">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:background="@drawable/bg_tile_dark" android:orientation="vertical" android:padding="12dp">
                 <TextView android:id="@+id/v_rides" android:layout_width="wrap_content" android:layout_height="wrap_content"
