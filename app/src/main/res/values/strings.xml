@@ -1,6 +1,5 @@
 <resources>
-    <string name="app_name">UniRide</string>
-    <string name="tagline">Campus-verified carpooling</string>
+    <string name="app_name" translatable="false">UniRide</string>
     <string name="email_hint">UTAR email (name@1utar.my)</string>
     <string name="password_hint">Password</string>
     <string name="name_hint">Full name</string>
@@ -20,20 +19,13 @@
     <string name="tab_post">Post</string>
     <string name="tab_trips">My Trips</string>
     <string name="tab_impact">Impact</string>
-    <string name="from">From</string>
-    <string name="to">To</string>
-    <string name="any_place">Anywhere</string>
     <string name="chip_all">All</string>
     <string name="chip_commute">Commute</string>
     <string name="chip_long">Long trip</string>
     <string name="empty_rides">No rides match. Try changing the filters.</string>
     <string name="empty_trips">No trips yet. Book or post a ride first.</string>
     <string name="post_title">Offer a ride</string>
-    <string name="pick_date">Pick date</string>
-    <string name="pick_time">Pick time</string>
-    <string name="seats_offered">Seats offered: %1$d</string>
     <string name="rate_formula">Rate = km x RM0.50 / (seats + 1)</string>
-    <string name="estimate_line">About %1$.1f km, RM%2$.2f per seat (estimate)</string>
     <string name="post_ride">Post ride</string>
     <string name="posting">Calculating route...</string>
     <string name="same_place">Pick two different places</string>
@@ -42,7 +34,6 @@
     <string name="book_seat">Book this seat</string>
     <string name="cancel_booking">Cancel booking</string>
     <string name="navigate">Navigate with live traffic</string>
-    <string name="booked_ok">Seat booked</string>
     <string name="err_full">Sorry, this ride is full</string>
     <string name="err_already">You already booked this ride</string>
     <string name="err_own">This is your own ride</string>
@@ -51,21 +42,11 @@
     <string name="route_offline">Offline: showing a straight-line estimate</string>
     <string name="route_live">Route from OSRM</string>
     <string name="impact_title">Your impact</string>
-    <string name="impact_rides">Rides shared</string>
-    <string name="impact_km">Kilometres shared</string>
-    <string name="impact_co2">CO2 avoided (kg)</string>
-    <string name="impact_money">Saved vs driving alone (RM)</string>
-    <string name="impact_note">Estimate: 0.17 kg CO2 per car-km avoided. Supports SDG 11: Sustainable Cities and Communities.</string>
     <string name="logout">Log out</string>
-    <string name="hello">Hi, %1$s</string>
-    <string name="seats_left">%1$d seat(s) left</string>
     <string name="driver_line">Driver: %1$s</string>
-    <string name="role_driver">You are driving</string>
-    <string name="role_passenger">Booked</string>
     <string name="rate_driver">Rate the driver</string>
     <string name="rate_title">Rate %1$s</string>
     <string name="rated_ok">Thanks for rating</string>
-    <string name="your_rating">Your rating: %1$d stars</string>
     <string name="profile_title">My profile</string>
     <string name="verified">Verified UTAR student</string>
     <string name="close">Close</string>
@@ -105,9 +86,7 @@
     <string name="greet_morning">Good morning,</string>
     <string name="greet_afternoon">Good afternoon,</string>
     <string name="greet_evening">Good evening,</string>
-    <string name="next_ride">Next ride</string>
     <string name="leaving_in">LEAVING IN %1$s</string>
-    <string name="later">Later</string>
     <string name="swap">Swap from and to</string>
     <string name="label_day">Day</string>
     <string name="tomorrow">Tmrw</string>
@@ -137,7 +116,7 @@
     <string name="back">Back</string>
     <string name="co2_saved_ring">kg CO₂ saved</string>
     <string name="goal_line">of your %1$s kg goal</string>
-    <string name="goal_pct">%1$d%%</string>
+    <string name="goal_pct" translatable="false">%1$d%%</string>
     <string name="so_far">So far</string>
     <string name="tile_rides">rides shared</string>
     <string name="tile_km">km shared</string>
@@ -145,7 +124,7 @@
     <string name="chart_title">CO₂ saved per week</string>
     <string name="chart_unit">kg</string>
     <string name="week_now">Now</string>
-    <string name="sdg_badge">SDG 11</string>
+    <string name="sdg_badge" translatable="false">SDG 11</string>
     <string name="sdg_text">Sustainable Cities &amp; Communities. Estimate: 0.17 kg CO₂ per car-km avoided.</string>
     <string name="initial_guest">G</string>
     <string name="dur_min">%1$d MIN</string>
@@ -384,4 +363,12 @@
         <item quantity="one">%d hour before</item>
         <item quantity="other">%d hours before</item>
     </plurals>
+    <!-- screen reader labels -->
+    <plurals name="cd_stars">
+        <item quantity="one">%d star</item>
+        <item quantity="other">%d stars</item>
+    </plurals>
+    <string name="cd_seat_minus">One seat fewer</string>
+    <string name="cd_seat_plus">One seat more</string>
+    <string name="err_departed">This ride has already left.</string>
 </resources>

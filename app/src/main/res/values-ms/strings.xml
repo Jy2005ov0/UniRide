@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bahasa Melayu. Place names stay in English to match the map. -->
 <resources>
-    <string name="tagline">Kongsi kereta disahkan kampus</string>
     <string name="email_hint">E-mel UTAR (name@1utar.my)</string>
     <string name="password_hint">Kata laluan</string>
     <string name="name_hint">Nama penuh</string>
@@ -21,20 +20,13 @@
     <string name="tab_post">Siar</string>
     <string name="tab_trips">Perjalanan</string>
     <string name="tab_impact">Impak</string>
-    <string name="from">Dari</string>
-    <string name="to">Ke</string>
-    <string name="any_place">Mana-mana</string>
     <string name="chip_all">Semua</string>
     <string name="chip_commute">Ulang-alik</string>
     <string name="chip_long">Jarak jauh</string>
     <string name="empty_rides">Tiada perjalanan sepadan. Cuba tukar penapis.</string>
     <string name="empty_trips">Belum ada perjalanan. Tempah atau siarkan satu dahulu.</string>
     <string name="post_title">Tawarkan tumpangan</string>
-    <string name="pick_date">Pilih tarikh</string>
-    <string name="pick_time">Pilih masa</string>
-    <string name="seats_offered">Tempat ditawarkan: %1$d</string>
     <string name="rate_formula">Kadar = km x RM0.50 / (tempat + 1)</string>
-    <string name="estimate_line">Kira-kira %1$.1f km, RM%2$.2f setiap tempat (anggaran)</string>
     <string name="post_ride">Siarkan perjalanan</string>
     <string name="posting">Mengira laluan...</string>
     <string name="same_place">Pilih dua tempat yang berbeza</string>
@@ -43,7 +35,6 @@
     <string name="book_seat">Tempah tempat ini</string>
     <string name="cancel_booking">Batal tempahan</string>
     <string name="navigate">Navigasi dengan trafik langsung</string>
-    <string name="booked_ok">Tempat ditempah</string>
     <string name="err_full">Maaf, perjalanan ini sudah penuh</string>
     <string name="err_already">Anda sudah menempah perjalanan ini</string>
     <string name="err_own">Ini perjalanan anda sendiri</string>
@@ -52,21 +43,11 @@
     <string name="route_offline">Luar talian: anggaran garis lurus</string>
     <string name="route_live">Laluan daripada OSRM</string>
     <string name="impact_title">Impak anda</string>
-    <string name="impact_rides">Perjalanan dikongsi</string>
-    <string name="impact_km">Kilometer dikongsi</string>
-    <string name="impact_co2">CO2 dielakkan (kg)</string>
-    <string name="impact_money">Jimat berbanding memandu seorang (RM)</string>
-    <string name="impact_note">Anggaran: 0.17 kg CO2 bagi setiap km kereta yang dielakkan. Menyokong SDG 11: Bandar dan Komuniti Mampan.</string>
     <string name="logout">Log keluar</string>
-    <string name="hello">Hai, %1$s</string>
-    <string name="seats_left">%1$d tempat lagi</string>
     <string name="driver_line">Pemandu: %1$s</string>
-    <string name="role_driver">Anda memandu</string>
-    <string name="role_passenger">Ditempah</string>
     <string name="rate_driver">Nilai pemandu</string>
     <string name="rate_title">Nilai %1$s</string>
     <string name="rated_ok">Terima kasih atas penilaian anda</string>
-    <string name="your_rating">Penilaian anda: %1$d bintang</string>
     <string name="profile_title">Profil saya</string>
     <string name="verified">Pelajar UTAR disahkan</string>
     <string name="close">Tutup</string>
@@ -106,9 +87,7 @@
     <string name="greet_morning">Selamat pagi,</string>
     <string name="greet_afternoon">Selamat petang,</string>
     <string name="greet_evening">Selamat malam,</string>
-    <string name="next_ride">Perjalanan seterusnya</string>
     <string name="leaving_in">BERTOLAK DALAM %1$s</string>
-    <string name="later">Kemudian</string>
     <string name="swap">Tukar dari dan ke</string>
     <string name="label_day">Hari</string>
     <string name="tomorrow">Esok</string>
@@ -374,4 +353,11 @@
     <plurals name="remind_hours">
         <item quantity="other">%d jam sebelum</item>
     </plurals>
+    <!-- screen reader labels -->
+    <plurals name="cd_stars">
+        <item quantity="other">%d bintang</item>
+    </plurals>
+    <string name="cd_seat_minus">Kurangkan satu tempat duduk</string>
+    <string name="cd_seat_plus">Tambah satu tempat duduk</string>
+    <string name="err_departed">Perjalanan ini sudah bertolak.</string>
 </resources>

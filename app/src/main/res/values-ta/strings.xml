@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- தமிழ். Place names stay in English to match the map. -->
 <resources>
-    <string name="tagline">வளாகச் சரிபார்க்கப்பட்ட பகிர்வுப் பயணம்</string>
     <string name="email_hint">UTAR மின்னஞ்சல் (name@1utar.my)</string>
     <string name="password_hint">கடவுச்சொல்</string>
     <string name="name_hint">முழுப் பெயர்</string>
@@ -21,20 +20,13 @@
     <string name="tab_post">பதிவிடு</string>
     <string name="tab_trips">பயணங்கள்</string>
     <string name="tab_impact">தாக்கம்</string>
-    <string name="from">இருந்து</string>
-    <string name="to">வரை</string>
-    <string name="any_place">எங்கும்</string>
     <string name="chip_all">அனைத்தும்</string>
     <string name="chip_commute">தினசரி</string>
     <string name="chip_long">நீண்ட பயணம்</string>
     <string name="empty_rides">பொருந்தும் பயணங்கள் இல்லை. வடிகட்டிகளை மாற்றிப் பாருங்கள்.</string>
     <string name="empty_trips">இன்னும் பயணங்கள் இல்லை. முதலில் ஒன்றை முன்பதிவு செய்யுங்கள் அல்லது பதிவிடுங்கள்.</string>
     <string name="post_title">பயணம் வழங்கு</string>
-    <string name="pick_date">தேதியைத் தேர்ந்தெடு</string>
-    <string name="pick_time">நேரத்தைத் தேர்ந்தெடு</string>
-    <string name="seats_offered">வழங்கும் இருக்கைகள்: %1$d</string>
     <string name="rate_formula">கட்டணம் = கி.மீ x RM0.50 / (இருக்கைகள் + 1)</string>
-    <string name="estimate_line">சுமார் %1$.1f கி.மீ, ஒரு இருக்கைக்கு RM%2$.2f (மதிப்பீடு)</string>
     <string name="post_ride">பயணத்தைப் பதிவிடு</string>
     <string name="posting">வழியைக் கணக்கிடுகிறது...</string>
     <string name="same_place">இரண்டு வெவ்வேறு இடங்களைத் தேர்ந்தெடுக்கவும்</string>
@@ -43,7 +35,6 @@
     <string name="book_seat">இந்த இருக்கையை முன்பதிவு செய்</string>
     <string name="cancel_booking">முன்பதிவை ரத்து செய்</string>
     <string name="navigate">நேரலைப் போக்குவரத்துடன் வழிகாட்டு</string>
-    <string name="booked_ok">இருக்கை முன்பதிவு செய்யப்பட்டது</string>
     <string name="err_full">மன்னிக்கவும், இந்தப் பயணம் நிரம்பிவிட்டது</string>
     <string name="err_already">இந்தப் பயணத்தை ஏற்கனவே முன்பதிவு செய்துள்ளீர்கள்</string>
     <string name="err_own">இது உங்கள் சொந்தப் பயணம்</string>
@@ -52,21 +43,11 @@
     <string name="route_offline">இணைப்பு இல்லை: நேர்கோட்டு மதிப்பீடு</string>
     <string name="route_live">OSRM இலிருந்து வழி</string>
     <string name="impact_title">உங்கள் தாக்கம்</string>
-    <string name="impact_rides">பகிர்ந்த பயணங்கள்</string>
-    <string name="impact_km">பகிர்ந்த கிலோமீட்டர்</string>
-    <string name="impact_co2">தவிர்த்த CO2 (கி.கி)</string>
-    <string name="impact_money">தனியாக ஓட்டுவதை விட சேமிப்பு (RM)</string>
-    <string name="impact_note">மதிப்பீடு: தவிர்க்கப்பட்ட ஒவ்வொரு கார் கி.மீக்கும் 0.17 கி.கி CO2. SDG 11: நிலையான நகரங்கள் மற்றும் சமூகங்களை ஆதரிக்கிறது.</string>
     <string name="logout">வெளியேறு</string>
-    <string name="hello">வணக்கம், %1$s</string>
-    <string name="seats_left">%1$d இருக்கைகள் மீதம்</string>
     <string name="driver_line">ஓட்டுநர்: %1$s</string>
-    <string name="role_driver">நீங்கள் ஓட்டுகிறீர்கள்</string>
-    <string name="role_passenger">முன்பதிவு</string>
     <string name="rate_driver">ஓட்டுநரை மதிப்பிடு</string>
     <string name="rate_title">%1$s ஐ மதிப்பிடு</string>
     <string name="rated_ok">மதிப்பீட்டிற்கு நன்றி</string>
-    <string name="your_rating">உங்கள் மதிப்பீடு: %1$d நட்சத்திரங்கள்</string>
     <string name="profile_title">என் சுயவிவரம்</string>
     <string name="verified">சரிபார்க்கப்பட்ட UTAR மாணவர்</string>
     <string name="close">மூடு</string>
@@ -106,9 +87,7 @@
     <string name="greet_morning">காலை வணக்கம்,</string>
     <string name="greet_afternoon">மதிய வணக்கம்,</string>
     <string name="greet_evening">மாலை வணக்கம்,</string>
-    <string name="next_ride">அடுத்த பயணம்</string>
     <string name="leaving_in">%1$s இல் புறப்படும்</string>
-    <string name="later">பின்னர்</string>
     <string name="swap">இருந்து, வரை மாற்று</string>
     <string name="label_day">நாள்</string>
     <string name="tomorrow">நாளை</string>
@@ -383,4 +362,12 @@
         <item quantity="one">%d மணி நேரம் முன்</item>
         <item quantity="other">%d மணி நேரம் முன்</item>
     </plurals>
+    <!-- screen reader labels -->
+    <plurals name="cd_stars">
+        <item quantity="one">%d நட்சத்திரம்</item>
+        <item quantity="other">%d நட்சத்திரங்கள்</item>
+    </plurals>
+    <string name="cd_seat_minus">ஒரு இருக்கை குறை</string>
+    <string name="cd_seat_plus">ஒரு இருக்கை கூட்டு</string>
+    <string name="err_departed">இந்தப் பயணம் ஏற்கெனவே புறப்பட்டுவிட்டது.</string>
 </resources>

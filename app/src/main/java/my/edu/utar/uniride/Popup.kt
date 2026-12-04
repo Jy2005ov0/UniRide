@@ -123,6 +123,7 @@ object Popup {
         val content = LayoutInflater.from(activity).inflate(R.layout.popup_rate, null)
         val stars = listOf(R.id.star1, R.id.star2, R.id.star3, R.id.star4, R.id.star5)
             .map { content.findViewById<ImageView>(it) }
+        stars.forEachIndexed { i, v -> v.contentDescription = activity.resources.getQuantityString(R.plurals.cd_stars, i + 1, i + 1) }
         val label = content.findViewById<TextView>(R.id.rate_label)
         val more = content.findViewById<View>(R.id.rate_more)
         val comment = content.findViewById<android.widget.EditText>(R.id.rate_comment)

@@ -144,12 +144,16 @@ class RideDetailActivity : BaseActivity() {
             Rules.rm(ride.rateCents), getColor(R.color.lime))
         val mine = ride.driverId == uid
         val blocked = !mine && db.isBlocked(uid, ride.driverId)
-        btnBook.visibility = if (mine || (blocked && !booked)) View.GONE else View.VISIBLE
+        // Once the ride has left it can no longer be booked or cancelled.
+        val left = ride.departMs <= System.currentTimeMillis()
+        btnBook.visibility = if (mine || left || (blocked && !booked)) View.GONE else View.VISIBLE
         findViewById<View>(R.id.btn_rate).visibility = if (booked) View.VISIBLE else View.GONE
 
         // SOS for the people on this trip: riders who booked it and the driver.
         val account = !Session.isGuest(this)
-        findViewById<View>(R.id.btn_sos).visibility = if (account && (booked || mine)) View.VISIBLE else View.GONE
+        // It stays during the trip (up to 12 hours after it leaves).
+        val onTrip = System.currentTimeMillis() < ride.departMs + 12 * 3_600_000L
+        findViewById<View>(R.id.btn_sos).visibility = if (account && (booked || mine) && onTrip) View.VISIBLE else View.GONE
         // Report and block are about someone else, so not on your own ride, and not for guests.
         val other = if (account && !mine) View.VISIBLE else View.GONE
         findViewById<View>(R.id.action_report).visibility = other
@@ -158,7 +162,10 @@ class RideDetailActivity : BaseActivity() {
         findViewById<TextView>(R.id.action_report).setText(if (db.hasReported(ride.id, uid)) R.string.reported else R.string.report)
 
         val error = findViewById<TextView>(R.id.error)
-        if (blocked && !booked) {
+        if (left && !mine && !booked) {
+            error.setText(R.string.err_departed)
+            error.visibility = View.VISIBLE
+        } else if (blocked && !booked) {
             error.setText(R.string.err_blocked)
             error.visibility = View.VISIBLE
         } else if (error.text.toString() == getString(R.string.err_blocked)) {
@@ -273,7 +280,11 @@ class RideDetailActivity : BaseActivity() {
         if (!Session.requireAccount(this)) return
         findViewById<View>(R.id.error).visibility = View.GONE
         if (db.activeBookingId(ride.id, uid) != 0L) {
-            db.cancel(ride.id, uid)
+            if (!db.cancel(ride.id, uid)) {
+                refreshRide()
+                showError(R.string.err_departed)
+                return
+            }
             Reminders.cancel(this, ride.id)
             refreshRide()
             Popup.banner(this, R.string.cancelled_ok)
@@ -307,6 +318,7 @@ class RideDetailActivity : BaseActivity() {
             2 -> showError(R.string.err_already)
             3 -> showError(R.string.err_own)
             5 -> showError(R.string.err_blocked)
+            6 -> { showError(R.string.err_departed); refreshRide() }
             else -> finish()
         }
     }
