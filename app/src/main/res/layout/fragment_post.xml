@@ -122,7 +122,7 @@
             </LinearLayout>
             <TextView android:id="@+id/estimate"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="26sp" />
+                android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink_fixed" android:textSize="26sp" />
         </LinearLayout>
 
         <TextView android:id="@+id/car_line"
