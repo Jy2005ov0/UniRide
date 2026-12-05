@@ -84,10 +84,6 @@ def main():
     shot("10-driver")
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
-    tap(id="btn_sos", wait=2)
-    shot("11-sos")
-    sh("input keyevent KEYCODE_BACK")
-    time.sleep(1)
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
 
@@ -108,6 +104,15 @@ def main():
     shot("14-feed")
     sh("input keyevent KEYCODE_BACK")
     time.sleep(1)
+    # SOS, now that an emergency contact is saved.
+    tap(id="tab_trips", wait=2)
+    tap(id="route", wait=6)
+    tap(id="btn_sos", wait=2)
+    shot("11-sos")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
 
     # 4. Offering a ride
     tap(id="tab_post", wait=2)
@@ -123,16 +128,18 @@ def main():
     tap(id="tab_trips", wait=2)
     shot("18-trips")
     tap(id="tab_impact", wait=3)
-    if tap(id="btn_demo", wait=3):
-        # Back to the top of the page for the ring and tree.
-        for _ in range(6):
-            uj.swipe_down()
-        shot("19-impact")
-        uj.seen_below("Medals", contains=True)
-        shot("20-medals")
-        tap(id="btn_demo", wait=2)
-    else:
-        shot("19-impact")
+    uj.seen_below("Load demo history", contains=True)
+    tap(id="btn_demo", wait=3)
+    # Reopen on the Impact tab so the page starts at the top.
+    sh(f"am start -S -n {PKG}/.LoginActivity --ei tab 3", timeout=30)
+    time.sleep(6)
+    shot("19-impact")
+    uj.seen_below("Medals", contains=True)
+    shot("20-medals")
+    uj.seen_below("Load demo history", contains=True) or uj.seen_below("Remove demo history", contains=True)
+    tap(id="btn_demo", wait=2)
+    sh(f"am start -S -n {PKG}/.LoginActivity", timeout=30)
+    time.sleep(5)
 
     # 6. Dark mode
     tap(id="tab_search", wait=2)
