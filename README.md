@@ -19,51 +19,68 @@ The app is aligned with **UN SDG 11: Sustainable Cities and Communities**:
 
 ## Screenshots
 
-Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow. To update them, open the
-**Actions** tab, choose **README screenshots** and click **Run workflow**.
+Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
+(`scripts/ci/readme_shots.py`). To update them, open the **Actions** tab, choose **README screenshots** and
+click **Run workflow**.
 
-### 1. Getting in: log in, register, campus email check
+### 1. Getting in
 
 | Log in | Create account | Campus email check |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/01-login.png" width="240" alt="Login screen"> | <img src="docs/screenshots/02-register.png" width="240" alt="Register screen"> | <img src="docs/screenshots/03-register-error.png" width="240" alt="Register error for non-UTAR email"> |
-| A dark welcome screen with a route illustration and the headline *Share the ride to campus.* The language button sits next to the name. Below, on a cream sheet: email and password, **Log in**, **Continue as guest**, and the sign-up link. | A back arrow, a short note on why a UTAR email is needed, and the fields grouped under **About you** and **Password**. | A non-UTAR email such as `@gmail.com` is rejected with a red message under the fields, and the button shakes. Only `@1utar.my` and `@utar.edu.my` are accepted. |
+| <img src="docs/screenshots/01-login.png" width="240" alt="Login screen"> | <img src="docs/screenshots/02-register.png" width="240" alt="Register screen with password strength"> | <img src="docs/screenshots/03-register-error.png" width="240" alt="Register error for a non-UTAR email"> |
+| A dark welcome screen with a route illustration and the language button. Below: email and password, **Log in**, **Continue as guest** and the sign-up link. | Fields grouped under **About you** and **Password**, each with an icon. A three-step meter shows how strong the password is as you type. | A non-UTAR email such as `@gmail.com` is rejected with a red message, and the button shakes. Only `@1utar.my` and `@utar.edu.my` are accepted. |
 
-### 2. Finding, booking and rating a ride
+### 2. Finding a ride
 
-| Find tab | Filter: Commute | Ride details and map |
+| Find tab | Typed search | Filters |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/04-find.png" width="240" alt="Find rides list"> | <img src="docs/screenshots/05-find-commute.png" width="240" alt="Find rides filtered to commute"> | <img src="docs/screenshots/06-ride-detail.png" width="240" alt="Ride detail with map"> |
-| A greeting that follows the time of day, with your initials on the right (tap them for your profile). The **From / To** card has a swap button. The next ride to leave is the dark card with a **Leaving in** countdown; the others show the driver's initials, ★ rating, seat bars and the price per seat. The floating bar switches tabs. | Tapping a chip filters the list straight away. Commute rides are 30 km or less, and long trips are over 30 km. | A full-height OpenStreetMap map with the route, and a sheet on top: the route as a timeline with leave and arrive times, the driver card (verified tag, ★ rating, rides given, navigate button that opens Google Maps), seat bars and the price. Here the OSRM request failed, so the app shows its offline straight-line estimate. |
+| <img src="docs/screenshots/04-find.png" width="240" alt="Find rides list"> | <img src="docs/screenshots/05-search.png" width="240" alt="Search with match scores"> | <img src="docs/screenshots/06-filters.png" width="240" alt="Filters sheet"> |
+| A greeting, the activity bell and your initials. The next ride to leave is the dark card with a countdown; the others show the driver, ★ rating, seat bars and price per seat. | Type part of a place name and pick a suggestion. Results are ranked by how well they match, with a **% match** score and how far the pick-up is from the place you typed. | When you leave, peak hours only, women passengers only, a price limit, seats left, driver rating and sort order. The button counts matching rides live. |
 
-| Seat booked | Rate the driver | Rating saved |
+### 3. Booking, rating and the driver
+
+| Ride details | Seat booked | Rate the driver |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/07-booked.png" width="240" alt="Seat booked pop-up with ticket"> | <img src="docs/screenshots/10-rate.png" width="240" alt="Rate the driver pop-up with stars"> | <img src="docs/screenshots/10b-rated.png" width="240" alt="Thanks for rating banner"> |
-| The **Seat booked!** pop-up: the tick draws itself in the badge, and a ticket card shows the route, time, driver and price per seat. **View my trips** jumps to the My Trips tab; **Done** stays on the ride, which now shows **Cancel booking**. | Once a seat is booked, **Rate the driver** opens a pop-up with five big stars. The stars bounce when tapped, a label says *Poor* to *Excellent!*, and **Submit rating** stays faded until a star is picked. | After submitting, a dark **Thanks for rating** banner slides in from the top and leaves by itself. The driver's average rating updates straight away (here ★4.3). Cancelling a booking shows the same banner style. |
+| <img src="docs/screenshots/07-ride-detail.png" width="240" alt="Ride detail with map"> | <img src="docs/screenshots/08-booked.png" width="240" alt="Seat booked pop-up"> | <img src="docs/screenshots/09-rate.png" width="240" alt="Rate the driver with tags and a comment"> |
+| A road route on OpenStreetMap, leave and arrive times, the driver card with their car and plate, seats and price. **Share trip**, **Report** and **Block** sit below. | A ticket with the route, time, driver and price. The booking is kept on the phone, so it shows even without internet. | Five stars, quick tags such as *On time* and *Safe driving*, and an optional comment of up to 200 letters. |
 
-| Guest mode | Profile |
+| Driver profile | Emergency |
 |:---:|:---:|
-| <img src="docs/screenshots/13-guest-prompt.png" width="240" alt="Guest mode pop-up"> | <img src="docs/screenshots/12-profile.png" width="240" alt="Profile pop-up"> |
-| Guests can browse rides and maps. Booking, posting or rating opens the **Guest mode** pop-up with a lock badge, **Log in** and **Not now**. | Tapping your initials opens **My profile**: name, email, a **Verified UTAR student** badge, the **Language** row and **Log out**. |
+| <img src="docs/screenshots/10-driver.png" width="240" alt="Driver profile with reviews"> | <img src="docs/screenshots/11-sos.png" width="240" alt="SOS emergency pop-up"> |
+| Tap the driver card: their car, rides offered, riders carried, a star breakdown, the tags riders gave most, and recent reviews. | **SOS** on a ride you are on calls or texts your emergency contact with the trip details, or calls 999. Nothing is sent until you confirm in your phone app. |
 
-### 3. Offering a ride, trips and impact
+### 4. Profile, safety and activity
+
+| Profile | Safety & my info | Activity |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/12-profile.png" width="240" alt="Profile pop-up"> | <img src="docs/screenshots/13-safety.png" width="240" alt="Safety and my info screen"> | <img src="docs/screenshots/14-feed.png" width="240" alt="Activity feed"> |
+| Your name, email and **Verified UTAR student** badge, then **Language**, **Appearance**, **Ride reminders**, **Safety & my info** and **Log out**. | Your phone number, an emergency contact and your car (model, colour, plate). It stays on the phone. Below: reports sent and blocked drivers. | The bell opens what needs you (rides leaving soon, drivers to rate) and recent events (bookings, riders joining your ride, new ratings). A dot marks what is new. |
+
+### 5. Offering a ride
 
 | Post tab | Pick a day | Departure time |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/08-post.png" width="240" alt="Offer a ride form"> | <img src="docs/screenshots/08b-date-picker.png" width="240" alt="Date picker pop-up"> | <img src="docs/screenshots/08c-time-picker.png" width="240" alt="Time picker pop-up"> |
-| **Offer a ride:** the route card, a strip of the next five days, common departure times, and a seat stepper. The lime box shows the distance and fair rate live, with the formula. **Post ride** saves it using the real road distance from OSRM, then a **Ride posted** banner slides in. | **More** in the day strip opens a three-week grid starting today. Each cell shows the weekday and date, **Today** has an outline, the chosen day fills dark and the full date shows above the grid. | **Other** at the end of the time chips opens a big live time display with hour buttons 1–12, minutes in steps of 15 and an AM/PM switch. |
+| <img src="docs/screenshots/15-post.png" width="240" alt="Offer a ride form"> | <img src="docs/screenshots/16-date-picker.png" width="240" alt="Date picker"> | <img src="docs/screenshots/17-time-picker.png" width="240" alt="Time picker"> |
+| The route, a strip of the next five days, common times and a seat stepper. The lime box shows the fair rate per seat live, with the formula. | **More** opens a three-week grid starting today. Rides can be posted up to three weeks ahead. | **Other** opens a big time display with hour buttons, minutes in steps of 15 and an am/pm switch. |
 
-| My Trips tab | Impact tab |
+### 6. Trips and impact
+
+| My Trips | Impact | Medals and achievements |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/18-trips.png" width="240" alt="My trips list"> | <img src="docs/screenshots/19-impact.png" width="240" alt="Impact dashboard with carpool tree"> | <img src="docs/screenshots/20-medals.png" width="240" alt="Medals and achievements"> |
+| Your trips as tickets, split into **Upcoming** and **Past**, with a countdown. Rides you drive show how many riders joined. | CO₂ saved against a goal, a carpool tree that grows as you share rides, tiles for rides, km and money saved, and a weekly chart. Shown here with demo history. | A day streak, bronze to gold medals, and achievements such as *Early bird* and *Green week*. **Share my impact** sends a picture card. |
+
+### 7. Dark mode, languages and guest mode
+
+| Dark mode | Ride in dark mode | Choose language |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/21-dark-find.png" width="240" alt="Find tab in dark mode"> | <img src="docs/screenshots/22-dark-ride.png" width="240" alt="Ride details in dark mode"> | <img src="docs/screenshots/23-language.png" width="240" alt="Choose language pop-up"> |
+| **Appearance** offers *Follow phone*, *Light* or *Dark*. Every screen and pop-up has dark colours. | The map is darkened too, so it is not a bright block at night. | English, 中文 (简体), Bahasa Melayu and தமிழ், each written in its own language, with a tick on the one in use. |
+
+| Find tab in Chinese | Guest mode |
 |:---:|:---:|
-| <img src="docs/screenshots/09-trips.png" width="240" alt="My trips list"> | <img src="docs/screenshots/11-impact.png" width="240" alt="Impact dashboard"> |
-| Your trips as tickets, split into **Upcoming** and **Past**. Booked rides are white with a countdown; rides you drive are dark and show how many riders joined and how much of the fuel cost they cover. Read from the phone, so it works offline. | A dark dashboard: a ring of CO₂ saved against a 5 kg goal, tiles that count up (rides shared, km shared, money saved), a bar chart of the last four weeks, and the SDG 11 note. |
-
-### 4. Language
-
-| Choose language | Find tab in Chinese |
-|:---:|:---:|
-| <img src="docs/screenshots/14-language.png" width="240" alt="Choose language pop-up"> | <img src="docs/screenshots/15-find-chinese.png" width="240" alt="Find tab in Chinese"> |
-| English, 中文 (简体), Bahasa Melayu and தமிழ், each written in its own language, with a tick on the one in use. Open it from the profile or from the button on the welcome screen. | The screen reloads in the new language straight away, and the choice is kept between launches. Dates and times follow the language too; place names stay in English to match the map. |
+| <img src="docs/screenshots/24-find-chinese.png" width="240" alt="Find tab in Chinese"> | <img src="docs/screenshots/25-guest.png" width="240" alt="Guest mode pop-up"> |
+| The app reloads in the new language straight away, and dates and times follow it. Place names stay in English to match the map. | Guests can browse rides and maps. Booking, posting or rating asks them to log in. |
 
 ---
 
