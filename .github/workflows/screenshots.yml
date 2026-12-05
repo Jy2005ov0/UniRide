@@ -31,7 +31,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash scripts/ci/take-screenshots.sh app/build/outputs/apk/debug/app-debug.apk shots
+          script: python3 scripts/ci/readme_shots.py app/build/outputs/apk/debug/app-debug.apk shots
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
