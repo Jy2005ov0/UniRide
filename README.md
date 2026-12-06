@@ -22,6 +22,8 @@ The app is aligned with **UN SDG 11: Sustainable Cities and Communities**:
 <a href="https://github.com/Jy2005ov0/UniRide/releases/latest/download/UniRide.apk"><b>⬇ Download UniRide.apk</b></a>
 (Android 8.0 or newer) · [All versions](https://github.com/Jy2005ov0/UniRide/releases)
 
+**▶ [Watch the 3-minute demo video](https://github.com/Jy2005ov0/UniRide/releases/download/demo-video/UniRide-demo.mp4)**: from creating an account to every feature.
+
 To install it on your phone:
 
 1. Open the link above on your Android phone. The APK file downloads.
