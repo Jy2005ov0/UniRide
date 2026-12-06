@@ -31,6 +31,10 @@ def type_slow(id, value):
     for i in range(0, len(value), 3):
         sh("input text " + value[i:i + 3].replace(" ", "%s"))
     pause(0.4)
+    got = uj.get_text(id)
+    if not (got == value or (got and len(got) == len(value) and set(got) <= {"•", "*"})):
+        print(f"   typing into {id} did not stick ({got!r}), typing it again", flush=True)
+        uj.type_into(id, value)
 
 
 class Scene:
