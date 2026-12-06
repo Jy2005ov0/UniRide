@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""
+Turns the scene recordings from demo_video.py into one landscape demo video: a title card, each scene with
+the phone screen on the left and a caption on the right, and a closing card with the download link.
+
+Usage: demo_compose.py clips-dir output.mp4
+"""
+import json
+import os
+import subprocess
+import sys
+import textwrap
+
+CLIPS, OUTPUT = sys.argv[1], sys.argv[2]
+FONT = "app/src/main/res/font/"
+BOLD, SEMI, REG = FONT + "jakarta_extrabold.ttf", FONT + "jakarta_semibold.ttf", FONT + "jakarta_regular.ttf"
+INK, LIME, EMERALD, SOFT = "0x0F1F1A", "0xD4F26A", "0x12A06E", "0xCFE0D8"
+W, H, FPS = 1920, 1080, 30
+WORK = os.path.join(CLIPS, "work")
+os.makedirs(WORK, exist_ok=True)
+ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+
+
+def run(cmd):
+    print("+", " ".join(cmd)[:200], flush=True)
+    subprocess.run(cmd, check=True)
+
+
+def text_file(name, text):
+    path = os.path.join(WORK, name + ".txt")
+    with open(path, "w") as f:
+        f.write(text)
+    return path
+
+
+def draw(name, text, font, size, colour, x, y):
+    """A drawtext filter that reads its text from a file, so no escaping is needed."""
+    return (f"drawtext=fontfile={font}:textfile={text_file(name, text)}:fontsize={size}:"
+            f"fontcolor={colour}:x={x}:y={y}:line_spacing=16")
+
+
+def duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout
+    return float(out.strip() or 0)
+
+
+def card(name, lines, seconds):
+    """A plain title card. lines: (text, font, size, colour, y)."""
+    filters = [draw(f"{name}{i}", t, f, s, c, "(w-text_w)/2", y) for i, (t, f, s, c, y) in enumerate(lines)]
+    filters.append(f"drawbox=x=(iw-160)/2:y=300:w=160:h=8:color={EMERALD}:t=fill")
+    filters += [f"fade=t=in:d=0.6", f"fade=t=out:st={seconds - 0.6}:d=0.6"]
+    out = os.path.join(WORK, name + ".mp4")
+    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c={INK}:s={W}x{H}:r={FPS}:d={seconds}",
+         "-vf", ",".join(filters), *ENC, out])
+    return out
+
+
+def scene(i, total, s):
+    src = os.path.join(CLIPS, s["file"])
+    secs = duration(src) + 0.8
+    ph = 940
+    pw = round(ph * 720 / 1600)
+    px, py = 330, (H - ph) // 2
+    caption = "\n".join(textwrap.wrap(s["caption"], 40))
+    filters = (
+        f"[0:v]fps={FPS},scale={pw}:{ph},tpad=stop_mode=clone:stop_duration=0.8,setsar=1[ph];"
+        f"[1:v]drawbox=x={px - 10}:y={py - 10}:w={pw + 20}:h={ph + 20}:color=0x2B463D:t=fill[bg];"
+        f"[bg][ph]overlay={px}:{py}:shortest=1,"
+        + draw(f"n{i}", f"{i:02d} / {total:02d}", SEMI, 30, LIME, 900, 300) + ","
+        + draw(f"t{i}", s["title"], BOLD, 72, "white", 900, 350) + ","
+        + f"drawbox=x=900:y=460:w=120:h=6:color={EMERALD}:t=fill,"
+        + draw(f"c{i}", caption, REG, 38, SOFT, 900, 500) + ","
+        + draw(f"b{i}", "UniRide", BOLD, 32, LIME, 900, 960) + ","
+        + f"fade=t=in:d=0.4,fade=t=out:st={secs - 0.4}:d=0.4[v]"
+    )
+    out = os.path.join(WORK, f"part{i:02d}.mp4")
+    run(["ffmpeg", "-y", "-v", "error", "-i", src,
+         "-f", "lavfi", "-i", f"color=c={INK}:s={W}x{H}:r={FPS}:d={secs}",
+         "-filter_complex", filters, "-map", "[v]", "-t", f"{secs:.2f}", *ENC, out])
+    return out
+
+
+def main():
+    scenes = json.load(open(os.path.join(CLIPS, "scenes.json")))
+    parts = [card("intro", [
+        ("UniRide", BOLD, 150, LIME, 340),
+        ("Share the ride to campus.", SEMI, 56, "white", 540),
+        ("A carpool app for UTAR Kampar students", REG, 36, SOFT, 640),
+    ], 4.5)]
+    for i, s in enumerate(scenes, 1):
+        parts.append(scene(i, len(scenes), s))
+    parts.append(card("outro", [
+        ("Try UniRide", BOLD, 110, LIME, 340),
+        ("Download the app for Android 8.0 or newer:", REG, 40, SOFT, 520),
+        ("github.com/Jy2005ov0/UniRide", SEMI, 58, "white", 590),
+    ], 6))
+    lst = os.path.join(WORK, "list.txt")
+    with open(lst, "w") as f:
+        f.writelines(f"file '{os.path.abspath(p)}'\n" for p in parts)
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
+         "-movflags", "+faststart", OUTPUT])
+    total = duration(OUTPUT)
+    print(f"video: {OUTPUT}, {total:.1f} s, {os.path.getsize(OUTPUT) / 1e6:.1f} MB")
+    # A contact sheet of 24 frames, so the result can be checked without playing it.
+    step = max(total / 24, 1)
+    run(["ffmpeg", "-y", "-v", "error", "-i", OUTPUT, "-vf", f"fps=1/{step:.2f},scale=480:270,tile=6x4",
+         "-frames:v", "1", os.path.join(os.path.dirname(OUTPUT) or ".", "demo-sheet.png")])
+
+
+if __name__ == "__main__":
+    main()
