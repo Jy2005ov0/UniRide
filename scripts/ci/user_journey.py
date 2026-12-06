@@ -212,13 +212,20 @@ def density():
 
 
 def type_into(id, value):
-    tap(id=id, wait=0.5)
-    sh("input keyevent KEYCODE_MOVE_END")
-    for _ in range(40):
-        sh("input keyevent KEYCODE_DEL")
-    sh("input text " + value.replace(" ", "%s"))
-    hide_keyboard()
-    time.sleep(0.5)
+    """Type [value] into a field, and try again if the field does not end up holding it."""
+    for _ in range(3):
+        tap(id=id, wait=0.5)
+        sh("input keyevent KEYCODE_MOVE_END")
+        for _ in range(40):
+            sh("input keyevent KEYCODE_DEL")
+        sh("input text " + value.replace(" ", "%s"))
+        hide_keyboard()
+        time.sleep(0.5)
+        got = get_text(id)
+        # Password fields read back as dots, so compare the length there.
+        if got == value or (got and len(got) == len(value) and set(got) <= {"•", "*"}):
+            return
+        print(f"  typing into {id} did not stick ({got!r}), trying again")
 
 
 def seen_below(t, contains=False):
@@ -348,16 +355,16 @@ def journey():
     type_into("password", "secret123")
     type_into("confirm", "secret123")
     tap(id="btn_register")
-    check("non-UTAR email is rejected", has_text("Use your UTAR email", contains=True))
+    check("non-UTAR email is rejected", "Use your UTAR email" in (get_text("error") or ""), str(get_text("error")))
     type_into("email", "journey@1utar.my")
     type_into("password", "123")
     type_into("confirm", "123")
     tap(id="btn_register")
-    check("short password is rejected", has_text("at least 8", contains=True))
+    check("short password is rejected", "at least 8" in (get_text("error") or ""), str(get_text("error")))
     type_into("password", "password")
     type_into("confirm", "password")
     tap(id="btn_register")
-    check("password without a number is rejected", has_text("letters and numbers", contains=True))
+    check("password without a number is rejected", "letters and numbers" in (get_text("error") or ""), str(get_text("error")))
     type_into("password", "secret123")
     check("strength meter shows while typing", get_text("pw_strength") in ("Okay", "Strong"), str(get_text("pw_strength")))
     type_into("password", "secret123")
