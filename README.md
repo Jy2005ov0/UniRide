@@ -17,6 +17,23 @@ The app is aligned with **UN SDG 11: Sustainable Cities and Communities**:
 
 ---
 
+## Download
+
+<a href="https://github.com/Jy2005ov0/UniRide/releases/latest/download/UniRide.apk"><b>⬇ Download UniRide.apk</b></a>
+(Android 8.0 or newer) · [All versions](https://github.com/Jy2005ov0/UniRide/releases)
+
+To install it on your phone:
+
+1. Open the link above on your Android phone. The APK file downloads.
+2. Open the downloaded file. If Android asks, allow your browser or Files app to **install unknown apps**.
+3. Tap **Install**, then **Open**.
+4. Create an account with your UTAR email, or tap **Continue as guest** to look around first.
+
+The app is not on the Play Store, so Play Protect may say it does not recognise the developer. Tap
+**More details → Install anyway** to continue.
+
+---
+
 ## Screenshots
 
 Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
@@ -265,15 +282,3 @@ Every push also runs `.github/workflows/user-journey.yml` on **Android 8.0 and 1
 It then checks every main screen in all four languages for touch targets under 40dp, buttons
 without a label and text running off screen. Finally it runs Android's **monkey** tool for 2,000
 random taps and swipes, and fails if Logcat shows any crash.
-
----
-
-## Team
-
-UCCD3223 Mobile Applications Development (October 2026 trimester), Group 9.
-Universiti Tunku Abdul Rahman, Faculty of Information and Communication Technology.
-
-- Chew Wei Jiun
-- Hong Chee Ren
-- Loke Jien Yiek
-- Moo Jing Xuan
