@@ -219,6 +219,8 @@ def main():
             tap(id="avatar", wait=2)
             tap(id="profile_lang", wait=1.5)
             tap(text="中文 (简体)", wait=4)
+            has_text("找车", timeout=8)  # wait for the list to load again in Chinese
+            pause(4)
     finally:
         with open(os.path.join(OUT, "scenes.json"), "w") as f:
             json.dump(scenes, f, ensure_ascii=False, indent=1)
