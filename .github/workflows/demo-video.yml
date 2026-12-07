@@ -34,6 +34,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: python3 scripts/ci/demo_video.py app/build/outputs/apk/debug/app-debug.apk clips
       - name: Add captions and title cards

@@ -77,6 +77,12 @@ def main():
     for ime in sh("ime list -s").split():
         sh("ime disable " + ime)
     sh("settings put system show_touches 1")
+    # Render at the recording size (same layout, a third of the pixels), so the software GPU keeps up.
+    sh("wm size 720x1600")
+    sh("wm density 280")
+    sh("settings put global window_animation_scale 1")
+    sh("settings put global transition_animation_scale 1")
+    sh("settings put global animator_duration_scale 1")
     sh("settings put global sysui_demo_allowed 1")
     for cmd in ["enter", "clock -e hhmm 0800", "battery -e level 100 -e plugged false",
                 "network -e wifi show -e level 4 -e mobile show -e datatype none -e level 4",

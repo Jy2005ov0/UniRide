@@ -6,6 +6,7 @@ the phone screen on the left and a caption on the right, and a closing card with
 Usage: demo_compose.py clips-dir output.mp4
 """
 import json
+import re
 import os
 import subprocess
 import sys
@@ -56,17 +57,32 @@ def card(name, lines, seconds):
     return out
 
 
-TARGET, MAX_SPEED, MIN_SECS = 18.0, 3.0, 6.0
+KEEP_PAUSE, MAX_SPEED, TARGET, MIN_SECS = 0.8, 1.35, 22.0, 6.0
+
+
+def frozen(src):
+    """Stretches where the screen does not change (the emulator loading or waiting), from freezedetect."""
+    log = subprocess.run(["ffmpeg", "-v", "info", "-i", src, "-vf", "freezedetect=n=0.002:d=1.2", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    starts = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", log)]
+    ends = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", log)]
+    ends += [duration(src)] * (len(starts) - len(ends))
+    return list(zip(starts, ends))
 
 
 def scene(i, total, s):
     src = os.path.join(CLIPS, s["file"])
     raw = duration(src)
-    # Long scenes play faster (the emulator types and loads slowly); short ones hold their last frame.
-    speed = min(MAX_SPEED, max(1.0, raw / TARGET))
-    played = raw / speed
-    hold = max(0.8, MIN_SECS - played)
+    # Cut each still stretch down to a short pause, so motion keeps its real speed but waiting is gone.
+    cuts = [(a + KEEP_PAUSE / 2, b - KEEP_PAUSE / 2) for a, b in frozen(src) if b - a > KEEP_PAUSE + 0.2]
+    kept = raw - sum(b - a for a, b in cuts)
+    # Only a gentle speed-up if a scene is still long; short ones hold their last frame.
+    speed = min(MAX_SPEED, max(1.0, kept / TARGET))
+    played = kept / speed
+    hold = max(1.2, MIN_SECS - played)
     secs = played + hold
+    select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
+    trim = f"select='not({select})'," if cuts else ""
     ph = 940
     pw = round(ph * 720 / 1600)
     px, py = 330, (H - ph) // 2
@@ -74,7 +90,7 @@ def scene(i, total, s):
     lines = textwrap.wrap(s["caption"], 40)
     caption = ",".join(draw(f"c{i}_{k}", line, REG, 38, SOFT, 900, 500 + k * 62) for k, line in enumerate(lines))
     filters = (
-        f"[0:v]setpts=PTS/{speed:.3f},fps={FPS},scale={pw}:{ph},"
+        f"[0:v]fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},fps={FPS},scale={pw}:{ph},"
         f"tpad=stop_mode=clone:stop_duration={hold:.2f},setsar=1[ph];"
         f"[1:v]drawbox=x={px - 10}:y={py - 10}:w={pw + 20}:h={ph + 20}:color=0x2B463D:t=fill[bg];"
         f"[bg][ph]overlay={px}:{py}:shortest=1,"
@@ -86,7 +102,7 @@ def scene(i, total, s):
         + f"fade=t=in:d=0.4,fade=t=out:st={secs - 0.4:.2f}:d=0.4[v]"
     )
     out = os.path.join(WORK, f"part{i:02d}.mp4")
-    print(f"scene {i}: {raw:.1f} s recorded, played at {speed:.2f}x, {secs:.1f} s in the video", flush=True)
+    print(f"scene {i}: {raw:.1f} s recorded, {raw - kept:.1f} s of waiting cut, {speed:.2f}x, {secs:.1f} s in the video", flush=True)
     run(["ffmpeg", "-y", "-v", "error", "-i", src,
          "-f", "lavfi", "-i", f"color=c={INK}:s={W}x{H}:r={FPS}:d={secs:.2f}",
          "-filter_complex", filters, "-map", "[v]", "-t", f"{secs:.2f}", *ENC, out])
