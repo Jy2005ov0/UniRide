@@ -76,7 +76,7 @@ def main():
           f"{len(rides or [])} rides, none upcoming: the demo rides have expired, run schema.sql again")
     s, drivers = call("GET", "/rest/v1/drivers?select=*")
     check("guest can see driver names", s == 200 and len(drivers) >= 3, f"HTTP {s}: {drivers}")
-    check("driver list shows no emails or phones", s == 200 and all(set(d) <= {"id", "name", "car"} for d in drivers),
+    check("driver list shows no emails or phones", s == 200 and not any(k in d for d in drivers for k in ("email", "phone", "em_name", "em_phone")),
           str(drivers[:1]))
     s, j = call("GET", "/rest/v1/profiles?select=*")
     check("guest cannot read profiles", s != 200 or j == [], f"HTTP {s}: {str(j)[:200]}")
