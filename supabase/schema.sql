@@ -192,6 +192,17 @@ end $$;
 revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) from public, anon;
 grant execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) to authenticated;
 
+-- ---------- table access for the app (row level security below narrows it to the right rows) ----------
+
+grant usage on schema public to anon, authenticated;
+grant select on public.rides, public.ratings to anon;
+grant select on public.profiles, public.rides, public.requests, public.bookings, public.ratings,
+                public.reports, public.blocks to authenticated;
+grant insert on public.rides, public.requests, public.ratings, public.reports, public.blocks to authenticated;
+grant update on public.profiles, public.requests, public.ratings, public.reports to authenticated;
+grant delete on public.blocks to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- ---------- who may read and change what (row level security) ----------
 
 alter table public.profiles enable row level security;
