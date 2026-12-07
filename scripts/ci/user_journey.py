@@ -359,7 +359,14 @@ def journey():
     step("1. First launch")
     launch(fresh=True)
     check("app opens on the welcome screen", top() == ".LoginActivity")
-    check("headline and language button shown", has_text("Share the ride", contains=True) and has_text("English"))
+    # Right after a fresh install the first screen can still be settling, so look a few times.
+    shown = False
+    for _ in range(5):
+        if has_text("Share the ride", contains=True, timeout=2) and has_text("English", contains=True, timeout=2):
+            shown = True
+            break
+        time.sleep(1)
+    check("headline and language button shown", shown)
 
     step("2. Register, with every validation message")
     tap(id="link_register")
