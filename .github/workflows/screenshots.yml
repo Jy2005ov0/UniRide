@@ -1,7 +1,8 @@
 name: README screenshots
 
 # Run by hand (Actions tab -> README screenshots -> Run workflow). Walks
-# through every screen on a Pixel 6 emulator and uploads the screenshots.
+# through every screen on a Pixel 6 emulator and uploads the screenshots and
+# the app's SQLite database (uniride.db) from that run.
 on:
   workflow_dispatch:
 
@@ -31,10 +32,23 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 scripts/ci/readme_shots.py app/build/outputs/apk/debug/app-debug.apk shots
+          script: |
+            python3 scripts/ci/readme_shots.py app/build/outputs/apk/debug/app-debug.apk shots
+            mkdir -p db && for f in uniride.db uniride.db-wal uniride.db-shm; do adb exec-out run-as my.edu.utar.uniride cat databases/$f > db/$f || true; done
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: shots/*.png
+      - name: Make the app's database one file
+        run: |
+          python3 -c "import sqlite3; c = sqlite3.connect('db/uniride.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.execute('PRAGMA journal_mode=DELETE'); c.close()"
+          rm -f db/uniride.db-wal db/uniride.db-shm
+          python3 -c "import sqlite3; c = sqlite3.connect('db/uniride.db'); print({t: c.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0] for (t,) in c.execute(\"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'\")})"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uniride-database
+          path: db/uniride.db
+      - name: Print the database as base64 (for tools that cannot download artifacts)
+        run: echo "=====BEGIN uniride.db"; base64 -w0 db/uniride.db; echo; echo "=====END"
       - name: Print screenshots as base64 (for tools that cannot download artifacts)
         run: for f in shots/*.png; do echo "=====BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "=====END"; done
