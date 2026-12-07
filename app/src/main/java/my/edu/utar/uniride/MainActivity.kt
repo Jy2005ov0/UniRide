@@ -145,6 +145,14 @@ class MainActivity : BaseActivity() {
             if (dark || Theme.isNight(this)) 0
             else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         findViewById<View>(R.id.nav).setBackgroundResource(if (dark) R.drawable.bg_popup else R.drawable.bg_nav)
+        val page = getColor(if (dark) R.color.ink_fixed else R.color.bg)
+        findViewById<View>(R.id.nav_scrim).apply {
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+                intArrayOf(page, page, page and 0x00FFFFFF)
+            )
+            outlineProvider = null  // no shadow from the fade
+        }
 
         for (k in tabIds.indices) {
             val on = k == i

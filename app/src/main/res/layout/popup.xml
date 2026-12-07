@@ -32,7 +32,7 @@
     <FrameLayout
         android:id="@+id/popup_content"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:visibility="gone" />
+        android:layout_marginTop="16dp" android:visibility="gone" />
 
     <Button
         android:id="@+id/popup_primary" style="@style/BtnPrimary"
