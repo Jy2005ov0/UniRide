@@ -120,7 +120,8 @@ def main():
 
     # 4. Offering a ride
     tap(id="tab_post", wait=2)
-    shot("15-post")
+    uj.post_route("UTAR Kampar Campus", "Westlake")
+    shot("15-post", 3)
     tap(text="More", wait=2)
     shot("16-date-picker")
     tap(id="popup_primary")
@@ -130,7 +131,7 @@ def main():
 
     # 4b. Asking for a ride as a passenger
     tap(id="seg_need", wait=1)
-    shot("26-request-form")
+    shot("26-request-form", 2)
     tap(id="btn_post", wait=10)
     shot("27-request-waiting")
 

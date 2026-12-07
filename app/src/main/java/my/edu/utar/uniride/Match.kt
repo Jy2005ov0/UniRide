@@ -53,19 +53,21 @@ object Matcher {
         if (t.isEmpty()) return null
         Places.all.firstOrNull { it.name.lowercase(Locale.ROOT) == t }?.let { return it }
         val hits = Places.all.filter { it.name.lowercase(Locale.ROOT).contains(t) }
-        return hits.singleOrNull()
+        return hits.singleOrNull() ?: Geo.cached(text)
     }
 
     /** How well a ride's place fits what was typed: 1 for the same place, less the further away, null if too far. */
-    private fun placeFit(rideName: String, text: String): Pair<Double, Double>? {
+    private fun placeFit(rideName: String, spot: Place?, text: String): Pair<Double, Double>? {
         if (text.isBlank()) return 1.0 to 0.0
         val wanted = resolve(text)
         if (wanted == null) {
             // Not one known place: fall back to matching the name.
             return if (rideName.lowercase(Locale.ROOT).contains(text.trim().lowercase(Locale.ROOT))) 0.9 to 0.0 else null
         }
-        if (rideName == wanted.name) return 1.0 to 0.0
-        val km = Places.haversineKm(Places.find(rideName), wanted)
+        if (rideName == wanted.name && spot == null) return 1.0 to 0.0
+        val at = spot ?: Places.find(rideName)
+            ?: return if (rideName.lowercase(Locale.ROOT).contains(text.trim().lowercase(Locale.ROOT))) 0.9 to 0.0 else null
+        val km = Places.haversineKm(at, wanted)
         return if (km <= NEAR_KM) (1.0 - 0.6 * km / NEAR_KM) to km else null
     }
 
@@ -75,8 +77,8 @@ object Matcher {
         val dearest = kept.maxOfOrNull { it.rateCents } ?: 0
         val out = ArrayList<Match>()
         for (r in kept) {
-            val a = placeFit(r.origin, from) ?: continue
-            val b = placeFit(r.dest, to) ?: continue
+            val a = placeFit(r.origin, r.pickup, from) ?: continue
+            val b = placeFit(r.dest, r.dropoff, to) ?: continue
             val route = (a.first + b.first) / 2
             val rating = if (r.rating > 0) r.rating / 5.0 else 0.6
             val price = if (dearest == cheapest) 1.0 else 1.0 - (r.rateCents - cheapest).toDouble() / (dearest - cheapest)

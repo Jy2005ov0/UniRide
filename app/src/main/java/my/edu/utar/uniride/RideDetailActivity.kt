@@ -57,7 +57,7 @@ class RideDetailActivity : BaseActivity() {
                 0f, 0f, 0f, 1f, 0f)))
         map.setMultiTouchControls(true)
         // Start on the pickup instead of a zoomed-out world map while the route loads.
-        Places.all.firstOrNull { it.name == ride.origin }?.let {
+        (ride.pickup ?: Places.find(ride.origin))?.let {
             map.controller.setZoom(14.0)
             map.controller.setCenter(org.osmdroid.util.GeoPoint(it.lat, it.lon))
         }
@@ -355,8 +355,24 @@ class RideDetailActivity : BaseActivity() {
     private fun loadRoute() {
         val skeleton = findViewById<View>(R.id.skeleton)
         shimmer = Fx.shimmer(skeleton)
-        val a = Places.find(ride.origin)
-        val b = Places.find(ride.dest)
+        // Typed places are looked up on the map first (usually already remembered on this phone).
+        Thread {
+            val a = ride.pickup ?: Geo.lookup(this, ride.origin)
+            val b = ride.dropoff ?: Geo.lookup(this, ride.dest)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (a == null || b == null) {
+                    shimmer?.cancel()
+                    skeleton.visibility = View.GONE
+                    findViewById<TextView>(R.id.source).setText(R.string.route_unknown)
+                    return@runOnUiThread
+                }
+                showRoute(a, b, skeleton)
+            }
+        }.start()
+    }
+
+    private fun showRoute(a: Place, b: Place, skeleton: View) {
         Osrm.route(a, b) { res ->
             if (isFinishing || isDestroyed) return@route
             shimmer?.cancel()
@@ -394,14 +410,13 @@ class RideDetailActivity : BaseActivity() {
 
     /** Hands over to Google Maps, which shows live traffic for the same trip. */
     private fun navigate() {
-        val a = Places.find(ride.origin)
-        val b = Places.find(ride.dest)
+        val a = ride.pickup ?: Places.find(ride.origin)
+        val b = ride.dropoff ?: Places.find(ride.dest)
+        fun at(p: Place?, name: String) =
+            if (p != null) String.format(Locale.US, "%f,%f", p.lat, p.lon) else Uri.encode("$name, Malaysia")
         val uri = Uri.parse(
-            String.format(
-                Locale.US,
-                "https://www.google.com/maps/dir/?api=1&origin=%f,%f&destination=%f,%f&travelmode=driving",
-                a.lat, a.lon, b.lat, b.lon
-            )
+            "https://www.google.com/maps/dir/?api=1&origin=" + at(a, ride.origin) +
+                "&destination=" + at(b, ride.dest) + "&travelmode=driving"
         )
         startActivity(Intent(Intent.ACTION_VIEW, uri))
     }

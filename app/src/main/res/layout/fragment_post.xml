@@ -41,13 +41,61 @@
             <LinearLayout
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="8dp" android:orientation="vertical">
-                <Spinner android:id="@+id/sp_from" android:popupBackground="@drawable/bg_popup_small"
-                    android:layout_width="match_parent" android:layout_height="50dp" />
+                <EditText android:id="@+id/post_from"
+                    android:layout_width="match_parent" android:layout_height="50dp"
+                    android:background="@android:color/transparent" android:fontFamily="@font/jakarta_bold"
+                    android:hint="@string/post_from_hint" android:imeOptions="actionNext" android:importantForAutofill="no"
+                    android:inputType="textCapWords|textNoSuggestions" android:paddingStart="4dp" android:paddingEnd="4dp"
+                    android:singleLine="true" android:textColor="@color/ink" android:textColorHint="@color/text_secondary"
+                    android:textSize="15sp" />
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
-                <Spinner android:id="@+id/sp_to" android:popupBackground="@drawable/bg_popup_small"
-                    android:layout_width="match_parent" android:layout_height="50dp" />
+                <EditText android:id="@+id/post_to"
+                    android:layout_width="match_parent" android:layout_height="50dp"
+                    android:background="@android:color/transparent" android:fontFamily="@font/jakarta_bold"
+                    android:hint="@string/post_to_hint" android:imeOptions="actionDone" android:importantForAutofill="no"
+                    android:inputType="textCapWords|textNoSuggestions" android:paddingStart="4dp" android:paddingEnd="4dp"
+                    android:singleLine="true" android:textColor="@color/ink" android:textColorHint="@color/text_secondary"
+                    android:textSize="15sp" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- map: both pins and the road between them; press and hold a pin to drag it -->
+        <TextView android:id="@+id/place_status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp"
+            android:text="@string/place_type_both" android:textColor="@color/text_secondary" android:textSize="12sp" />
+        <FrameLayout android:id="@+id/map_card"
+            android:layout_width="match_parent" android:layout_height="230dp"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:visibility="gone">
+            <my.edu.utar.uniride.TouchMapView android:id="@+id/post_map"
+                android:layout_width="match_parent" android:layout_height="match_parent" />
+            <TextView android:id="@+id/map_info"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="top|start" android:layout_margin="10dp"
+                android:background="@drawable/bg_popup_small" android:elevation="4dp"
+                android:fontFamily="@font/jakarta_bold" android:paddingStart="12dp" android:paddingEnd="12dp"
+                android:paddingTop="7dp" android:paddingBottom="7dp" android:textColor="@color/ink"
+                android:textSize="13sp" android:visibility="gone" />
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="end|bottom" android:layout_margin="10dp" android:orientation="vertical">
+                <ImageView android:id="@+id/zoom_in"
+                    android:layout_width="44dp" android:layout_height="44dp"
+                    android:background="@drawable/bg_popup_small" android:elevation="4dp" android:padding="12dp"
+                    android:src="@drawable/ic_add" android:tint="@color/ink"
+                    android:contentDescription="@string/zoom_in" />
+                <ImageView android:id="@+id/zoom_out"
+                    android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_popup_small" android:elevation="4dp" android:padding="12dp"
+                    android:src="@drawable/ic_minus" android:tint="@color/ink"
+                    android:contentDescription="@string/zoom_out" />
+            </LinearLayout>
+        </FrameLayout>
+        <TextView android:id="@+id/map_hint"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp"
+            android:text="@string/map_drag_hint" android:textColor="@color/text_secondary" android:textSize="12sp"
+            android:visibility="gone" />
 
         <TextView style="@style/Label" android:layout_marginTop="18dp" android:layout_marginStart="4dp"
             android:text="@string/label_day" />

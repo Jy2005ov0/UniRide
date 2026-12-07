@@ -408,4 +408,16 @@
         <item quantity="one">%1$d seat</item>
         <item quantity="other">%1$d seats</item>
     </plurals>
+    <string name="post_from_hint">Pick-up point, e.g. Westlake</string>
+    <string name="post_to_hint">Destination, e.g. UTAR Kampar Campus</string>
+    <string name="place_type_both">Type where you start and where you are going. A map with both pins appears.</string>
+    <string name="place_looking">Finding it on the map…</string>
+    <string name="place_not_found">Couldn\'t find “%1$s” on the map. Check the spelling or add the town, e.g. “Aeon Mall Ipoh”. This needs internet.</string>
+    <string name="map_drag_hint">Press and hold a pin, then drag it to the exact spot. Pinch or use + and − to zoom.</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="route_unknown">Map not available for these places</string>
+    <string name="err_places">Type both the pick-up point and the destination.</string>
+    <string name="fare_title_wait">FAIR RATE</string>
+    <string name="rm_wait" translatable="false">RM –</string>
 </resources>

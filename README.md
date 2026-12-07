@@ -86,14 +86,14 @@ A step-by-step guide, from your first launch to your first shared ride. The pict
 | ① Fill in the ride | ② Pick a later day | ③ Pick another time |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/15-post.png" width="240" alt="Offer a ride form"> | <img src="docs/screenshots/16-date-picker.png" width="240" alt="Date picker"> | <img src="docs/screenshots/17-time-picker.png" width="240" alt="Time picker"> |
-| Open the **Post** tab and keep **I'm driving** selected. Choose where you leave from and go to, a day, a time and how many seats you offer. The lime box shows the fair price per seat, worked out from the distance. Tap **Post ride**. | To go further than the next five days, tap **More** and pick a day. Rides can be posted up to three weeks ahead. | If none of the usual times fits, tap **Other**. Pick the hour, the minutes and am or pm, then confirm. |
+| Open the **Post** tab and keep **I'm driving** selected. Type your pick-up point and destination, any place in Malaysia (for example *Westlake* or *Aeon Mall Ipoh*). A map shows both pins and the road between them: **press and hold a pin and drag it** to the exact spot, and pinch or tap **+ / −** to zoom. Pick a day, a time and how many seats you offer. The lime box shows the fair price per seat from the road distance. Tap **Post ride**. | To go further than the next five days, tap **More** and pick a day. Rides can be posted up to three weeks ahead. | If none of the usual times fits, tap **Other**. Pick the hour, the minutes and am or pm, then confirm. |
 
 ### Step 7: No car? Ask for a ride (and how drivers accept)
 
 | ① Ask for a ride | ② Wait for a driver | ③ Drivers see requests | ④ A driver accepts |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/26-request-form.png" width="200" alt="Post tab in I need a ride mode"> | <img src="docs/screenshots/27-request-waiting.png" width="200" alt="Request waiting for a driver in My Trips"> | <img src="docs/screenshots/28-requests.png" width="200" alt="Requests list on the Find tab"> | <img src="docs/screenshots/29-accept.png" width="200" alt="Accept request pop-up asking for seats"> |
-| On the **Post** tab, tap **I need a ride**. Choose where from, where to, the day and the time, then tap **Post request**. | Your request waits at the top of **My Trips** under *Waiting for a driver*. Tap **Cancel request** if your plans change. | Driving somewhere? On the **Find** tab, tap **Requests** to see who needs a ride, where and when. | Tap a request and choose how many seats you will offer. The ride is made with the passenger booked in; the other seats stay open for others. |
+| On the **Post** tab, tap **I need a ride**. Type where to pick you up and where you are going (drag the pins on the map to the exact spot), choose the day and the time, then tap **Post request**. | Your request waits at the top of **My Trips** under *Waiting for a driver*. Tap **Cancel request** if your plans change. | Driving somewhere? On the **Find** tab, tap **Requests** to see who needs a ride, where and when. | Tap a request and choose how many seats you will offer. The ride is made with the passenger booked in; the other seats stay open for others. |
 
 ### Step 8: Follow your trips and your impact
 
@@ -156,7 +156,8 @@ open the **Actions** tab, choose **README screenshots** and click **Run workflow
 - **Works offline.** Without internet, the app shows a straight-line estimate instead of the OSRM route.
 
 ### Post a ride (Post tab)
-- Choose the start, destination, day, time and number of seats (1–6). Tap a day in the strip and a common time, or use **More** and **Other** for UniRide's own pickers: a three-week day grid and quick hour/minute buttons.
+- **Type** the pick-up point and destination, any place in Malaysia. Places are found on OpenStreetMap (Nominatim search, nearest to Kampar first, remembered on the phone) and shown on a map with a green pick-up pin, a dark drop-off pin and the road between them, with its distance and time. **Press and hold a pin to drag it** to the exact spot; the distance and fare update. Pinch or use **+ / −** to zoom.
+- Choose the day, time and number of seats (1–6). Tap a day in the strip and a common time, or use **More** and **Other** for UniRide's own pickers: a three-week day grid and quick hour/minute buttons.
 - A **fair rate** is previewed live while you change the options:
 
   ```
@@ -209,7 +210,7 @@ A **carpool tree** grows with the CO₂ you save, through six stages: Seed (0 kg
 |---|---|
 | Custom launcher icon | `res/mipmap-anydpi-v26/ic_launcher.xml`, `res/drawable/ic_launcher_fg.xml` |
 | Stores, updates **and** retrieves data on the device | SQLite in `Db.kt`: users, rides, ride requests, bookings, reviews, reports and blocked drivers. Booking and cancelling update seat counts. The session is kept in SharedPreferences (`Session.kt`). With Supabase on, SQLite keeps the phone's copy, so the app still opens and shows your trips offline. |
-| Connects to an external endpoint | OSRM REST API (`Osrm.kt`), which calls `router.project-osrm.org/route/v1/driving/…` for the road distance, travel time and route shape. OpenStreetMap map tiles also load from the network. The Supabase REST API (`Cloud.kt`) stores accounts and shared rides online. |
+| Connects to an external endpoint | Nominatim search API (`Geo.kt`) turns typed places into map points. OSRM REST API (`Osrm.kt`), which calls `router.project-osrm.org/route/v1/driving/…` for the road distance, travel time and route shape. OpenStreetMap map tiles also load from the network. The Supabase REST API (`Cloud.kt`) stores accounts and shared rides online. |
 
 ---
 
@@ -244,6 +245,8 @@ app/src/main/java/my/edu/utar/uniride/
 ├── MainActivity.kt        Hosts the four tabs, greeting header and profile
 ├── SearchFragment.kt      Find tab: rides, filters and the Requests list
 ├── PostFragment.kt        Post tab: offer a ride or ask for one, live rate preview
+├── PostMap.kt             Post tab map: draggable pick-up and drop-off pins, road line, zoom
+├── Geo.kt                 Finds typed places on OpenStreetMap (Nominatim) and remembers them
 ├── TripsFragment.kt       My Trips tab: bookings, posted rides and waiting requests
 ├── ImpactFragment.kt      Impact tab: CO₂ and savings dashboard
 ├── RideDetailActivity.kt  Map, book or cancel, rate, navigate, SOS, share, report, block
@@ -273,7 +276,8 @@ app/src/main/java/my/edu/utar/uniride/
 
 supabase/
 ├── schema.sql             Tables, security rules, booking functions and demo data
-└── keep_demo_rides.sql    Hourly job that keeps the demo rides in the future
+├── keep_demo_rides.sql    Hourly job that keeps the demo rides in the future
+└── add_map_spots.sql      Adds the exact pin spots to a project made before them
 
 scripts/ci/                The automated tests (see below)
 ```
@@ -322,7 +326,8 @@ see your name and car, never your email, phone or emergency contact.
    It makes the tables `profiles`, `rides`, `requests`, `bookings`, `ratings`, `reports` and `blocks`, the
    security rules, and the demo drivers and rides. Then run
    [`supabase/keep_demo_rides.sql`](supabase/keep_demo_rides.sql) the same way: it moves the demo rides
-   forward a week once they have left, so **Find** never runs out of rides.
+   forward a week once they have left, so **Find** never runs out of rides. A project made before the
+   draggable map pins also needs [`supabase/add_map_spots.sql`](supabase/add_map_spots.sql).
 3. For easy testing, open **Authentication → Sign In / Providers → Email** and turn off **Confirm email**.
    With it on, new users must open the link Supabase emails them before they can log in.
 4. Open **Project Settings → API Keys** and copy the **Project URL** and the **publishable** key

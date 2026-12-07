@@ -171,19 +171,42 @@ object Cloud {
 
     // ---------- writing ----------
 
+    /** Adds the map spots to a new row. */
+    private fun JSONObject.spots(from: Place?, to: Place?): JSONObject {
+        if (from != null) put("o_lat", from.lat).put("o_lon", from.lon)
+        if (to != null) put("d_lat", to.lat).put("d_lon", to.lon)
+        return this
+    }
+
+    /** Inserts a row and returns its id. A project made before map spots existed has no such columns: retry without them. */
+    private fun insert(ctx: Context, table: String, body: JSONObject): Long {
+        val token = mustToken(ctx)
+        return try {
+            list(call("POST", "/rest/v1/$table", body, token, "return=representation")).first().getLong("id")
+        } catch (e: Failure) {
+            if (!e.says("o_lat", "o_lon", "d_lat", "d_lon")) throw e
+            for (col in listOf("o_lat", "o_lon", "d_lat", "d_lon")) body.remove(col)
+            list(call("POST", "/rest/v1/$table", body, token, "return=representation")).first().getLong("id")
+        }
+    }
+
     /** Posts a ride and returns its id. */
-    fun postRide(ctx: Context, origin: String, dest: String, departMs: Long, seats: Int, km: Double, womenOnly: Boolean): Long {
+    fun postRide(ctx: Context, origin: String, dest: String, departMs: Long, seats: Int, km: Double, womenOnly: Boolean,
+                 from: Place? = null, to: Place? = null): Long {
         val body = JSONObject().put("driver_id", userId(ctx)).put("origin", origin).put("dest", dest)
             .put("depart_ms", departMs).put("seats_total", seats).put("seats_left", seats).put("km", km)
             .put("rate_cents", Rules.rateCents(km, seats)).put("type", Rules.typeFor(km)).put("women_only", womenOnly)
-        return list(call("POST", "/rest/v1/rides", body, mustToken(ctx), "return=representation")).first().getLong("id")
+            .spots(from, to)
+        return insert(ctx, "rides", body)
     }
 
     /** Posts "I need a ride" and returns its id. */
-    fun postRequest(ctx: Context, origin: String, dest: String, departMs: Long, km: Double): Long {
+    fun postRequest(ctx: Context, origin: String, dest: String, departMs: Long, km: Double,
+                    from: Place? = null, to: Place? = null): Long {
         val body = JSONObject().put("rider_id", userId(ctx)).put("origin", origin).put("dest", dest)
             .put("depart_ms", departMs).put("km", km).put("status", "OPEN").put("created_ms", System.currentTimeMillis())
-        return list(call("POST", "/rest/v1/requests", body, mustToken(ctx), "return=representation")).first().getLong("id")
+            .spots(from, to)
+        return insert(ctx, "requests", body)
     }
 
     /** True when the request was still open and is now cancelled. */

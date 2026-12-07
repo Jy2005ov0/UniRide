@@ -40,6 +40,8 @@ create table public.rides (
   rate_cents  int not null check (rate_cents >= 0),
   type        text not null check (type in ('COMMUTE', 'LONG')),
   women_only  boolean not null default false,
+  o_lat double precision, o_lon double precision,   -- exact pick-up spot dragged on the map (optional)
+  d_lat double precision, d_lon double precision,   -- exact drop-off spot (optional)
   created_at  timestamptz not null default now(),
   check (seats_left between 0 and seats_total)
 );
@@ -93,7 +95,9 @@ create table public.requests (
   km         double precision not null check (km > 0),
   status     text not null default 'OPEN' check (status in ('OPEN', 'ACCEPTED', 'CANCELLED')),
   ride_id    bigint references public.rides(id) on delete set null,
-  created_ms bigint not null
+  created_ms bigint not null,
+  o_lat double precision, o_lon double precision,   -- exact pick-up spot dragged on the map (optional)
+  d_lat double precision, d_lon double precision    -- exact drop-off spot (optional)
 );
 create index on public.requests(status, depart_ms);
 
@@ -180,9 +184,10 @@ begin
   if q.depart_ms <= public.now_ms() then return -3; end if;
   -- A passenger who blocked this driver never gets them.
   if exists (select 1 from public.blocks where user_id = q.rider_id and driver_id = me) then return -1; end if;
-  insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type)
+  insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type,
+                            o_lat, o_lon, d_lat, d_lon)
   values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, round(q.km * 50 / (n + 1))::int,
-          case when q.km <= 30 then 'COMMUTE' else 'LONG' end)
+          case when q.km <= 30 then 'COMMUTE' else 'LONG' end, q.o_lat, q.o_lon, q.d_lat, q.d_lon)
   returning id into rid;
   insert into public.bookings (ride_id, user_id, created_ms, status) values (rid, q.rider_id, public.now_ms(), 'BOOKED');
   update public.requests set status = 'ACCEPTED', ride_id = rid where id = p_request;

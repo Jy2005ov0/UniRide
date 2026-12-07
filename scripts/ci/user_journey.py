@@ -228,6 +228,17 @@ def type_into(id, value):
         print(f"  typing into {id} did not stick ({got!r}), trying again")
 
 
+def post_route(frm, to):
+    """On the Post tab: type the pick-up point and destination and wait for the map to measure the road."""
+    type_into("post_from", frm)
+    type_into("post_to", to)
+    for _ in range(20):
+        if "km" in (get_text("map_info") or ""):
+            return True
+        time.sleep(1)
+    return False
+
+
 def seen_below(t, contains=False):
     """Whether [t] is on a scrolling screen: looks here, then scrolls down step by step."""
     for _ in range(6):
@@ -470,6 +481,16 @@ def journey():
     step("5. Post a ride")
     tap(id="tab_post", wait=2)
     check("Post tab opens Offer a ride", has_text("Offer a ride"))
+    check("pick-up and destination are typed, not picked from a list",
+          find(dump(), id="post_from") is not None and find(dump(), id="post_to") is not None)
+    check("no fare until both places are typed", get_text("estimate") == "RM –", str(get_text("estimate")))
+    type_into("post_from", "Zzqxv Nowhere")
+    type_into("post_to", "Westlake")
+    check("a place that is not on the map says so", has_text("on the map", contains=True, timeout=15))
+    check("typing places shows the map with the road distance", post_route("UTAR Kampar Campus", "Westlake"),
+          str(get_text("map_info")))
+    check("the map has zoom buttons", find(dump(), id="zoom_in") is not None and find(dump(), id="zoom_out") is not None)
+    shot("j-post-map")
     fare1 = get_text("estimate")
     tap(id="btn_plus")
     check("plus adds a seat", get_text("seat_count") == "4")
@@ -750,6 +771,7 @@ def journey():
     step("9b. Ride requests: a passenger asks, a driver accepts")
     tap(id="tab_post", wait=2)
     tap(id="seg_need", wait=1)
+    post_route("UTAR Kampar Campus", "Westlake")
     nodes = dump()
     check("I need a ride turns the form into a request",
           get_text("btn_post") == "Post request" and find(nodes, id="seats_card") is None and find(nodes, id="car_line") is None)
@@ -765,6 +787,7 @@ def journey():
     check("the cancelled request is gone", not has_text("Waiting for a driver", timeout=1))
     tap(id="tab_post", wait=2)
     tap(id="seg_need", wait=1)
+    post_route("UTAR Kampar Campus", "Westlake")
     tap(id="btn_post", wait=0.3)
     check("a second request is posted", has_text("Request posted", contains=True, timeout=12))
     time.sleep(2)

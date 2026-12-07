@@ -131,12 +131,6 @@ object Fx {
 
     fun stars(r: Ride): String = if (r.rating > 0) String.format(Locale.US, "\u2605%.1f", r.rating) else ""
 
-    /** Adapter for the From/To place pickers, in the app font. */
-    fun places(ctx: Context, names: List<String>): android.widget.ArrayAdapter<String> =
-        android.widget.ArrayAdapter(ctx, R.layout.spinner_item, names).apply {
-            setDropDownViewResource(R.layout.spinner_dropdown)
-        }
-
     /** "25 min", "5 h" or "2 d" until [ms], in the app's language. */
     fun until(ctx: Context, ms: Long): String {
         val min = ((ms - System.currentTimeMillis()) / 60000L).coerceAtLeast(0).toInt()

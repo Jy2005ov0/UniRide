@@ -109,12 +109,12 @@ object Store {
 
     /** The new ride's id, or -1 when it could not be saved online. */
     fun postRide(ctx: Context, uid: Long, origin: String, dest: String, departMs: Long, seats: Int, km: Double,
-                 womenOnly: Boolean, done: (Long) -> Unit) {
-        if (!Cloud.enabled) { done(Db(ctx).postRide(uid, origin, dest, departMs, seats, km, womenOnly)); return }
+                 womenOnly: Boolean, from: Place?, to: Place?, done: (Long) -> Unit) {
+        if (!Cloud.enabled) { done(Db(ctx).postRide(uid, origin, dest, departMs, seats, km, womenOnly, from, to)); return }
         val app = ctx.applicationContext
         bg({
             var id = -1L
-            attempt("post") { id = Cloud.postRide(app, origin, dest, departMs, seats, km, womenOnly) }
+            attempt("post") { id = Cloud.postRide(app, origin, dest, departMs, seats, km, womenOnly, from, to) }
             if (id > 0) attempt("sync") { pull(app) }
             id
         }, done)
@@ -147,12 +147,13 @@ object Store {
     // ---------- ride requests ----------
 
     /** The new request's id, or -1 when it could not be saved online. */
-    fun postRequest(ctx: Context, uid: Long, origin: String, dest: String, departMs: Long, km: Double, done: (Long) -> Unit) {
-        if (!Cloud.enabled) { done(Db(ctx).postRequest(uid, origin, dest, departMs, km)); return }
+    fun postRequest(ctx: Context, uid: Long, origin: String, dest: String, departMs: Long, km: Double,
+                    from: Place?, to: Place?, done: (Long) -> Unit) {
+        if (!Cloud.enabled) { done(Db(ctx).postRequest(uid, origin, dest, departMs, km, from, to)); return }
         val app = ctx.applicationContext
         bg({
             var id = -1L
-            attempt("request") { id = Cloud.postRequest(app, origin, dest, departMs, km) }
+            attempt("request") { id = Cloud.postRequest(app, origin, dest, departMs, km, from, to) }
             if (id > 0) attempt("sync") { pull(app) }
             id
         }, done)

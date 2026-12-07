@@ -10,7 +10,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 5
+private const val DB_VERSION = 6
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -79,6 +79,20 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                     "status TEXT NOT NULL, ride_id INTEGER, created_ms INTEGER NOT NULL)"
             )
         }
+        if (o < 6) {
+            // Version 6: the exact pick-up and drop-off spots, dragged into place on the map.
+            for (t in listOf("rides", "requests")) for (col in listOf("o_lat", "o_lon", "d_lat", "d_lon"))
+                db.execSQL("ALTER TABLE $t ADD COLUMN $col REAL")
+        }
+    }
+
+    /** The place stored in columns [at] and [at]+1, or null when the ride has no map spot. */
+    private fun spot(c: Cursor, name: String, at: Int): Place? =
+        if (c.isNull(at) || c.isNull(at + 1)) null else Place(name, c.getDouble(at), c.getDouble(at + 1))
+
+    private fun ContentValues.putSpots(from: Place?, to: Place?) {
+        if (from != null) { put("o_lat", from.lat); put("o_lon", from.lon) }
+        if (to != null) { put("d_lat", to.lat); put("d_lon", to.lon) }
     }
 
     // ---------- users ----------
@@ -139,16 +153,18 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         type = c.getString(10),
         rating = if (c.isNull(11)) 0.0 else c.getDouble(11),
         womenOnly = c.getInt(12) == 1,
-        bookingId = if (bookingIdCol >= 0) c.getLong(bookingIdCol) else 0L
+        bookingId = if (bookingIdCol >= 0) c.getLong(bookingIdCol) else 0L,
+        pickup = spot(c, c.getString(3), 13),
+        dropoff = spot(c, c.getString(4), 15)
     )
 
     private val rideCols =
         "r.id, r.driver_id, u.name, r.origin, r.dest, r.depart_ms, r.seats_total, r.seats_left, r.km, r.rate_cents, r.type, " +
-            "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id), r.women_only"
+            "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id), r.women_only, r.o_lat, r.o_lon, r.d_lat, r.d_lon"
 
     fun postRide(
         driverId: Long, origin: String, dest: String, departMs: Long, seats: Int, km: Double,
-        womenOnly: Boolean = false
+        womenOnly: Boolean = false, from: Place? = null, to: Place? = null
     ): Long {
         val cv = ContentValues().apply {
             put("driver_id", driverId)
@@ -161,6 +177,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             put("rate_cents", Rules.rateCents(km, seats))
             put("type", Rules.typeFor(km))
             put("women_only", if (womenOnly) 1 else 0)
+            putSpots(from, to)
         }
         return writableDatabase.insert("rides", null, cv)
     }
@@ -270,7 +287,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             arrayOf(userId.toString())
         )
         val out = ArrayList<Ride>()
-        c.use { while (it.moveToNext()) out.add(rideFrom(it, 13)) }
+        c.use { while (it.moveToNext()) out.add(rideFrom(it, 17)) }
         return out
     }
 
@@ -358,7 +375,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 val depart = today - d * day + (if (evening) 17 * 60 + 30 else 7 * 60 + 40) * 60_000L
                 val home = routes[i % routes.size]
                 val (o, t) = if (evening) "UTAR Kampar Campus" to home else home to "UTAR Kampar Campus"
-                val km = Places.estimateRoadKm(Places.find(o), Places.find(t))
+                val km = Places.estimateRoadKm(Places.get(o), Places.get(t))
                 val rideId = postRide(drivers[i % drivers.size], o, t, depart, 3, km)
                 db.execSQL("UPDATE rides SET seats_left = 2 WHERE id = ?", arrayOf<Any>(rideId))
                 val cv = ContentValues().apply {
@@ -370,7 +387,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             }
             // One long trip home for the holidays.
             val far = postRide(drivers[0], "UTAR Kampar Campus", "Kuala Lumpur", today - 20 * day + 15 * 3_600_000L, 3,
-                Places.estimateRoadKm(Places.find("UTAR Kampar Campus"), Places.find("Kuala Lumpur")))
+                Places.estimateRoadKm(Places.get("UTAR Kampar Campus"), Places.get("Kuala Lumpur")))
             db.execSQL("UPDATE rides SET seats_left = 2 WHERE id = ?", arrayOf<Any>(far))
             db.insert("bookings", null, ContentValues().apply {
                 put("ride_id", far); put("user_id", userId); put("created_ms", today - 21 * day); put("status", "BOOKED")
@@ -597,7 +614,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         val h = 3600_000L
         val now = System.currentTimeMillis()
         fun add(d: Int, o: String, t: String, inMs: Long, seats: Int, women: Boolean = false): Long {
-            val km = Places.estimateRoadKm(Places.find(o), Places.find(t))
+            val km = Places.estimateRoadKm(Places.get(o), Places.get(t))
             return postRide(ids[d], o, t, now + inMs, seats, km, women)
         }
         val r0 = add(0, "Westlake", "UTAR Kampar Campus", 20 * h, 3)
@@ -621,21 +638,25 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
 
     // ---------- ride requests ----------
 
-    fun postRequest(riderId: Long, origin: String, dest: String, departMs: Long, km: Double): Long =
+    fun postRequest(riderId: Long, origin: String, dest: String, departMs: Long, km: Double,
+                    from: Place? = null, to: Place? = null): Long =
         writableDatabase.insert("requests", null, ContentValues().apply {
             put("rider_id", riderId); put("origin", origin); put("dest", dest); put("depart_ms", departMs)
             put("km", km); put("status", "OPEN"); put("created_ms", System.currentTimeMillis())
+            putSpots(from, to)
         })
 
     private fun requests(where: String, args: Array<String>): List<RideRequest> {
         val c = readableDatabase.rawQuery(
-            "SELECT q.id, q.rider_id, u.name, q.origin, q.dest, q.depart_ms, q.km, q.status, q.ride_id " +
+            "SELECT q.id, q.rider_id, u.name, q.origin, q.dest, q.depart_ms, q.km, q.status, q.ride_id, " +
+                "q.o_lat, q.o_lon, q.d_lat, q.d_lon " +
                 "FROM requests q JOIN users u ON u.id = q.rider_id WHERE $where ORDER BY q.depart_ms", args
         )
         val out = ArrayList<RideRequest>()
         c.use {
             while (it.moveToNext()) out.add(RideRequest(it.getLong(0), it.getLong(1), it.getString(2), it.getString(3),
-                it.getString(4), it.getLong(5), it.getDouble(6), it.getString(7), if (it.isNull(8)) 0L else it.getLong(8)))
+                it.getString(4), it.getLong(5), it.getDouble(6), it.getString(7), if (it.isNull(8)) 0L else it.getLong(8),
+                spot(it, it.getString(3), 9), spot(it, it.getString(4), 11)))
         }
         return out
     }
@@ -676,7 +697,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 else -> 0L
             }
             if (code < 0 || q == null) return code
-            val rideId = postRide(driverId, q.origin, q.dest, q.departMs, seatsOffered.coerceIn(1, 6), q.km)
+            val rideId = postRide(driverId, q.origin, q.dest, q.departMs, seatsOffered.coerceIn(1, 6), q.km,
+                from = q.pickup, to = q.dropoff)
             db.insert("bookings", null, ContentValues().apply {
                 put("ride_id", rideId); put("user_id", q.riderId)
                 put("created_ms", System.currentTimeMillis()); put("status", "BOOKED")
@@ -742,6 +764,11 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
      * Replaces this phone's copy of rides, bookings, ratings, reports and blocks with what Supabase sent.
      * Ride ids are Supabase's own, so a ride keeps its id on every phone. [me] is the logged-in profile.
      */
+    /** Copies the map spots of a Supabase row, when it has them. */
+    private fun ContentValues.putCloudSpots(j: org.json.JSONObject) {
+        for (col in listOf("o_lat", "o_lon", "d_lat", "d_lon")) if (j.has(col) && !j.isNull(col)) put(col, j.getDouble(col))
+    }
+
     fun applyCloud(snap: CloudSnapshot) {
         val db = writableDatabase
         db.beginTransaction()
@@ -769,6 +796,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 put("seats_left", r.getInt("seats_left")); put("km", r.getDouble("km"))
                 put("rate_cents", r.getInt("rate_cents")); put("type", r.getString("type"))
                 put("women_only", if (r.optBoolean("women_only")) 1 else 0)
+                putCloudSpots(r)
             })
             for (b in snap.bookings) db.insert("bookings", null, ContentValues().apply {
                 put("id", b.getLong("id")); put("ride_id", b.getLong("ride_id")); put("user_id", uid(b.getString("user_id")))
@@ -789,6 +817,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 put("depart_ms", q.getLong("depart_ms")); put("km", q.getDouble("km")); put("status", q.getString("status"))
                 if (!q.isNull("ride_id")) put("ride_id", q.getLong("ride_id"))
                 put("created_ms", q.getLong("created_ms"))
+                putCloudSpots(q)
             })
             for (k in snap.blocks) db.insert("blocks", null, ContentValues().apply {
                 put("user_id", uid(k.getString("user_id"))); put("driver_id", uid(k.getString("driver_id")))

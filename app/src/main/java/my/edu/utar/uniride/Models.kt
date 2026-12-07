@@ -21,7 +21,9 @@ data class RideRequest(
     val departMs: Long,
     val km: Double,
     val status: String,      // OPEN, ACCEPTED or CANCELLED
-    val rideId: Long = 0L    // the ride made when a driver accepted
+    val rideId: Long = 0L,   // the ride made when a driver accepted
+    val pickup: Place? = null,   // exact spots chosen on the map, when the user set them
+    val dropoff: Place? = null
 )
 
 data class Ride(
@@ -38,7 +40,9 @@ data class Ride(
     val type: String,
     val rating: Double = 0.0,
     val womenOnly: Boolean = false,
-    val bookingId: Long = 0L
+    val bookingId: Long = 0L,
+    val pickup: Place? = null,   // exact spots chosen on the map, when the driver set them
+    val dropoff: Place? = null
 )
 
 /** The user's own phone number and emergency contact (all optional). */
@@ -137,7 +141,11 @@ object Places {
         Place("Penang (George Town)", 5.4141, 100.3288)
     )
 
-    fun find(name: String): Place = all.first { it.name == name }
+    /** Our own place, or one this phone has already looked up on the map ([Geo]); null if neither. */
+    fun find(name: String): Place? = Geo.cached(name)
+
+    /** For the app's own demo places, which are always known. */
+    fun get(name: String): Place = all.first { it.name == name }
 
     fun names(): List<String> = all.map { it.name }
 

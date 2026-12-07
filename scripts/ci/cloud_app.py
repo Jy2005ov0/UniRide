@@ -71,6 +71,8 @@ def journey():
     step("4. Ask for a ride")
     tap(id="tab_post", wait=2)
     tap(id="seg_need", wait=1)
+    check("typed places show on the map", uj.post_route("Westlake", "Aeon Mall Ipoh"), str(get_text("map_info")))
+    uj.shot("cloud-post-map")
     tap(id="btn_post", wait=0.3)
     check("posting a request online shows the banner", has_text("Request posted", contains=True, timeout=15))
     time.sleep(3)

@@ -395,4 +395,15 @@
         <item quantity="one">%1$d 个座位</item>
         <item quantity="other">%1$d 个座位</item>
     </plurals>
+    <string name="post_from_hint">上车地点，例如 Westlake</string>
+    <string name="post_to_hint">目的地，例如 UTAR Kampar Campus</string>
+    <string name="place_type_both">输入出发地和目的地，地图上会显示两个图钉。</string>
+    <string name="place_looking">正在地图上查找…</string>
+    <string name="place_not_found">在地图上找不到“%1$s”。请检查拼写或加上城镇名，例如“Aeon Mall Ipoh”。需要网络连接。</string>
+    <string name="map_drag_hint">长按图钉，然后拖到准确位置。用两指缩放或点 + 和 −。</string>
+    <string name="zoom_in">放大</string>
+    <string name="zoom_out">缩小</string>
+    <string name="route_unknown">无法显示这些地点的地图</string>
+    <string name="err_places">请输入上车地点和目的地。</string>
+    <string name="fare_title_wait">公平费用</string>
 </resources>

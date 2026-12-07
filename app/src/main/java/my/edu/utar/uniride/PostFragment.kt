@@ -6,22 +6,35 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
 import java.util.Calendar
 
 /**
- * Post a ride: route, a strip of days, common departure times, a seat stepper and the live fair rate.
- * "More" and "Other" open the full date and time pickers. The road distance comes from OSRM on submit.
+ * Post a ride: type the pick-up point and destination (shown on a map whose pins can be dragged to the exact
+ * spot), a strip of days, common departure times, a seat stepper and the live fair rate from the road distance.
+ * "More" and "Other" open the full date and time pickers.
  */
 class PostFragment : Fragment(), Refreshable {
 
-    private lateinit var spFrom: Spinner
-    private lateinit var spTo: Spinner
+    private lateinit var fromInput: EditText
+    private lateinit var toInput: EditText
+    private lateinit var placeStatus: TextView
+    private var postMap: PostMap? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    /** The spots on the map for what was typed (null until found), and the road distance between them. */
+    private var pickup: Place? = null
+    private var dropoff: Place? = null
+    private var routeKm: Double? = null
+    private var lookups = 0   // bumps on every change, so a slow answer for old text is ignored
     private lateinit var seatsLabel: TextView
     private lateinit var seatCountView: TextView
     private lateinit var fareTitle: TextView
@@ -49,8 +62,9 @@ class PostFragment : Fragment(), Refreshable {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
         val v = inflater.inflate(R.layout.fragment_post, container, false)
-        spFrom = v.findViewById(R.id.sp_from)
-        spTo = v.findViewById(R.id.sp_to)
+        fromInput = v.findViewById(R.id.post_from)
+        toInput = v.findViewById(R.id.post_to)
+        placeStatus = v.findViewById(R.id.place_status)
         seatsLabel = v.findViewById(R.id.seats_label)
         seatCountView = v.findViewById(R.id.seat_count)
         fareTitle = v.findViewById(R.id.fare_title)
@@ -61,15 +75,16 @@ class PostFragment : Fragment(), Refreshable {
         times = v.findViewById(R.id.times)
         timeOther = v.findViewById(R.id.time_other)
 
-        spFrom.adapter = Fx.places(activity, Places.names())
-        spTo.adapter = Fx.places(activity, Places.names())
-        spTo.setSelection(1)
-        val change = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, view: View?, pos: Int, id: Long) = updateFare()
-            override fun onNothingSelected(p: AdapterView<*>?) {}
+        postMap = PostMap(v.findViewById(R.id.post_map)) { isPickup, lat, lon -> moved(isPickup, lat, lon) }
+        v.findViewById<View>(R.id.zoom_in).setOnClickListener { postMap?.zoomIn() }
+        v.findViewById<View>(R.id.zoom_out).setOnClickListener { postMap?.zoomOut() }
+        val typed = object : TextWatcher {
+            override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(e: Editable?) = placesChanged()
         }
-        spFrom.onItemSelectedListener = change
-        spTo.onItemSelectedListener = change
+        fromInput.addTextChangedListener(typed)
+        toInput.addTextChangedListener(typed)
 
         val minus = v.findViewById<ImageView>(R.id.btn_minus)
         val plus = v.findViewById<ImageView>(R.id.btn_plus)
@@ -106,6 +121,88 @@ class PostFragment : Fragment(), Refreshable {
         btnPost.setText(if (asking) R.string.post_request else R.string.post_ride)
         error.visibility = View.GONE
         updateFare()
+    }
+
+    // ---- places and map ----------------------------------------------------------------------
+
+    private val findPlaces = Runnable { findPlaces() }
+
+    /** Text changed: look the places up once typing pauses. */
+    private fun placesChanged() {
+        lookups++
+        pickup = null; dropoff = null; routeKm = null
+        error.visibility = View.GONE
+        updateFare()
+        main.removeCallbacks(findPlaces)
+        main.postDelayed(findPlaces, 900)
+    }
+
+    private fun findPlaces() {
+        val from = fromInput.text.toString().trim()
+        val to = toInput.text.toString().trim()
+        if (from.isEmpty() && to.isEmpty()) {
+            placeStatus.setText(R.string.place_type_both)
+            showMap(false)
+            return
+        }
+        val ticket = lookups
+        placeStatus.setText(R.string.place_looking)
+        val app = activity.applicationContext
+        Thread {
+            val a = if (from.isEmpty()) null else Geo.lookup(app, from)
+            val b = if (to.isEmpty()) null else Geo.lookup(app, to)
+            main.post {
+                if (!isAdded || ticket != lookups) return@post
+                pickup = a?.copy(name = Geo.tidy(from))
+                dropoff = b?.copy(name = Geo.tidy(to))
+                placeStatus.text = when {
+                    from.isNotEmpty() && a == null -> getString(R.string.place_not_found, from)
+                    to.isNotEmpty() && b == null -> getString(R.string.place_not_found, to)
+                    from.isEmpty() || to.isEmpty() -> getString(R.string.place_type_both)
+                    else -> ""
+                }
+                placeStatus.visibility = if (placeStatus.text.isEmpty()) View.GONE else View.VISIBLE
+                showMap(pickup != null || dropoff != null)
+                postMap?.show(pickup, dropoff)
+                measure()
+            }
+        }.start()
+    }
+
+    private fun showMap(on: Boolean) {
+        val v = view ?: return
+        v.findViewById<View>(R.id.map_card).visibility = if (on) View.VISIBLE else View.GONE
+        v.findViewById<View>(R.id.map_hint).visibility = if (on) View.VISIBLE else View.GONE
+        if (!on) {
+            v.findViewById<View>(R.id.map_info).visibility = View.GONE
+            placeStatus.visibility = View.VISIBLE
+        }
+    }
+
+    /** A pin was dragged: keep the typed name, use the new spot, and measure the road again. */
+    private fun moved(isPickup: Boolean, lat: Double, lon: Double) {
+        if (isPickup) pickup = pickup?.copy(lat = lat, lon = lon) else dropoff = dropoff?.copy(lat = lat, lon = lon)
+        postMap?.show(pickup, dropoff, frame = false)
+        measure()
+    }
+
+    /** Road distance and time between the two pins, shown on the map and used for the fare. */
+    private fun measure() {
+        val a = pickup
+        val b = dropoff
+        routeKm = null
+        updateFare()
+        val info = view?.findViewById<TextView>(R.id.map_info) ?: return
+        if (a == null || b == null) { info.visibility = View.GONE; return }
+        val ticket = lookups
+        Osrm.route(a, b) { res ->
+            if (!isAdded || ticket != lookups || pickup != a || dropoff != b) return@route
+            routeKm = res.km
+            info.text = getString(R.string.route_info, res.km, res.minutes)
+            info.visibility = View.VISIBLE
+            postMap?.road(res)
+            updateFare()
+        }
     }
 
     // ---- day strip -------------------------------------------------------------------------
@@ -231,6 +328,18 @@ class PostFragment : Fragment(), Refreshable {
     override fun onResume() {
         super.onResume()
         showCar()
+        postMap?.resume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        postMap?.pause()
+    }
+
+    override fun onDestroyView() {
+        main.removeCallbacks(findPlaces)
+        lookups++  // ignore answers that arrive after the screen is gone
+        super.onDestroyView()
     }
 
     override fun refresh() = showCar()
@@ -250,9 +359,14 @@ class PostFragment : Fragment(), Refreshable {
     private fun updateFare() {
         seatCountView.text = seats.toString()
         seatsLabel.text = resources.getQuantityString(R.plurals.seats_sub, seats, seats)
-        val a = Places.all[spFrom.selectedItemPosition]
-        val b = Places.all[spTo.selectedItemPosition]
-        val km = Places.estimateRoadKm(a, b)
+        val a = pickup
+        val b = dropoff
+        val km = routeKm ?: if (a != null && b != null) Places.estimateRoadKm(a, b) else null
+        if (km == null) {
+            fareTitle.setText(R.string.fare_title_wait)
+            estimate.setText(R.string.rm_wait)
+            return
+        }
         fareTitle.text = getString(R.string.fare_title, km)
         // A passenger sees what they would pay if the driver offers three seats.
         estimate.text = Rules.rm(Rules.rateCents(km, if (asking) 3 else seats))
@@ -266,9 +380,18 @@ class PostFragment : Fragment(), Refreshable {
 
     private fun submit() {
         if (!Session.requireAccount(activity)) return
-        val a = Places.all[spFrom.selectedItemPosition]
-        val b = Places.all[spTo.selectedItemPosition]
-        if (a.name == b.name) return fail(R.string.same_place)
+        val fromText = fromInput.text.toString().trim()
+        val toText = toInput.text.toString().trim()
+        if (fromText.isEmpty() || toText.isEmpty()) return fail(R.string.err_places)
+        if (Geo.tidy(fromText).equals(Geo.tidy(toText), ignoreCase = true)) return fail(R.string.same_place)
+        val a = pickup
+        val b = dropoff
+        if (a == null || b == null) {
+            // Still looking them up (or not found): look again now instead of waiting.
+            main.removeCallbacks(findPlaces)
+            findPlaces()
+            return fail(R.string.place_looking)
+        }
         if (cal.timeInMillis <= System.currentTimeMillis()) return fail(R.string.past_time)
         error.visibility = View.GONE
         btnPost.isEnabled = false
@@ -279,7 +402,7 @@ class PostFragment : Fragment(), Refreshable {
         Osrm.route(a, b) { route ->
             if (!isAdded) return@route
             if (request) {
-                Store.postRequest(activity, Session.userId(activity), a.name, b.name, whenMs, route.km) { id ->
+                Store.postRequest(activity, Session.userId(activity), a.name, b.name, whenMs, route.km, a, b) { id ->
                     if (!isAdded) return@postRequest
                     btnPost.isEnabled = true
                     btnPost.setText(R.string.post_request)
@@ -290,7 +413,7 @@ class PostFragment : Fragment(), Refreshable {
                 return@route
             }
             val women = view?.findViewById<android.widget.Switch>(R.id.switch_women)?.isChecked == true
-            Store.postRide(activity, Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women) { id ->
+            Store.postRide(activity, Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women, a, b) { id ->
                 if (!isAdded) return@postRide
                 btnPost.isEnabled = true
                 btnPost.setText(R.string.post_ride)
