@@ -61,7 +61,9 @@ def journey():
     after = seats_left()
     check("one seat fewer after booking", before and after and after[0] == before[0] - 1, f"{before} -> {after}")
     tap(id="btn_book", wait=0.3)
-    check("cancelling online shows Booking cancelled", has_text("Booking cancelled", timeout=15))
+    # The banner only shows for 2 seconds, so also accept the button turning back into Book seat.
+    check("cancelling online works", has_text("Booking cancelled", timeout=15)
+          or (get_text("btn_book") or "").startswith("Book seat"))
     time.sleep(2)
     again = seats_left()
     check("the seat is back", before and again and again[0] == before[0], f"{before} -> {again}")
