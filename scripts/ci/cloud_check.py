@@ -80,6 +80,9 @@ def main():
               f" {r['seats_left']}/{r['seats_total']} seats")
     check("every demo ride is still to come (keep_demo_rides.sql)", demo and all(r["depart_ms"] > now_ms() for r in demo),
           f"{sum(r['depart_ms'] <= now_ms() for r in demo)} of {len(demo)} have left")
+    s, j = call("GET", "/rest/v1/rides?select=o_lat,o_lon,d_lat,d_lon&limit=1")
+    if not check("rides have the map pin columns (add_map_spots.sql)", s == 200, f"HTTP {s}: {str(j)[:200]}"):
+        print("      -> run supabase/add_map_spots.sql in the Supabase SQL Editor")
     s, drivers = call("GET", "/rest/v1/drivers?select=*")
     check("guest can see driver names", s == 200 and len(drivers) >= 3, f"HTTP {s}: {drivers}")
     check("driver list shows no emails or phones", s == 200 and not any(k in d for d in drivers for k in ("email", "phone", "em_name", "em_phone")),
@@ -150,7 +153,7 @@ def main():
     # ---- ride requests
     soon = now_ms() + 3 * 60 * 1000
     req = {"rider_id": rider_id, "origin": "UTAR Kampar", "dest": "Ipoh Amanjaya", "depart_ms": soon, "km": 40.0,
-           "status": "OPEN", "created_ms": now_ms()}
+           "status": "OPEN", "created_ms": now_ms(), "o_lat": 4.3385, "o_lon": 101.1391, "d_lat": 4.6125, "d_lon": 101.0788}
     s, j = call("POST", "/rest/v1/requests", req, rider, "return=representation")
     check("post a ride request", s == 201 and j, f"HTTP {s}: {j}")
     first = j[0]["id"] if s == 201 else None
@@ -169,6 +172,7 @@ def main():
     s, rid = call("POST", "/rest/v1/rpc/accept_request", {"p_request": second, "p_seats": 3}, driver)
     check("the driver accepts it and a ride is made", s == 200 and isinstance(rid, int) and rid > 0, f"HTTP {s}: {rid}")
     s, j = call("GET", f"/rest/v1/rides?select=*&id=eq.{rid}")
+    check("the new ride keeps the passenger's map pins", s == 200 and j and j[0].get("d_lat") == 4.6125, str(j)[:300])
     check("the new ride: driver, route, 3 seats with 1 taken",
           s == 200 and j and j[0]["driver_id"] == driver_id and j[0]["dest"] == "Ipoh Amanjaya"
           and j[0]["seats_total"] == 3 and j[0]["seats_left"] == 2, f"{j}")
