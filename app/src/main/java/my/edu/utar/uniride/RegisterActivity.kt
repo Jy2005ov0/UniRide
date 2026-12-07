@@ -12,7 +12,6 @@ class RegisterActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
-        val db = Db(this)
 
         val name = findViewById<EditText>(R.id.name)
         val email = findViewById<EditText>(R.id.email)
@@ -35,13 +34,23 @@ class RegisterActivity : BaseActivity() {
                 Rules.passwordProblem(password.text.toString()) != 0 -> fail(Rules.passwordProblem(password.text.toString()))
                 password.text.toString() != confirm.text.toString() -> fail(R.string.err_password_match)
                 else -> {
-                    val id = db.register(name.text.toString(), email.text.toString(), password.text.toString())
-                    if (id < 0) {
-                        fail(R.string.err_email_exists)
-                    } else {
-                        Session.set(this, id)
-                        startActivity(Intent(this, MainActivity::class.java))
-                        finishAffinity()
+                    btn.isEnabled = false
+                    error.visibility = TextView.GONE
+                    Store.register(this, name.text.toString(), email.text.toString(), password.text.toString()) { result ->
+                        if (isFinishing || isDestroyed) return@register
+                        btn.isEnabled = true
+                        when (result.error) {
+                            0 -> {
+                                Session.set(this, result.userId)
+                                startActivity(Intent(this, MainActivity::class.java))
+                                finishAffinity()
+                            }
+                            // Supabase sent a confirmation link: open it, then log in.
+                            R.string.check_email -> Popup.show(this, icon = R.drawable.ic_mail,
+                                title = getString(R.string.check_email_title), message = getString(R.string.check_email),
+                                primary = R.string.login, onPrimary = { finish() })
+                            else -> fail(result.error)
+                        }
                     }
                 }
             }

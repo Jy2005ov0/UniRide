@@ -1,0 +1,213 @@
+package my.edu.utar.uniride
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/** Everything the phone downloads from Supabase in one refresh. */
+class CloudSnapshot(
+    val drivers: List<JSONObject>,
+    val me: JSONObject?,
+    val rides: List<JSONObject>,
+    val bookings: List<JSONObject>,
+    val ratings: List<JSONObject>,
+    val reports: List<JSONObject>,
+    val blocks: List<JSONObject>
+)
+
+/**
+ * REST client for the app's Supabase project: Auth (/auth/v1) for accounts and PostgREST (/rest/v1) for the
+ * tables in supabase/schema.sql. Every call blocks, so it must run off the main thread (see [Store]).
+ */
+object Cloud {
+    /** Supabase is used only when the build has a project URL and key (gradle.properties). */
+    val enabled: Boolean get() = BuildConfig.SUPABASE_URL.isNotEmpty() && BuildConfig.SUPABASE_KEY.isNotEmpty()
+
+    /** An error answer from Supabase, with its HTTP status and body. */
+    class Failure(val status: Int, val body: String) : Exception("HTTP $status: $body") {
+        fun says(vararg words: String) = words.any { body.contains(it, ignoreCase = true) }
+    }
+
+    private const val PREFS = "cloud"
+
+    // ---------- HTTP ----------
+
+    private fun call(method: String, path: String, body: Any? = null, token: String? = null, prefer: String? = null): String {
+        val conn = URL(BuildConfig.SUPABASE_URL + path).openConnection() as HttpURLConnection
+        conn.connectTimeout = 10_000
+        conn.readTimeout = 15_000
+        conn.requestMethod = method
+        conn.setRequestProperty("apikey", BuildConfig.SUPABASE_KEY)
+        conn.setRequestProperty("Authorization", "Bearer " + (token ?: BuildConfig.SUPABASE_KEY))
+        conn.setRequestProperty("Accept", "application/json")
+        if (prefer != null) conn.setRequestProperty("Prefer", prefer)
+        try {
+            if (body != null) {
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", "application/json")
+                conn.outputStream.use { it.write(body.toString().toByteArray()) }
+            }
+            val status = conn.responseCode
+            val stream = if (status < 400) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (status >= 400) throw Failure(status, text)
+            return text
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun list(text: String): List<JSONObject> {
+        val a = JSONArray(text.ifBlank { "[]" })
+        return (0 until a.length()).map { a.getJSONObject(it) }
+    }
+
+    private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
+
+    // ---------- accounts (Supabase Auth) ----------
+
+    /** The logged-in account's Supabase id, or null. */
+    fun userId(ctx: Context): String? = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("user", null)
+
+    private fun save(ctx: Context, json: JSONObject) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("access", json.getString("access_token"))
+            .putString("refresh", json.getString("refresh_token"))
+            .putLong("expires_at", System.currentTimeMillis() / 1000 + json.optLong("expires_in", 3600))
+            .putString("user", json.getJSONObject("user").getString("id"))
+            .apply()
+    }
+
+    fun signOut(ctx: Context) {
+        val token = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("access", null)
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        if (token != null) Thread { runCatching { call("POST", "/auth/v1/logout", JSONObject(), token) } }.start()
+    }
+
+    enum class SignUp { SIGNED_IN, CHECK_EMAIL, EXISTS, BAD_EMAIL }
+
+    /** Creates the account. With email confirmation on in Supabase, the user must open the link before logging in. */
+    fun signUp(ctx: Context, name: String, email: String, password: String): SignUp {
+        val body = JSONObject().put("email", email.trim().lowercase()).put("password", password)
+            .put("data", JSONObject().put("name", name.trim()))
+        val json = try {
+            JSONObject(call("POST", "/auth/v1/signup", body))
+        } catch (e: Failure) {
+            return when {
+                e.says("already registered", "user_already_exists", "already been registered") -> SignUp.EXISTS
+                e.says("UTAR email", "Database error saving new user", "email_address_invalid") -> SignUp.BAD_EMAIL
+                else -> throw e
+            }
+        }
+        if (json.has("access_token")) {
+            save(ctx, json)
+            return SignUp.SIGNED_IN
+        }
+        // With confirmation on, Supabase also answers this way for an email that is already registered.
+        val identities = json.optJSONArray("identities") ?: json.optJSONObject("user")?.optJSONArray("identities")
+        if (identities != null && identities.length() == 0) return SignUp.EXISTS
+        return SignUp.CHECK_EMAIL
+    }
+
+    enum class SignIn { OK, WRONG, CHECK_EMAIL }
+
+    fun signIn(ctx: Context, email: String, password: String): SignIn {
+        val body = JSONObject().put("email", email.trim().lowercase()).put("password", password)
+        return try {
+            save(ctx, JSONObject(call("POST", "/auth/v1/token?grant_type=password", body)))
+            SignIn.OK
+        } catch (e: Failure) {
+            when {
+                e.says("email_not_confirmed", "Email not confirmed") -> SignIn.CHECK_EMAIL
+                e.status == 400 || e.status == 401 -> SignIn.WRONG
+                else -> throw e
+            }
+        }
+    }
+
+    /** A valid access token for the logged-in account (refreshed when it is about to run out), or null. */
+    private fun token(ctx: Context): String? {
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val access = p.getString("access", null) ?: return null
+        if (p.getLong("expires_at", 0) - 60 > System.currentTimeMillis() / 1000) return access
+        val refresh = p.getString("refresh", null) ?: return null
+        return try {
+            val json = JSONObject(call("POST", "/auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", refresh)))
+            save(ctx, json)
+            json.getString("access_token")
+        } catch (e: Failure) {
+            if (e.status in 400..499) p.edit().clear().apply()  // the login ran out: log in again
+            throw e
+        }
+    }
+
+    private fun mustToken(ctx: Context): String = token(ctx) ?: throw Failure(401, "Not logged in")
+
+    // ---------- reading ----------
+
+    /** Downloads what this user may see. A guest (no login) gets rides, ratings and driver names. */
+    fun snapshot(ctx: Context): CloudSnapshot {
+        val t = token(ctx)
+        val me = userId(ctx)
+        fun get(q: String) = list(call("GET", "/rest/v1/$q", token = t))
+        return CloudSnapshot(
+            drivers = get("drivers?select=*"),
+            me = if (t != null && me != null) get("profiles?select=*&id=eq.$me").firstOrNull() else null,
+            rides = get("rides?select=*&order=id"),
+            bookings = if (t != null) get("bookings?select=*&order=id") else emptyList(),
+            ratings = get("ratings?select=*&order=id"),
+            reports = if (t != null) get("reports?select=*&order=id") else emptyList(),
+            blocks = if (t != null) get("blocks?select=*") else emptyList()
+        )
+    }
+
+    // ---------- writing ----------
+
+    /** Posts a ride and returns its id. */
+    fun postRide(ctx: Context, origin: String, dest: String, departMs: Long, seats: Int, km: Double, womenOnly: Boolean): Long {
+        val body = JSONObject().put("driver_id", userId(ctx)).put("origin", origin).put("dest", dest)
+            .put("depart_ms", departMs).put("seats_total", seats).put("seats_left", seats).put("km", km)
+            .put("rate_cents", Rules.rateCents(km, seats)).put("type", Rules.typeFor(km)).put("women_only", womenOnly)
+        return list(call("POST", "/rest/v1/rides", body, mustToken(ctx), "return=representation")).first().getLong("id")
+    }
+
+    /** 0 booked, 1 full, 2 already booked, 3 own ride, 4 not found, 5 driver blocked, 6 already left (as [Db.book]). */
+    fun book(ctx: Context, rideId: Long): Int =
+        call("POST", "/rest/v1/rpc/book_seat", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toInt()
+
+    fun cancel(ctx: Context, rideId: Long): Boolean =
+        call("POST", "/rest/v1/rpc/cancel_booking", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toBoolean()
+
+    fun rate(ctx: Context, rideId: Long, driver: String, stars: Int, tags: Collection<String>, comment: String) {
+        val body = JSONObject().put("ride_id", rideId).put("rater_id", userId(ctx)).put("driver_id", driver).put("stars", stars)
+            .put("tags", tags.filter { it in Reviews.TAGS }.joinToString(","))
+            .put("comment", comment.trim().take(Reviews.MAX_COMMENT)).put("created_ms", System.currentTimeMillis())
+        call("POST", "/rest/v1/ratings?on_conflict=ride_id,rater_id", body, mustToken(ctx), "resolution=merge-duplicates")
+    }
+
+    fun report(ctx: Context, rideId: Long, driver: String, reason: String) {
+        val body = JSONObject().put("ride_id", rideId).put("reporter_id", userId(ctx)).put("driver_id", driver)
+            .put("reason", reason).put("created_ms", System.currentTimeMillis())
+        call("POST", "/rest/v1/reports?on_conflict=ride_id,reporter_id", body, mustToken(ctx), "resolution=merge-duplicates")
+    }
+
+    fun block(ctx: Context, driver: String) {
+        call("POST", "/rest/v1/blocks?on_conflict=user_id,driver_id", JSONObject().put("user_id", userId(ctx)).put("driver_id", driver),
+            mustToken(ctx), "resolution=ignore-duplicates")
+    }
+
+    fun unblock(ctx: Context, driver: String) {
+        call("DELETE", "/rest/v1/blocks?user_id=eq.${enc(userId(ctx).orEmpty())}&driver_id=eq.${enc(driver)}", token = mustToken(ctx))
+    }
+
+    /** Saves the phone number, emergency contact and car on the user's profile. */
+    fun saveInfo(ctx: Context, contact: Contact, car: Car) {
+        val body = JSONObject().put("phone", contact.phone.trim()).put("em_name", contact.emName.trim())
+            .put("em_phone", contact.emPhone.trim()).put("car_model", car.model.trim())
+            .put("car_colour", car.colour.trim()).put("car_plate", Rules.plate(car.plate))
+        call("PATCH", "/rest/v1/profiles?id=eq.${enc(userId(ctx).orEmpty())}", body, mustToken(ctx))
+    }
+}

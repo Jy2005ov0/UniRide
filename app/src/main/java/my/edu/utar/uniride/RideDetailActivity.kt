@@ -230,9 +230,11 @@ class RideDetailActivity : BaseActivity() {
         val reasons = resources.getStringArray(R.array.report_reasons)
         val items = reasons.mapIndexed { i, r ->
             Popup.Choice(r, R.drawable.ic_flag, "reason_$i") {
-                db.report(ride.id, uid, ride.driverId, REASON_KEYS[i])
-                Popup.banner(this, R.string.reported_ok)
-                refreshRide()
+                Store.report(this, ride.id, uid, ride.driverId, REASON_KEYS[i]) { ok ->
+                    if (isFinishing || isDestroyed) return@report
+                    Popup.banner(this, if (ok) R.string.reported_ok else R.string.err_cloud)
+                    refreshRide()
+                }
             }
         }
         Popup.choices(this, R.drawable.ic_flag, getString(R.string.report_title, ride.driverName),
@@ -241,9 +243,11 @@ class RideDetailActivity : BaseActivity() {
 
     private fun toggleBlock() {
         if (db.isBlocked(uid, ride.driverId)) {
-            db.unblock(uid, ride.driverId)
-            Popup.banner(this, R.string.unblocked_ok)
-            refreshRide()
+            Store.unblock(this, uid, ride.driverId) { ok ->
+                if (isFinishing || isDestroyed) return@unblock
+                Popup.banner(this, if (ok) R.string.unblocked_ok else R.string.err_cloud)
+                refreshRide()
+            }
             return
         }
         Popup.show(
@@ -252,9 +256,11 @@ class RideDetailActivity : BaseActivity() {
             message = getString(R.string.block_message),
             primary = R.string.block,
             onPrimary = {
-                db.block(uid, ride.driverId)
-                Popup.banner(this, R.string.blocked_ok)
-                refreshRide()
+                Store.block(this, uid, ride.driverId) { ok ->
+                    if (isFinishing || isDestroyed) return@block
+                    Popup.banner(this, if (ok) R.string.blocked_ok else R.string.err_cloud)
+                    refreshRide()
+                }
             },
             secondary = R.string.cancel
         )
@@ -263,9 +269,11 @@ class RideDetailActivity : BaseActivity() {
     /** Rating pop-up with five stars. Rating the same ride again updates the old rating. */
     private fun rateDriver() {
         Popup.rate(this, ride.driverName, db.myReview(ride.id, uid)) { stars, tags, comment ->
-            db.rate(ride.id, uid, ride.driverId, stars, tags, comment)
-            Popup.banner(this, R.string.rated_ok)
-            refreshRide()
+            Store.rate(this, ride.id, uid, ride.driverId, stars, tags, comment) { ok ->
+                if (isFinishing || isDestroyed) return@rate
+                Popup.banner(this, if (ok) R.string.rated_ok else R.string.err_cloud)
+                refreshRide()
+            }
         }
     }
 
@@ -280,14 +288,20 @@ class RideDetailActivity : BaseActivity() {
         if (!Session.requireAccount(this)) return
         findViewById<View>(R.id.error).visibility = View.GONE
         if (db.activeBookingId(ride.id, uid) != 0L) {
-            if (!db.cancel(ride.id, uid)) {
-                refreshRide()
-                showError(R.string.err_departed)
-                return
+            busy(true)
+            Store.cancel(this, ride.id, uid) { code ->
+                if (isFinishing || isDestroyed) return@cancel
+                busy(false)
+                when (code) {
+                    0 -> {
+                        Reminders.cancel(this, ride.id)
+                        refreshRide()
+                        Popup.banner(this, R.string.cancelled_ok)
+                    }
+                    Store.OFFLINE -> showError(R.string.err_cloud)
+                    else -> { refreshRide(); showError(R.string.err_departed) }
+                }
             }
-            Reminders.cancel(this, ride.id)
-            refreshRide()
-            Popup.banner(this, R.string.cancelled_ok)
             return
         }
         if (ride.womenOnly) {
@@ -300,8 +314,22 @@ class RideDetailActivity : BaseActivity() {
         } else book()
     }
 
+    /** Stops a second tap while a booking is being sent. */
+    private fun busy(on: Boolean) {
+        findViewById<View>(R.id.btn_book).isEnabled = !on
+    }
+
     private fun book() {
-        when (db.book(ride.id, uid)) {
+        busy(true)
+        Store.book(this, ride.id, uid) { code ->
+            if (isFinishing || isDestroyed) return@book
+            busy(false)
+            booked(code)
+        }
+    }
+
+    private fun booked(code: Int) {
+        when (code) {
             0 -> {
                 refreshRide()
                 Reminders.schedule(this, ride)
@@ -319,6 +347,7 @@ class RideDetailActivity : BaseActivity() {
             3 -> showError(R.string.err_own)
             5 -> showError(R.string.err_blocked)
             6 -> { showError(R.string.err_departed); refreshRide() }
+            Store.OFFLINE -> showError(R.string.err_cloud)
             else -> finish()
         }
     }

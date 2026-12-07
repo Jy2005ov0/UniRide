@@ -16,6 +16,9 @@
     <string name="err_name_empty">உங்கள் பெயரை உள்ளிடவும்</string>
     <string name="err_email_exists">அந்த மின்னஞ்சல் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது</string>
     <string name="err_login">மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு</string>
+    <string name="err_cloud">UniRide சேவையகத்தை அணுக முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="check_email_title">உங்கள் மின்னஞ்சலைப் பாருங்கள்</string>
+    <string name="check_email">உங்கள் UTAR மின்னஞ்சலுக்கு ஒரு இணைப்பை அனுப்பியுள்ளோம். கணக்கை உறுதிசெய்ய அதைத் திறந்து, பின்னர் உள்நுழையவும்.</string>
     <string name="tab_search">தேடு</string>
     <string name="tab_post">பதிவிடு</string>
     <string name="tab_trips">பயணங்கள்</string>

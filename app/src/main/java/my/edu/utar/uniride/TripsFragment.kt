@@ -13,7 +13,7 @@ import android.widget.TextView
  * My Trips as tickets, split into Upcoming and Past. Rides I drive are dark tickets.
  * Works offline because it only reads SQLite.
  */
-class TripsFragment : Fragment() {
+class TripsFragment : Fragment(), Refreshable {
 
     private lateinit var list: ListView
     private lateinit var empty: TextView
@@ -42,6 +42,8 @@ class TripsFragment : Fragment() {
         super.onResume()
         load()
     }
+
+    override fun refresh() = load()
 
     private fun load() {
         val db = Db(activity)

@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
  * Impact dashboard: CO2 ring against a goal, a tree that grows with CO2 saved, counting tiles,
  * a four-week chart, the day streak, medals, achievements and a picture to share.
  */
-class ImpactFragment : Fragment() {
+class ImpactFragment : Fragment(), Refreshable {
 
     private lateinit var root: View
 
@@ -31,7 +31,7 @@ class ImpactFragment : Fragment() {
         refresh()
     }
 
-    private fun refresh() {
+    override fun refresh() {
         val db = Db(activity)
         val uid = Session.userId(activity)
         val i = db.impact(uid)

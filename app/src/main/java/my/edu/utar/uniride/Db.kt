@@ -10,7 +10,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 4
+private const val DB_VERSION = 5
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -67,6 +67,11 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         if (o < 4) {
             // Version 4: quick tags with a rating ("on_time,safe").
             db.execSQL("ALTER TABLE ratings ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
+        }
+        if (o < 5) {
+            // Version 5: the account's id in Supabase, when the app uses the online database.
+            db.execSQL("ALTER TABLE users ADD COLUMN remote_id TEXT")
+            db.execSQL("CREATE UNIQUE INDEX users_remote ON users(remote_id)")
         }
     }
 
@@ -448,8 +453,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         readableDatabase.rawQuery("SELECT tags FROM ratings WHERE driver_id = ? AND tags != ''", id).use {
             while (it.moveToNext()) for (t in it.getString(0).split(",")) if (t in Reviews.TAGS) tagCounts[t] = (tagCounts[t] ?: 0) + 1
         }
+        // Seats taken on their rides: the same as their bookings, and also right with the online database,
+        // where the phone only sees other people's rides, not who booked them.
         val riders = readableDatabase.rawQuery(
-            "SELECT COUNT(*) FROM bookings b JOIN rides r ON r.id = b.ride_id WHERE r.driver_id = ? AND b.status = 'BOOKED'", id
+            "SELECT COALESCE(SUM(seats_total - seats_left), 0) FROM rides WHERE driver_id = ?", id
         ).use { if (it.moveToFirst()) it.getInt(0) else 0 }
         val recent = reviews("g.driver_id = ? AND (g.comment != '' OR g.tags != '')", id, 20)
         return DriverProfile(hist, tagCounts.entries.sortedByDescending { it.value }.map { it.key to it.value },
@@ -604,5 +611,107 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         rate(r1, ids[2], ids[1], 5, listOf("friendly", "chat"), "", now - 5 * d)
         rate(r2, ids[0], ids[2], 4, listOf("smooth"), "Smooth highway drive to KL, stopped once at R&R.", now - 4 * d)
         rate(r2, ids[1], ids[2], 4, listOf("on_time"), "", now - 20 * d)
+    }
+
+    // ---------- online database (Supabase) ----------
+
+    /** The Supabase id of a local account, or null for an account that only exists on this phone. */
+    fun remoteId(localId: Long): String? =
+        readableDatabase.rawQuery("SELECT remote_id FROM users WHERE id = ?", arrayOf(localId.toString())).use {
+            if (it.moveToFirst() && !it.isNull(0)) it.getString(0) else null
+        }
+
+    /** The local id of a Supabase account already on this phone, or -1. */
+    fun findRemote(remoteId: String): Long =
+        readableDatabase.rawQuery("SELECT id FROM users WHERE remote_id = ?", arrayOf(remoteId)).use {
+            if (it.moveToFirst()) it.getLong(0) else -1L
+        }
+
+    /** The local id for a Supabase account, adding or updating its row. */
+    fun localUser(remoteId: String, name: String, email: String? = null): Long {
+        val db = writableDatabase
+        val existing = db.rawQuery("SELECT id FROM users WHERE remote_id = ?", arrayOf(remoteId)).use {
+            if (it.moveToFirst()) it.getLong(0) else -1L
+        }
+        val cv = ContentValues().apply {
+            put("name", name)
+            // Other people's emails are private, so they get a placeholder that is never shown.
+            put("email", (email ?: "$remoteId@uniride.online").lowercase())
+        }
+        if (email != null) {
+            // An account made on this phone before the online database: link it instead of adding a copy.
+            val local = db.rawQuery("SELECT id FROM users WHERE email = ? AND remote_id IS NULL", arrayOf(email.lowercase())).use {
+                if (it.moveToFirst()) it.getLong(0) else -1L
+            }
+            if (local > 0 && existing < 0) {
+                cv.put("remote_id", remoteId)
+                db.update("users", cv, "id = ?", arrayOf(local.toString()))
+                return local
+            }
+            // Both exist: move the old phone-only copy out of the way, so the email stays unique.
+            if (local > 0) db.execSQL("UPDATE users SET email = 'old.' || id || '.' || email WHERE id = ?", arrayOf<Any>(local))
+        }
+        if (existing > 0) {
+            db.update("users", cv, "id = ?", arrayOf(existing.toString()))
+            return existing
+        }
+        cv.put("remote_id", remoteId)
+        cv.put("salt", "")
+        cv.put("hash", "")
+        return db.insert("users", null, cv)
+    }
+
+    /**
+     * Replaces this phone's copy of rides, bookings, ratings, reports and blocks with what Supabase sent.
+     * Ride ids are Supabase's own, so a ride keeps its id on every phone. [me] is the logged-in profile.
+     */
+    fun applyCloud(snap: CloudSnapshot) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val ids = HashMap<String, Long>()
+            fun uid(remote: String): Long = ids[remote] ?: localUser(remote, "").also { ids[remote] = it }
+            snap.me?.let { m ->
+                val me = localUser(m.getString("id"), m.optString("name"), m.optString("email"))
+                ids[m.getString("id")] = me
+                db.update("users", ContentValues().apply {
+                    for (k in listOf("phone", "em_name", "em_phone", "car_model", "car_colour", "car_plate")) put(k, m.optString(k))
+                }, "id = ?", arrayOf(me.toString()))
+            }
+            for (d in snap.drivers) if (d.getString("id") !in ids) ids[d.getString("id")] = localUser(d.getString("id"), d.optString("name"))
+            for (d in snap.drivers) {
+                db.update("users", ContentValues().apply {
+                    for (k in listOf("car_model", "car_colour", "car_plate")) put(k, d.optString(k))
+                }, "id = ?", arrayOf(uid(d.getString("id")).toString()))
+            }
+            for (t in listOf("bookings", "ratings", "reports", "blocks", "rides")) db.delete(t, null, null)
+            for (r in snap.rides) db.insert("rides", null, ContentValues().apply {
+                put("id", r.getLong("id")); put("driver_id", uid(r.getString("driver_id")))
+                put("origin", r.getString("origin")); put("dest", r.getString("dest"))
+                put("depart_ms", r.getLong("depart_ms")); put("seats_total", r.getInt("seats_total"))
+                put("seats_left", r.getInt("seats_left")); put("km", r.getDouble("km"))
+                put("rate_cents", r.getInt("rate_cents")); put("type", r.getString("type"))
+                put("women_only", if (r.optBoolean("women_only")) 1 else 0)
+            })
+            for (b in snap.bookings) db.insert("bookings", null, ContentValues().apply {
+                put("id", b.getLong("id")); put("ride_id", b.getLong("ride_id")); put("user_id", uid(b.getString("user_id")))
+                put("created_ms", b.getLong("created_ms")); put("status", b.getString("status"))
+            })
+            for (g in snap.ratings) db.insert("ratings", null, ContentValues().apply {
+                put("id", g.getLong("id")); put("ride_id", g.getLong("ride_id")); put("rater_id", uid(g.getString("rater_id")))
+                put("driver_id", uid(g.getString("driver_id"))); put("stars", g.getInt("stars"))
+                put("tags", g.optString("tags")); put("comment", g.optString("comment")); put("created_ms", g.getLong("created_ms"))
+            })
+            for (p in snap.reports) db.insert("reports", null, ContentValues().apply {
+                put("id", p.getLong("id")); put("ride_id", p.getLong("ride_id")); put("reporter_id", uid(p.getString("reporter_id")))
+                put("driver_id", uid(p.getString("driver_id"))); put("reason", p.getString("reason")); put("created_ms", p.getLong("created_ms"))
+            })
+            for (k in snap.blocks) db.insert("blocks", null, ContentValues().apply {
+                put("user_id", uid(k.getString("user_id"))); put("driver_id", uid(k.getString("driver_id")))
+            })
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 }

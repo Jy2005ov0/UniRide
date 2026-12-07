@@ -9,6 +9,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.Calendar
 
+/** A tab that can redraw itself after new data arrives from Supabase. */
+interface Refreshable {
+    fun refresh()
+}
+
 /** Hosts the four tabs as Fragments, with the greeting header and the floating tab bar. */
 class MainActivity : BaseActivity() {
 
@@ -66,6 +71,7 @@ class MainActivity : BaseActivity() {
                 },
                 onLogout = {
                     for (r in Reminders.upcoming(Db(this), Session.userId(this))) Reminders.cancel(this, r.id)
+                    Store.logout(this)
                     Session.clear(this)
                     startActivity(Intent(this, LoginActivity::class.java))
                     finish()
@@ -90,7 +96,19 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         updateBell()
+        // With Supabase, fetch what other phones changed (new rides, seats taken, ratings), then redraw.
+        if (Cloud.enabled && System.currentTimeMillis() - lastSync > 10_000) {
+            lastSync = System.currentTimeMillis()
+            Store.sync(this) { ok ->
+                if (!ok || isFinishing || isDestroyed) return@sync
+                updateBell()
+                (fragmentManager.findFragmentById(R.id.container) as? Refreshable)?.refresh()
+                if (!Session.isGuest(this)) Reminders.rescheduleAll(this)
+            }
+        }
     }
+
+    private var lastSync = 0L
 
     /** The red number on the bell. */
     private fun updateBell() {

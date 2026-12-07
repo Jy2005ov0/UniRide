@@ -15,6 +15,9 @@
     <string name="err_name_empty">Enter your name</string>
     <string name="err_email_exists">That email is already registered</string>
     <string name="err_login">Wrong email or password</string>
+    <string name="err_cloud">Couldn\'t reach UniRide\'s server. Check your internet and try again.</string>
+    <string name="check_email_title">Check your email</string>
+    <string name="check_email">We sent a link to your UTAR email. Open it to confirm your account, then log in.</string>
     <string name="tab_search">Find</string>
     <string name="tab_post">Post</string>
     <string name="tab_trips">My Trips</string>

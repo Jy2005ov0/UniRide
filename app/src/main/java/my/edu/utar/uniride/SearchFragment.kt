@@ -20,7 +20,7 @@ import android.widget.TextView
  * ride type, and narrow it down in the Filters sheet. Rides from nearby places count too, and
  * results are ranked by how well they match.
  */
-class SearchFragment : Fragment() {
+class SearchFragment : Fragment(), Refreshable {
 
     private lateinit var db: Db
     private lateinit var list: ListView
@@ -117,6 +117,8 @@ class SearchFragment : Fragment() {
         super.onResume()
         load()
     }
+
+    override fun refresh() = load()
 
     private fun results(f: Filters): List<Match> =
         Matcher.search(db.upcomingRides(Session.userId(activity)), fromInput.text.toString(), toInput.text.toString(), f)

@@ -64,12 +64,13 @@ pid = adb("shell", "pidof", PKG).strip()
 check("new app starts after the update", bool(pid))
 new = pull_db("new.db")
 v_new = new.execute("PRAGMA user_version").fetchone()[0]
-check("database upgraded to version 4", v_new == 4, str(v_new))
+check("database upgraded to version 5", v_new == 5, str(v_new))
 for t, n in before.items():
     check(f"{t} kept after the update ({n})", count(new, t) >= n, str(count(new, t)))
 check("users got phone and emergency contact", {"phone", "em_name", "em_phone"} <= cols(new, "users"))
 check("rides got women_only", "women_only" in cols(new, "rides"))
 check("ratings got tags", "tags" in cols(new, "ratings"))
+check("users got remote_id for Supabase", "remote_id" in cols(new, "users"))
 tables = {r[0] for r in new.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 check("reports and blocks tables exist", {"reports", "blocks"} <= tables, str(tables))
 check("schema is sound", new.execute("PRAGMA integrity_check").fetchone()[0] == "ok")

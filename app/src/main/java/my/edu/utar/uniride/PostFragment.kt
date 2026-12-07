@@ -18,7 +18,7 @@ import java.util.Calendar
  * Post a ride: route, a strip of days, common departure times, a seat stepper and the live fair rate.
  * "More" and "Other" open the full date and time pickers. The road distance comes from OSRM on submit.
  */
-class PostFragment : Fragment() {
+class PostFragment : Fragment(), Refreshable {
 
     private lateinit var spFrom: Spinner
     private lateinit var spTo: Spinner
@@ -209,6 +209,8 @@ class PostFragment : Fragment() {
         showCar()
     }
 
+    override fun refresh() = showCar()
+
     /** "Riders will look for: White Perodua Myvi · AKN 4821", or a nudge to add the car. Tapping opens Safety & my info. */
     private fun showCar() {
         val line = view?.findViewById<TextView>(R.id.car_line) ?: return
@@ -251,14 +253,16 @@ class PostFragment : Fragment() {
         Osrm.route(a, b) { route ->
             if (!isAdded) return@route
             val women = view?.findViewById<android.widget.Switch>(R.id.switch_women)?.isChecked == true
-            val db = Db(activity)
-            val id = db.postRide(Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women)
-            db.getRide(id)?.let { Reminders.schedule(activity, it) }
-            Reminders.askOnce(activity)
-            btnPost.isEnabled = true
-            btnPost.setText(R.string.post_ride)
-            Popup.banner(activity, R.string.posted_ok)
-            (activity as MainActivity).select(2)
+            Store.postRide(activity, Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women) { id ->
+                if (!isAdded) return@postRide
+                btnPost.isEnabled = true
+                btnPost.setText(R.string.post_ride)
+                if (id <= 0) return@postRide fail(R.string.err_cloud)
+                Db(activity).getRide(id)?.let { Reminders.schedule(activity, it) }
+                Reminders.askOnce(activity)
+                Popup.banner(activity, R.string.posted_ok)
+                (activity as MainActivity).select(2)
+            }
         }
     }
 }

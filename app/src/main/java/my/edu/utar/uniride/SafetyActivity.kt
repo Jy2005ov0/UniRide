@@ -67,10 +67,19 @@ class SafetyActivity : BaseActivity() {
                 return@setOnClickListener
             }
             error.visibility = View.GONE
-            db.saveContact(uid, c)
-            db.saveCar(uid, car)
-            carPlate.setText(Rules.plate(car.plate))
-            Popup.banner(this, R.string.saved_ok)
+            save.isEnabled = false
+            Store.saveInfo(this, uid, c, car) { ok ->
+                if (isFinishing || isDestroyed) return@saveInfo
+                save.isEnabled = true
+                if (!ok) {
+                    error.setText(R.string.err_cloud)
+                    error.visibility = View.VISIBLE
+                    Fx.shake(save)
+                    return@saveInfo
+                }
+                carPlate.setText(Rules.plate(car.plate))
+                Popup.banner(this, R.string.saved_ok)
+            }
         }
         showSafety()
     }
@@ -104,9 +113,11 @@ class SafetyActivity : BaseActivity() {
             }
             Fx.pressable(unblock)
             unblock.setOnClickListener {
-                db.unblock(uid, d.id)
-                Popup.banner(this, R.string.unblocked_ok)
-                showSafety()
+                Store.unblock(this, uid, d.id) { ok ->
+                    if (isFinishing || isDestroyed) return@unblock
+                    Popup.banner(this, if (ok) R.string.unblocked_ok else R.string.err_cloud)
+                    showSafety()
+                }
             }
             row.addView(unblock, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             list.addView(row)

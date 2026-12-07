@@ -1,0 +1,232 @@
+-- UniRide on Supabase: run this once in your project (Dashboard -> SQL Editor -> New query -> paste -> Run).
+-- It is safe to run again: it drops and recreates UniRide's tables, so it also clears their data.
+--
+-- Tables (Table Editor): profiles, rides, bookings, ratings, reports, blocks.
+-- Accounts themselves are under Authentication -> Users.
+
+drop view if exists public.drivers;
+drop table if exists public.blocks, public.reports, public.ratings, public.bookings, public.rides, public.profiles cascade;
+drop function if exists public.handle_new_user() cascade;
+drop function if exists public.book_seat(bigint);
+drop function if exists public.cancel_booking(bigint);
+drop function if exists public.now_ms();
+
+-- ---------- tables ----------
+
+-- One row per account (made automatically at sign-up), plus the three demo drivers.
+create table public.profiles (
+  id         uuid primary key,
+  email      text not null unique,
+  name       text not null,
+  phone      text not null default '',
+  em_name    text not null default '',   -- emergency contact
+  em_phone   text not null default '',
+  car_model  text not null default '',
+  car_colour text not null default '',
+  car_plate  text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table public.rides (
+  id          bigint generated always as identity primary key,
+  driver_id   uuid not null references public.profiles(id) on delete cascade,
+  origin      text not null,
+  dest        text not null,
+  depart_ms   bigint not null,               -- departure time, milliseconds since 1970 (UTC)
+  seats_total int not null check (seats_total between 1 and 6),
+  seats_left  int not null,
+  km          double precision not null check (km > 0),
+  rate_cents  int not null check (rate_cents >= 0),
+  type        text not null check (type in ('COMMUTE', 'LONG')),
+  women_only  boolean not null default false,
+  created_at  timestamptz not null default now(),
+  check (seats_left between 0 and seats_total)
+);
+
+create table public.bookings (
+  id         bigint generated always as identity primary key,
+  ride_id    bigint not null references public.rides(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  created_ms bigint not null,
+  status     text not null check (status in ('BOOKED', 'CANCELLED'))
+);
+create index on public.bookings(ride_id);
+create index on public.bookings(user_id);
+
+create table public.ratings (
+  id         bigint generated always as identity primary key,
+  ride_id    bigint not null references public.rides(id) on delete cascade,
+  rater_id   uuid not null references public.profiles(id) on delete cascade,
+  driver_id  uuid not null references public.profiles(id) on delete cascade,
+  stars      int not null check (stars between 1 and 5),
+  tags       text not null default '',       -- e.g. 'on_time,safe'
+  comment    text not null default '' check (char_length(comment) <= 200),
+  created_ms bigint not null,
+  unique (ride_id, rater_id)
+);
+
+create table public.reports (
+  id          bigint generated always as identity primary key,
+  ride_id     bigint not null references public.rides(id) on delete cascade,
+  reporter_id uuid not null references public.profiles(id) on delete cascade,
+  driver_id   uuid not null references public.profiles(id) on delete cascade,
+  reason      text not null,
+  created_ms  bigint not null,
+  unique (ride_id, reporter_id)
+);
+
+create table public.blocks (
+  user_id   uuid not null references public.profiles(id) on delete cascade,
+  driver_id uuid not null references public.profiles(id) on delete cascade,
+  primary key (user_id, driver_id)
+);
+
+-- What everyone may see of other users: their name and car (never email, phone or emergency contact).
+create view public.drivers as
+  select id, name, car_model, car_colour, car_plate from public.profiles;
+grant select on public.drivers to anon, authenticated;
+
+-- ---------- sign-up ----------
+
+-- Only UTAR emails may register, and each new account gets its profiles row.
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if lower(new.email) not like '%@1utar.my' and lower(new.email) not like '%@utar.edu.my' then
+    raise exception 'Use your UTAR email (@1utar.my or @utar.edu.my)';
+  end if;
+  insert into public.profiles (id, email, name)
+  values (new.id, lower(new.email), coalesce(nullif(trim(new.raw_user_meta_data ->> 'name'), ''), split_part(new.email, '@', 1)));
+  return new;
+end $$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ---------- booking and cancelling (one place, so two riders cannot take the last seat) ----------
+
+create function public.now_ms() returns bigint language sql stable as $$
+  select (extract(epoch from now()) * 1000)::bigint
+$$;
+
+-- Returns 0 booked, 1 full, 2 already booked, 3 own ride, 4 not found, 5 driver blocked, 6 already left.
+create function public.book_seat(p_ride bigint) returns int
+language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  r  public.rides;
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  select * into r from public.rides where id = p_ride for update;
+  if not found then return 4; end if;
+  if r.driver_id = me then return 3; end if;
+  if r.depart_ms <= public.now_ms() then return 6; end if;
+  if exists (select 1 from public.bookings where ride_id = p_ride and user_id = me and status = 'BOOKED') then return 2; end if;
+  if exists (select 1 from public.blocks where user_id = me and driver_id = r.driver_id) then return 5; end if;
+  if r.seats_left <= 0 then return 1; end if;
+  insert into public.bookings (ride_id, user_id, created_ms, status) values (p_ride, me, public.now_ms(), 'BOOKED');
+  update public.rides set seats_left = seats_left - 1 where id = p_ride;
+  return 0;
+end $$;
+
+-- Returns true when a booking was cancelled. A ride that has left cannot be cancelled.
+create function public.cancel_booking(p_ride bigint) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  me  uuid := auth.uid();
+  bid bigint;
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  perform 1 from public.rides where id = p_ride and depart_ms > public.now_ms() for update;
+  if not found then return false; end if;
+  select id into bid from public.bookings where ride_id = p_ride and user_id = me and status = 'BOOKED' limit 1;
+  if bid is null then return false; end if;
+  update public.bookings set status = 'CANCELLED' where id = bid;
+  update public.rides set seats_left = seats_left + 1 where id = p_ride;
+  return true;
+end $$;
+
+revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint) from public, anon;
+grant execute on function public.book_seat(bigint), public.cancel_booking(bigint) to authenticated;
+
+-- ---------- who may read and change what (row level security) ----------
+
+alter table public.profiles enable row level security;
+alter table public.rides    enable row level security;
+alter table public.bookings enable row level security;
+alter table public.ratings  enable row level security;
+alter table public.reports  enable row level security;
+alter table public.blocks   enable row level security;
+
+-- Your own profile: read and edit it (other people only see public.drivers).
+create policy "own profile: read"   on public.profiles for select to authenticated using (id = auth.uid());
+create policy "own profile: update" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+-- Rides: everyone (guests too) can browse; you post rides as yourself. Seats change only through book_seat.
+create policy "rides: browse" on public.rides for select to anon, authenticated using (true);
+create policy "rides: post"   on public.rides for insert to authenticated
+  with check (driver_id = auth.uid() and seats_left = seats_total);
+
+-- Bookings: your own, and the bookings on rides you drive. Made only through book_seat / cancel_booking.
+create policy "bookings: mine or my rides" on public.bookings for select to authenticated
+  using (user_id = auth.uid() or exists (select 1 from public.rides r where r.id = ride_id and r.driver_id = auth.uid()));
+
+-- Ratings: everyone can read; only a rider who booked the ride can rate its driver.
+create policy "ratings: read" on public.ratings for select to anon, authenticated using (true);
+create policy "ratings: rate" on public.ratings for insert to authenticated
+  with check (rater_id = auth.uid()
+    and exists (select 1 from public.rides r where r.id = ride_id and r.driver_id = ratings.driver_id)
+    and exists (select 1 from public.bookings b where b.ride_id = ratings.ride_id and b.user_id = auth.uid() and b.status = 'BOOKED'));
+create policy "ratings: change mine" on public.ratings for update to authenticated
+  using (rater_id = auth.uid()) with check (rater_id = auth.uid());
+
+-- Reports: send and see your own (the team reads all of them in the dashboard).
+create policy "reports: mine"   on public.reports for select to authenticated using (reporter_id = auth.uid());
+create policy "reports: send"   on public.reports for insert to authenticated with check (reporter_id = auth.uid());
+create policy "reports: change" on public.reports for update to authenticated using (reporter_id = auth.uid()) with check (reporter_id = auth.uid());
+
+-- Blocked drivers: only your own list.
+create policy "blocks: mine"    on public.blocks for select to authenticated using (user_id = auth.uid());
+create policy "blocks: add"     on public.blocks for insert to authenticated with check (user_id = auth.uid());
+create policy "blocks: remove"  on public.blocks for delete to authenticated using (user_id = auth.uid());
+
+-- ---------- demo drivers and rides, so the Find tab is not empty on day one ----------
+
+insert into public.profiles (id, email, name, car_model, car_colour, car_plate) values
+  ('00000000-0000-0000-0000-00000000a001', 'aiman@demo.uniride',    'Aiman',    'Perodua Myvi', 'White',  'AKN 4821'),
+  ('00000000-0000-0000-0000-00000000a002', 'meiling@demo.uniride',  'Mei Ling', 'Honda City',   'Silver', 'WVB 3307'),
+  ('00000000-0000-0000-0000-00000000a003', 'karthik@demo.uniride',  'Karthik',  'Proton Saga',  'Red',    'PKA 1295');
+
+-- Rate per seat = km x RM0.50 / (seats + 1), as in the app.
+insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type, women_only)
+select d::uuid, o, t, public.now_ms() + h * 3600000, s, s, km, round(km * 50 / (s + 1))::int,
+       case when km <= 30 then 'COMMUTE' else 'LONG' end, w
+from (values
+  ('00000000-0000-0000-0000-00000000a001', 'Westlake',             'UTAR Kampar Campus',   20, 3, 4.2,   false),
+  ('00000000-0000-0000-0000-00000000a001', 'Taman Mahsuri Impian', 'UTAR Kampar Campus',   44, 3, 3.1,   false),
+  ('00000000-0000-0000-0000-00000000a002', 'Unisuites',            'UTAR Kampar Campus',   22, 3, 2.4,   false),
+  ('00000000-0000-0000-0000-00000000a002', 'UTAR Kampar Campus',   'Ipoh',                 50, 3, 41.0,  false),
+  ('00000000-0000-0000-0000-00000000a003', 'UTAR Kampar Campus',   'Kuala Lumpur',         72, 3, 172.0, false),
+  ('00000000-0000-0000-0000-00000000a003', 'Meadow Park',          'UTAR Kampar Campus',   25, 2, 3.0,   false),
+  ('00000000-0000-0000-0000-00000000a003', 'Champs Elysees',       'UTAR Kampar Campus',   28, 3, 2.6,   false),
+  ('00000000-0000-0000-0000-00000000a002', 'Stanford',             'UTAR Kampar Campus',   47, 3, 2.2,   true),
+  ('00000000-0000-0000-0000-00000000a001', 'UTAR Kampar Campus',   'Penang (George Town)', 96, 3, 190.0, false)
+) as v(d, o, t, h, s, km, w);
+
+-- Demo reviews, so the demo drivers already have a score.
+insert into public.ratings (ride_id, rater_id, driver_id, stars, tags, comment, created_ms)
+select r.id, v.rater::uuid, r.driver_id, v.stars, v.tags, v.comment, public.now_ms() - v.days * 86400000
+from (values
+  ('Westlake',           '00000000-0000-0000-0000-00000000a002', 5, 'on_time,friendly',   'Picked me up right at the Westlake gate. Great music too!', 2),
+  ('Westlake',           '00000000-0000-0000-0000-00000000a003', 4, 'safe',               'Careful driver, a few minutes late because of the rain.',   9),
+  ('Unisuites',          '00000000-0000-0000-0000-00000000a001', 5, 'on_time,clean,safe', 'Super clean car and very punctual.',                        1),
+  ('Unisuites',          '00000000-0000-0000-0000-00000000a003', 5, 'friendly,chat',      '',                                                          5),
+  ('UTAR Kampar Campus', '00000000-0000-0000-0000-00000000a001', 4, 'smooth',             'Smooth highway drive to KL, stopped once at R&R.',          4),
+  ('UTAR Kampar Campus', '00000000-0000-0000-0000-00000000a002', 4, 'on_time',            '',                                                          20)
+) as v(origin, rater, stars, tags, comment, days)
+join lateral (
+  select id, driver_id from public.rides
+  where origin = v.origin and (v.origin <> 'UTAR Kampar Campus' or dest = 'Kuala Lumpur')
+  order by id limit 1
+) r on true;

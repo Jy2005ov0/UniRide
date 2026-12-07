@@ -19,8 +19,9 @@ class LoginActivity : BaseActivity() {
         }
         val db = Db(this)
         if (Session.isGuest(this)) Session.clear(this)
-        db.seedIfEmpty()
-        if (db.getUser(Session.userId(this)) != null) {
+        // Without Supabase the phone gets its own demo drivers; online, they come from the database.
+        if (!Cloud.enabled) db.seedIfEmpty()
+        if (db.getUser(Session.userId(this)) != null && Store.loggedIn(this, Session.userId(this))) {
             openMain()
             return
         }
@@ -44,14 +45,19 @@ class LoginActivity : BaseActivity() {
         Fx.pressable(btn)
 
         btn.setOnClickListener {
-            val user = db.login(email.text.toString(), password.text.toString())
-            if (user == null) {
-                error.setText(R.string.err_login)
-                error.visibility = TextView.VISIBLE
-                Fx.shake(btn)
-            } else {
-                Session.set(this, user.id)
-                openMain()
+            btn.isEnabled = false
+            error.visibility = TextView.GONE
+            Store.login(this, email.text.toString(), password.text.toString()) { result ->
+                if (isFinishing || isDestroyed) return@login
+                btn.isEnabled = true
+                if (result.error != 0) {
+                    error.setText(result.error)
+                    error.visibility = TextView.VISIBLE
+                    Fx.shake(btn)
+                } else {
+                    Session.set(this, result.userId)
+                    openMain()
+                }
             }
         }
         val guest = findViewById<Button>(R.id.btn_guest)
