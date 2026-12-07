@@ -148,8 +148,8 @@ instead, for example to test without touching our data:
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 
    ```properties
-   uniride.supabaseUrl=https://your-project.supabase.co
-   uniride.supabaseKey=your-publishable-key
+   uniride.supabaseUrl=https://abcdefghijklmnop.supabase.co
+   uniride.supabaseKey=sb_publishable_abc123xyz
    ```
 
 The publishable key is fine to keep in the app. Never put the secret / service_role key in it.
