@@ -79,12 +79,12 @@ def card(name, lines, seconds):
     return out
 
 
-KEEP_PAUSE, MAX_SPEED, TARGET, MIN_SECS = 2.0, 1.0, 22.0, 8.0
+KEEP_PAUSE, MAX_SPEED, TARGET, MIN_SECS = 1.0, 1.0, 22.0, 5.0
 
 
 def frozen(src):
     """Stretches where the screen does not change (the emulator loading or waiting), from freezedetect."""
-    log = subprocess.run(["ffmpeg", "-v", "info", "-i", src, "-vf", "freezedetect=n=0.002:d=2.4", "-f", "null", "-"],
+    log = subprocess.run(["ffmpeg", "-v", "info", "-i", src, "-vf", "freezedetect=n=0.002:d=1.2", "-f", "null", "-"],
                          capture_output=True, text=True).stderr
     starts = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", log)]
     ends = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", log)]
@@ -123,7 +123,7 @@ def scene(i, total, s):
     # Only a gentle speed-up if a scene is still long; short ones hold their last frame.
     speed = min(MAX_SPEED, max(1.0, kept / TARGET))
     played = kept / speed
-    hold = max(2.0, MIN_SECS - played)
+    hold = max(1.5, MIN_SECS - played)
     secs = played + hold
     ph = 940
     pw = 424  # 940 x 720/1600, rounded to an even width
@@ -133,13 +133,11 @@ def scene(i, total, s):
     # nothing at all, so a still scene uses its last frame as a looped picture instead.
     still = distinct_frames(src) < 3
     if not still:
-        smooth = f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
         select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
         trim = f"select='not({select})'," if cuts else ""
         run(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf",
              f"fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},scale={pw}:{ph},"
-             # The emulator draws about 9 frames a second: rebuild the in-between frames from the motion.
-             + smooth +
+             # Real frames only, at their real moments: blending between them looks like slow motion.
              f"tpad=stop_mode=clone:stop_duration={hold + 1:.2f},setsar=1",
              "-t", f"{secs:.2f}", *ENC, phone])
         # Never ship an empty phone: if the motion pass lost the picture, fall back to a still.
