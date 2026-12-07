@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""
+Checks the real Supabase project (URL and key from gradle.properties) the way the app talks to it:
+accounts, demo rides, booking, ride requests, ratings, reports, blocks and privacy rules.
+
+Run by .github/workflows/cloud-check.yml. Every run makes two test accounts
+(cloudtest-<run>-rider@1utar.my and -driver@1utar.my). The ride it creates from a request
+leaves 3 minutes later, so it drops off everybody's Find list by itself.
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+props = dict(l.strip().split("=", 1) for l in open("gradle.properties") if "=" in l and not l.startswith("#"))
+URL = props["uniride.supabaseUrl"].rstrip("/")
+KEY = props["uniride.supabaseKey"]
+RUN = os.environ.get("GITHUB_RUN_ID", str(int(time.time())))
+results = []
+
+
+def call(method, path, body=None, token=None, prefer=None):
+    req = urllib.request.Request(URL + path, method=method, data=None if body is None else json.dumps(body).encode())
+    req.add_header("apikey", KEY)
+    req.add_header("Accept", "application/json")
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    if body is not None:
+        req.add_header("Content-Type", "application/json")
+    if prefer:
+        req.add_header("Prefer", prefer)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            text = r.read().decode()
+            return r.status, json.loads(text) if text.strip() else None
+    except urllib.error.HTTPError as e:
+        text = e.read().decode()
+        try:
+            return e.code, json.loads(text)
+        except ValueError:
+            return e.code, text
+
+
+def check(name, ok, detail=""):
+    results.append(ok)
+    print(("PASS  " if ok else "FAIL  ") + name + ("" if ok or not detail else f"  ({detail})"), flush=True)
+    return ok
+
+
+def now_ms():
+    return int(time.time() * 1000)
+
+
+def sign_up(who, name):
+    email = f"cloudtest-{RUN}-{who}@1utar.my"
+    s, j = call("POST", "/auth/v1/signup", {"email": email, "password": "secret123", "data": {"name": name}})
+    ok = s == 200 and isinstance(j, dict) and "access_token" in j
+    if not check(f"sign up {email} logs straight in", ok, f"HTTP {s}: {str(j)[:300]}"):
+        if s == 200:
+            print("      -> Supabase wants the email confirmed first. Turn off Authentication > Sign In / Providers > "
+                  "Email > Confirm email, or new users cannot log in until they open the email.")
+        return None, None, email
+    return j["access_token"], j["user"]["id"], email
+
+
+def main():
+    print("Supabase project:", URL)
+
+    # ---- guest
+    s, rides = call("GET", "/rest/v1/rides?select=*")
+    check("guest can browse rides", s == 200 and isinstance(rides, list), f"HTTP {s}: {rides}")
+    upcoming = [r for r in rides or [] if r["depart_ms"] > now_ms() and r["seats_left"] > 0]
+    check("there are upcoming rides with seats to book", len(upcoming) > 0,
+          f"{len(rides or [])} rides, none upcoming: the demo rides have expired, run schema.sql again")
+    s, drivers = call("GET", "/rest/v1/drivers?select=*")
+    check("guest can see driver names", s == 200 and len(drivers) >= 3, f"HTTP {s}: {drivers}")
+    check("driver list shows no emails or phones", s == 200 and all(set(d) <= {"id", "name", "car"} for d in drivers),
+          str(drivers[:1]))
+    s, j = call("GET", "/rest/v1/profiles?select=*")
+    check("guest cannot read profiles", s != 200 or j == [], f"HTTP {s}: {str(j)[:200]}")
+    s, j = call("GET", "/rest/v1/bookings?select=*")
+    check("guest cannot read bookings", s != 200 or j == [], f"HTTP {s}: {str(j)[:200]}")
+
+    # ---- accounts
+    s, j = call("POST", "/auth/v1/signup", {"email": f"cloudtest-{RUN}@gmail.com", "password": "secret123", "data": {"name": "X"}})
+    check("a non-UTAR email is refused", s >= 400, f"HTTP {s}: {str(j)[:200]}")
+    rider, rider_id, rider_email = sign_up("rider", "Cloud Rider")
+    driver, driver_id, _ = sign_up("driver", "Cloud Driver")
+    if not rider or not driver:
+        return finish()
+    s, j = call("POST", "/auth/v1/token?grant_type=password", {"email": rider_email, "password": "secret123"})
+    check("log in with email and password", s == 200 and "access_token" in j, f"HTTP {s}: {str(j)[:200]}")
+    s, j = call("POST", "/auth/v1/token?grant_type=password", {"email": rider_email, "password": "wrong-pass"})
+    check("a wrong password is refused", s in (400, 401), f"HTTP {s}")
+    s, j = call("GET", f"/rest/v1/profiles?select=*&id=eq.{rider_id}", token=rider)
+    check("sign-up made the profile with the name", s == 200 and j and j[0]["name"] == "Cloud Rider", f"HTTP {s}: {j}")
+    check("the profile keeps the email", s == 200 and j and j[0].get("email") == rider_email, str(j)[:200])
+
+    # ---- my info
+    info = {"phone": "0123456789", "em_name": "Mum", "em_phone": "0198765432", "car_model": "Myvi", "car_colour": "Red", "car_plate": "ABC 1234"}
+    s, j = call("PATCH", f"/rest/v1/profiles?id=eq.{rider_id}", info, rider, "return=representation")
+    check("save phone, emergency contact and car", s == 200 and j and j[0]["phone"] == "0123456789", f"HTTP {s}: {j}")
+    s, j = call("GET", f"/rest/v1/profiles?select=*&id=eq.{rider_id}", token=driver)
+    check("another user cannot read my phone", s == 200 and j == [], f"HTTP {s}: {j}")
+    s, j = call("PATCH", f"/rest/v1/profiles?id=eq.{rider_id}", {"phone": "666"}, driver, "return=representation")
+    check("another user cannot change my profile", s != 200 or j == [], f"HTTP {s}: {j}")
+
+    # ---- booking a demo ride
+    ride = upcoming[0]
+    s, code = call("POST", "/rest/v1/rpc/book_seat", {"p_ride": ride["id"]}, rider)
+    check(f"book a seat on ride {ride['id']}", s == 200 and code == 0, f"HTTP {s}: {code}")
+    s, j = call("GET", f"/rest/v1/rides?select=seats_left&id=eq.{ride['id']}")
+    check("the ride has one seat less", s == 200 and j[0]["seats_left"] == ride["seats_left"] - 1, f"{j}")
+    s, code = call("POST", "/rest/v1/rpc/book_seat", {"p_ride": ride["id"]}, rider)
+    check("booking the same ride twice is refused", code == 2, f"HTTP {s}: {code}")
+    s, j = call("GET", "/rest/v1/bookings?select=*", token=rider)
+    check("I see my booking", s == 200 and any(b["ride_id"] == ride["id"] and b["status"] == "BOOKED" for b in j), f"{j}")
+    s, j = call("GET", "/rest/v1/bookings?select=*", token=driver)
+    check("another rider does not see my booking", s == 200 and not any(b["user_id"] == rider_id for b in j), f"{j}")
+    s, ok = call("POST", "/rest/v1/rpc/cancel_booking", {"p_ride": ride["id"]}, rider)
+    check("cancel the booking", s == 200 and ok is True, f"HTTP {s}: {ok}")
+    s, j = call("GET", f"/rest/v1/rides?select=seats_left&id=eq.{ride['id']}")
+    check("the seat is free again", s == 200 and j[0]["seats_left"] == ride["seats_left"], f"{j}")
+    s, j = call("POST", "/rest/v1/bookings", {"ride_id": ride["id"], "user_id": rider_id, "status": "BOOKED"}, rider)
+    check("bookings cannot be written directly (only through book_seat)", s >= 400, f"HTTP {s}")
+    s, j = call("PATCH", f"/rest/v1/rides?id=eq.{ride['id']}", {"seats_left": 99}, rider, "return=representation")
+    check("a rider cannot change someone's ride", s != 200 or j == [], f"HTTP {s}: {j}")
+
+    # ---- report and block
+    s, j = call("POST", "/rest/v1/reports?on_conflict=ride_id,reporter_id",
+                {"ride_id": ride["id"], "reporter_id": rider_id, "driver_id": ride["driver_id"], "reason": "Cloud check", "created_ms": now_ms()},
+                rider, "resolution=merge-duplicates")
+    check("report a driver", s in (200, 201), f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/blocks?on_conflict=user_id,driver_id", {"user_id": rider_id, "driver_id": ride["driver_id"]},
+                rider, "resolution=ignore-duplicates")
+    check("block a driver", s in (200, 201), f"HTTP {s}: {j}")
+    s, code = call("POST", "/rest/v1/rpc/book_seat", {"p_ride": ride["id"]}, rider)
+    check("a blocked driver's ride cannot be booked", code == 5, f"HTTP {s}: {code}")
+    s, j = call("DELETE", f"/rest/v1/blocks?user_id=eq.{rider_id}&driver_id=eq.{ride['driver_id']}", token=rider)
+    check("unblock the driver", s in (200, 204), f"HTTP {s}: {j}")
+
+    # ---- ride requests
+    soon = now_ms() + 3 * 60 * 1000
+    req = {"rider_id": rider_id, "origin": "UTAR Kampar", "dest": "Ipoh Amanjaya", "depart_ms": soon, "km": 40.0,
+           "status": "OPEN", "created_ms": now_ms()}
+    s, j = call("POST", "/rest/v1/requests", req, rider, "return=representation")
+    check("post a ride request", s == 201 and j, f"HTTP {s}: {j}")
+    first = j[0]["id"] if s == 201 else None
+    s, j = call("PATCH", f"/rest/v1/requests?id=eq.{first}&status=eq.OPEN", {"status": "CANCELLED"}, rider, "return=representation")
+    check("cancel my request", s == 200 and j and j[0]["status"] == "CANCELLED", f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/requests", req, rider, "return=representation")
+    second = j[0]["id"] if s == 201 else None
+    s, j = call("GET", "/rest/v1/requests?select=*", token=driver)
+    ids = [q["id"] for q in j] if s == 200 else []
+    check("a driver sees the open request", second in ids, f"HTTP {s}: {ids}")
+    check("a driver does not see the cancelled one", first not in ids, f"{ids}")
+    s, j = call("PATCH", f"/rest/v1/requests?id=eq.{second}", {"status": "CANCELLED"}, driver, "return=representation")
+    check("a driver cannot cancel someone's request", s != 200 or j == [], f"HTTP {s}: {j}")
+    s, rid = call("POST", "/rest/v1/rpc/accept_request", {"p_request": second, "p_seats": 3}, rider)
+    check("I cannot accept my own request", rid == -2, f"HTTP {s}: {rid}")
+    s, rid = call("POST", "/rest/v1/rpc/accept_request", {"p_request": second, "p_seats": 3}, driver)
+    check("the driver accepts it and a ride is made", s == 200 and isinstance(rid, int) and rid > 0, f"HTTP {s}: {rid}")
+    s, j = call("GET", f"/rest/v1/rides?select=*&id=eq.{rid}")
+    check("the new ride: driver, route, 3 seats with 1 taken",
+          s == 200 and j and j[0]["driver_id"] == driver_id and j[0]["dest"] == "Ipoh Amanjaya"
+          and j[0]["seats_total"] == 3 and j[0]["seats_left"] == 2, f"{j}")
+    s, j = call("GET", "/rest/v1/bookings?select=*", token=rider)
+    check("the rider is booked on it", s == 200 and any(b["ride_id"] == rid and b["status"] == "BOOKED" for b in j), f"{j}")
+    s, j = call("GET", "/rest/v1/bookings?select=*", token=driver)
+    check("the driver sees the rider's booking on his ride", s == 200 and any(b["ride_id"] == rid for b in j), f"{j}")
+    s, j = call("GET", f"/rest/v1/requests?select=*&id=eq.{second}", token=rider)
+    check("the request shows as accepted with the ride", s == 200 and j and j[0]["status"] == "ACCEPTED" and j[0]["ride_id"] == rid, f"{j}")
+    s, again = call("POST", "/rest/v1/rpc/accept_request", {"p_request": second, "p_seats": 3}, driver)
+    check("a request can only be accepted once", again == -1, f"HTTP {s}: {again}")
+
+    # ---- rating
+    rating = {"ride_id": rid, "rater_id": rider_id, "driver_id": driver_id, "stars": 5, "tags": "on_time",
+              "comment": "Cloud check", "created_ms": now_ms()}
+    s, j = call("POST", "/rest/v1/ratings?on_conflict=ride_id,rater_id", rating, rider, "resolution=merge-duplicates")
+    check("rate the driver of a booked ride", s in (200, 201), f"HTTP {s}: {j}")
+    rating["stars"] = 4
+    s, j = call("POST", "/rest/v1/ratings?on_conflict=ride_id,rater_id", rating, rider, "resolution=merge-duplicates")
+    check("change my rating", s in (200, 201), f"HTTP {s}: {j}")
+    s, j = call("GET", f"/rest/v1/ratings?select=stars&ride_id=eq.{rid}")
+    check("everyone sees one rating of 4 stars", s == 200 and [r["stars"] for r in j] == [4], f"{j}")
+    s, j = call("POST", "/rest/v1/ratings", dict(rating, ride_id=ride["id"], driver_id=ride["driver_id"]), driver)
+    check("rating a ride you did not book is refused", s >= 400, f"HTTP {s}: {j}")
+
+    # ---- posting a ride (into the past, so nobody sees it in Find)
+    body = {"driver_id": driver_id, "origin": "Cloud check", "dest": "Cloud check", "depart_ms": now_ms() - 60_000,
+            "seats_total": 2, "seats_left": 2, "km": 1.0, "rate_cents": 100, "type": "COMMUTE", "women_only": False}
+    s, j = call("POST", "/rest/v1/rides", body, driver, "return=representation")
+    check("a driver can post a ride", s == 201 and j, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/rides", dict(body, driver_id=rider_id), driver)
+    check("posting a ride as someone else is refused", s >= 400, f"HTTP {s}: {j}")
+
+    s, j = call("POST", "/auth/v1/logout", {}, rider)
+    check("log out", s in (200, 204), f"HTTP {s}: {j}")
+    finish()
+
+
+def finish():
+    failed = results.count(False)
+    print(f"\n{len(results) - failed} passed, {failed} failed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
