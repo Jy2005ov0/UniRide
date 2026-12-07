@@ -103,9 +103,17 @@ def scene(i, total, s):
     played = kept / speed
     hold = max(2.0, MIN_SECS - played)
     secs = played + hold
-    # A screen that never moves is saved as one or two frames; interpolation needs motion, so skip it there.
-    smooth = (f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
-              if distinct_frames(src) >= 3 else f"fps={FPS},")
+    # A screen that never moves is saved as one or two frames. Some ffmpeg builds play such a clip as
+    # nothing at all, so a still scene uses its last frame as a looped picture instead.
+    still = distinct_frames(src) < 3
+    if still:
+        png = os.path.join(WORK, f"still{i:02d}.png")
+        run(["ffmpeg", "-y", "-v", "error", "-sseof", "-1", "-i", src, "-update", "1", "-frames:v", "1", png])
+        if not os.path.exists(png):
+            run(["ffmpeg", "-y", "-v", "error", "-i", src, "-frames:v", "1", png])
+        cuts, kept, speed, played = [], 0.0, 1.0, 0.0
+        hold = secs = MIN_SECS
+    smooth = f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
     select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
     trim = f"select='not({select})'," if cuts else ""
     ph = 940
@@ -114,11 +122,17 @@ def scene(i, total, s):
     # One drawtext per caption line: some ffmpeg builds draw a line break as a box.
     lines = textwrap.wrap(s["caption"], 40)
     caption = ",".join(draw(f"c{i}_{k}", line, REG, 38, SOFT, 900, 500 + k * 62) for k, line in enumerate(lines))
+    if still:
+        phone = f"[0:v]scale={pw}:{ph},fps={FPS},setsar=1[ph];"
+        source = ["-loop", "1", "-framerate", str(FPS), "-t", f"{secs:.2f}", "-i", png]
+    else:
+        phone = (f"[0:v]fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},scale={pw}:{ph},"
+                 # The emulator draws about 9 frames a second: rebuild the in-between frames from the motion.
+                 + smooth +
+                 f"tpad=stop_mode=clone:stop_duration={hold:.2f},setsar=1[ph];")
+        source = ["-i", src]
     filters = (
-        f"[0:v]fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},scale={pw}:{ph},"
-        # The emulator draws about 9 frames a second: rebuild the in-between frames from the motion.
-        + smooth +
-        f"tpad=stop_mode=clone:stop_duration={hold:.2f},setsar=1[ph];"
+        phone +
         f"[1:v]drawbox=x={px - 10}:y={py - 10}:w={pw + 20}:h={ph + 20}:color=0x2B463D:t=fill[bg];"
         f"[bg][ph]overlay={px}:{py}:shortest=1,"
         + draw(f"n{i}", f"{i:02d} / {total:02d}", SEMI, 30, LIME, 900, 300) + ","
@@ -130,7 +144,7 @@ def scene(i, total, s):
     )
     out = os.path.join(WORK, f"part{i:02d}.mp4")
     print(f"scene {i}: {raw:.1f} s recorded, {raw - kept:.1f} s of waiting cut, {speed:.2f}x, {secs:.1f} s in the video", flush=True)
-    run(["ffmpeg", "-y", "-v", "error", "-i", src,
+    run(["ffmpeg", "-y", "-v", "error", *source,
          "-f", "lavfi", "-i", f"color=c={INK}:s={W}x{H}:r={FPS}:d={secs:.2f}",
          "-filter_complex", filters, "-map", "[v]", "-t", f"{secs:.2f}", *ENC, out])
     return out
