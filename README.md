@@ -143,7 +143,9 @@ one phone shows up on everyone's. The phone keeps a copy in SQLite, which is why
 Security rules in the database stop users from seeing each other's email, phone number or emergency
 contact.
 
-To set up your own Supabase project:
+The app is already connected to our Supabase project (the URL and key are in `gradle.properties`), so you
+don't need to do anything to build it. The steps below are only if you want to use your own Supabase project
+instead, for example to test without touching our data:
 
 1. Create a free project on supabase.com (Singapore region).
 2. In the SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql), then
@@ -151,7 +153,7 @@ To set up your own Supabase project:
    If your project was made before the map pins were added, also run
    [`supabase/add_map_spots.sql`](supabase/add_map_spots.sql).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
-4. Copy the Project URL and the publishable key into `gradle.properties`:
+4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 
    ```properties
    uniride.supabaseUrl=https://your-project.supabase.co
