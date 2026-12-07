@@ -33,6 +33,9 @@ class PostFragment : Fragment(), Refreshable {
     private lateinit var timeOther: android.widget.FrameLayout
     private var seats = 3
 
+    /** True: a passenger asking for a ride. False: a driver offering one. */
+    private var asking = false
+
     private val cal: Calendar = Calendar.getInstance().apply {
         add(Calendar.DAY_OF_YEAR, 1)
         set(Calendar.HOUR_OF_DAY, 8)
@@ -75,6 +78,12 @@ class PostFragment : Fragment(), Refreshable {
         minus.setOnClickListener { if (seats > 1) { seats--; updateFare() } }
         plus.setOnClickListener { if (seats < 6) { seats++; updateFare() } }
 
+        val segDrive = v.findViewById<TextView>(R.id.seg_drive)
+        val segNeed = v.findViewById<TextView>(R.id.seg_need)
+        segDrive.setOnClickListener { asking = false; showMode(v) }
+        segNeed.setOnClickListener { asking = true; showMode(v) }
+        showMode(v)
+
         buildDays()
         buildTimes()
         Fx.pressable(btnPost)
@@ -82,6 +91,21 @@ class PostFragment : Fragment(), Refreshable {
         updateFare()
         Fx.crossfade(v)
         return v
+    }
+
+    /** Driver mode shows seats, women-only and the car; passenger mode only needs the route and time. */
+    private fun showMode(v: View) {
+        for ((seg, on) in listOf(v.findViewById<TextView>(R.id.seg_drive) to !asking, v.findViewById<TextView>(R.id.seg_need) to asking)) {
+            seg.setBackgroundResource(if (on) R.drawable.bg_segment_on else 0)
+            seg.setTextColor(activity.getColor(if (on) R.color.lime else R.color.text_secondary))
+        }
+        v.findViewById<TextView>(R.id.post_heading).setText(if (asking) R.string.request_heading else R.string.post_title)
+        val driverOnly = if (asking) View.GONE else View.VISIBLE
+        for (id in listOf(R.id.seats_card, R.id.women_card, R.id.car_line)) v.findViewById<View>(id).visibility = driverOnly
+        v.findViewById<View>(R.id.request_note).visibility = if (asking) View.VISIBLE else View.GONE
+        btnPost.setText(if (asking) R.string.post_request else R.string.post_ride)
+        error.visibility = View.GONE
+        updateFare()
     }
 
     // ---- day strip -------------------------------------------------------------------------
@@ -230,7 +254,8 @@ class PostFragment : Fragment(), Refreshable {
         val b = Places.all[spTo.selectedItemPosition]
         val km = Places.estimateRoadKm(a, b)
         fareTitle.text = getString(R.string.fare_title, km)
-        estimate.text = Rules.rm(Rules.rateCents(km, seats))
+        // A passenger sees what they would pay if the driver offers three seats.
+        estimate.text = Rules.rm(Rules.rateCents(km, if (asking) 3 else seats))
     }
 
     private fun fail(msg: Int) {
@@ -250,8 +275,20 @@ class PostFragment : Fragment(), Refreshable {
         btnPost.setText(R.string.posting)
         val seatsOffered = seats
         val whenMs = cal.timeInMillis
+        val request = asking
         Osrm.route(a, b) { route ->
             if (!isAdded) return@route
+            if (request) {
+                Store.postRequest(activity, Session.userId(activity), a.name, b.name, whenMs, route.km) { id ->
+                    if (!isAdded) return@postRequest
+                    btnPost.isEnabled = true
+                    btnPost.setText(R.string.post_request)
+                    if (id <= 0) return@postRequest fail(R.string.err_cloud)
+                    Popup.banner(activity, R.string.request_posted)
+                    (activity as MainActivity).select(2)
+                }
+                return@route
+            }
             val women = view?.findViewById<android.widget.Switch>(R.id.switch_women)?.isChecked == true
             Store.postRide(activity, Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women) { id ->
                 if (!isAdded) return@postRide

@@ -383,4 +383,29 @@
     <string name="cd_seat_minus">One seat fewer</string>
     <string name="cd_seat_plus">One seat more</string>
     <string name="err_departed">This ride has already left.</string>
+    <!-- ride requests (passenger asks, driver accepts) -->
+    <string name="seg_drive">I\'m driving</string>
+    <string name="seg_need">I need a ride</string>
+    <string name="request_heading">Ask for a ride</string>
+    <string name="post_request">Post request</string>
+    <string name="request_posted">Request posted. Drivers can see it now.</string>
+    <string name="chip_requests">Requests</string>
+    <string name="empty_requests">No one is asking for a ride right now.</string>
+    <string name="tag_request">Needs a ride</string>
+    <string name="accept_title">Drive %1$s?</string>
+    <string name="accept_message">How many seats will you offer? %1$s takes one; the rest stay open for other riders.</string>
+    <string name="accepted_ok">Ride created. You\'ll find it in My Trips.</string>
+    <string name="err_request_gone">This request was already taken or cancelled.</string>
+    <string name="my_requests_title">Waiting for a driver</string>
+    <string name="request_cancelled">Request cancelled</string>
+    <string name="cancel_request">Cancel request</string>
+    <string name="request_note">A driver who accepts gets a ride with you already booked.</string>
+    <plurals name="requests_found">
+        <item quantity="one">%1$d person needs a ride</item>
+        <item quantity="other">%1$d people need a ride</item>
+    </plurals>
+    <plurals name="accept_seats">
+        <item quantity="one">%1$d seat</item>
+        <item quantity="other">%1$d seats</item>
+    </plurals>
 </resources>

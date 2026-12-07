@@ -57,6 +57,9 @@
             <TextView android:id="@+id/chip_all" style="@style/Chip" android:text="@string/chip_all" />
             <TextView android:id="@+id/chip_commute" style="@style/Chip" android:text="@string/chip_commute" />
             <TextView android:id="@+id/chip_long" style="@style/Chip" android:text="@string/chip_long" />
+            <TextView android:id="@+id/chip_requests" style="@style/Chip"
+                android:drawableStart="@drawable/ic_person" android:drawablePadding="6dp"
+                android:drawableTint="@color/ink" android:text="@string/chip_requests" />
             <TextView android:id="@+id/chip_filters" style="@style/Chip"
                 android:drawableStart="@drawable/ic_tune" android:drawablePadding="6dp"
                 android:drawableTint="@color/ink" android:text="@string/filters" />

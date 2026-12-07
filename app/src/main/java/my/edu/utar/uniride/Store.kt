@@ -144,6 +144,44 @@ object Store {
         }, done)
     }
 
+    // ---------- ride requests ----------
+
+    /** The new request's id, or -1 when it could not be saved online. */
+    fun postRequest(ctx: Context, uid: Long, origin: String, dest: String, departMs: Long, km: Double, done: (Long) -> Unit) {
+        if (!Cloud.enabled) { done(Db(ctx).postRequest(uid, origin, dest, departMs, km)); return }
+        val app = ctx.applicationContext
+        bg({
+            var id = -1L
+            attempt("request") { id = Cloud.postRequest(app, origin, dest, departMs, km) }
+            if (id > 0) attempt("sync") { pull(app) }
+            id
+        }, done)
+    }
+
+    /** 0 cancelled, 1 no longer open, or [OFFLINE]. */
+    fun cancelRequest(ctx: Context, id: Long, uid: Long, done: (Int) -> Unit) {
+        if (!Cloud.enabled) { done(if (Db(ctx).cancelRequest(id, uid)) 0 else 1); return }
+        val app = ctx.applicationContext
+        bg({
+            var code = OFFLINE
+            attempt("cancel request") { code = if (Cloud.cancelRequest(app, id)) 0 else 1 }
+            if (code != OFFLINE) attempt("sync") { pull(app) }
+            code
+        }, done)
+    }
+
+    /** The new ride's id, the negative codes of [Db.acceptRequest], or -[OFFLINE]. */
+    fun acceptRequest(ctx: Context, id: Long, uid: Long, seatsOffered: Int, done: (Long) -> Unit) {
+        if (!Cloud.enabled) { done(Db(ctx).acceptRequest(id, uid, seatsOffered)); return }
+        val app = ctx.applicationContext
+        bg({
+            var result = -OFFLINE.toLong()
+            attempt("accept") { result = Cloud.acceptRequest(app, id, seatsOffered) }
+            if (result != -OFFLINE.toLong()) attempt("sync") { pull(app) }
+            result
+        }, done)
+    }
+
     // ---------- ratings, reports, blocks and my info ----------
 
     /** Runs [local] without Supabase, or [online] then a refresh; [done] gets false when it could not be saved. */

@@ -72,6 +72,12 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             // Version 5: the account's id in Supabase, when the app uses the online database.
             db.execSQL("ALTER TABLE users ADD COLUMN remote_id TEXT")
             db.execSQL("CREATE UNIQUE INDEX users_remote ON users(remote_id)")
+            // Ride requests: a passenger asks for a ride and a driver accepts it.
+            db.execSQL(
+                "CREATE TABLE requests(id INTEGER PRIMARY KEY AUTOINCREMENT, rider_id INTEGER NOT NULL, " +
+                    "origin TEXT NOT NULL, dest TEXT NOT NULL, depart_ms INTEGER NOT NULL, km REAL NOT NULL, " +
+                    "status TEXT NOT NULL, ride_id INTEGER, created_ms INTEGER NOT NULL)"
+            )
         }
     }
 
@@ -613,6 +619,77 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         rate(r2, ids[1], ids[2], 4, listOf("on_time"), "", now - 20 * d)
     }
 
+    // ---------- ride requests ----------
+
+    fun postRequest(riderId: Long, origin: String, dest: String, departMs: Long, km: Double): Long =
+        writableDatabase.insert("requests", null, ContentValues().apply {
+            put("rider_id", riderId); put("origin", origin); put("dest", dest); put("depart_ms", departMs)
+            put("km", km); put("status", "OPEN"); put("created_ms", System.currentTimeMillis())
+        })
+
+    private fun requests(where: String, args: Array<String>): List<RideRequest> {
+        val c = readableDatabase.rawQuery(
+            "SELECT q.id, q.rider_id, u.name, q.origin, q.dest, q.depart_ms, q.km, q.status, q.ride_id " +
+                "FROM requests q JOIN users u ON u.id = q.rider_id WHERE $where ORDER BY q.depart_ms", args
+        )
+        val out = ArrayList<RideRequest>()
+        c.use {
+            while (it.moveToNext()) out.add(RideRequest(it.getLong(0), it.getLong(1), it.getString(2), it.getString(3),
+                it.getString(4), it.getLong(5), it.getDouble(6), it.getString(7), if (it.isNull(8)) 0L else it.getLong(8)))
+        }
+        return out
+    }
+
+    /** Open requests from other people that a driver could accept. */
+    fun openRequests(userId: Long): List<RideRequest> = requests(
+        "q.status = 'OPEN' AND q.depart_ms > ? AND q.rider_id != ?",
+        arrayOf(System.currentTimeMillis().toString(), userId.toString())
+    )
+
+    /** This user's own requests still waiting for a driver. */
+    fun myRequests(userId: Long): List<RideRequest> = requests(
+        "q.status = 'OPEN' AND q.depart_ms > ? AND q.rider_id = ?",
+        arrayOf(System.currentTimeMillis().toString(), userId.toString())
+    )
+
+    fun getRequest(id: Long): RideRequest? = requests("q.id = ?", arrayOf(id.toString())).firstOrNull()
+
+    fun cancelRequest(id: Long, userId: Long): Boolean {
+        val cv = ContentValues().apply { put("status", "CANCELLED") }
+        return writableDatabase.update("requests", cv, "id = ? AND rider_id = ? AND status = 'OPEN'",
+            arrayOf(id.toString(), userId.toString())) > 0
+    }
+
+    /**
+     * The driver accepts a request: a ride with [seatsOffered] seats is made and the passenger takes one.
+     * Returns the new ride's id, or -1 taken or cancelled, -2 own request, -3 already left.
+     */
+    fun acceptRequest(id: Long, driverId: Long, seatsOffered: Int): Long {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val q = getRequest(id)
+            val code = when {
+                q == null || q.status != "OPEN" -> -1L
+                q.riderId == driverId -> -2L
+                q.departMs <= System.currentTimeMillis() -> -3L
+                else -> 0L
+            }
+            if (code < 0 || q == null) return code
+            val rideId = postRide(driverId, q.origin, q.dest, q.departMs, seatsOffered.coerceIn(1, 6), q.km)
+            db.insert("bookings", null, ContentValues().apply {
+                put("ride_id", rideId); put("user_id", q.riderId)
+                put("created_ms", System.currentTimeMillis()); put("status", "BOOKED")
+            })
+            db.execSQL("UPDATE rides SET seats_left = seats_left - 1 WHERE id = ?", arrayOf<Any>(rideId))
+            db.execSQL("UPDATE requests SET status = 'ACCEPTED', ride_id = ? WHERE id = ?", arrayOf<Any>(rideId, id))
+            db.setTransactionSuccessful()
+            return rideId
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     // ---------- online database (Supabase) ----------
 
     /** The Supabase id of a local account, or null for an account that only exists on this phone. */
@@ -684,7 +761,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                     for (k in listOf("car_model", "car_colour", "car_plate")) put(k, d.optString(k))
                 }, "id = ?", arrayOf(uid(d.getString("id")).toString()))
             }
-            for (t in listOf("bookings", "ratings", "reports", "blocks", "rides")) db.delete(t, null, null)
+            for (t in listOf("requests", "bookings", "ratings", "reports", "blocks", "rides")) db.delete(t, null, null)
             for (r in snap.rides) db.insert("rides", null, ContentValues().apply {
                 put("id", r.getLong("id")); put("driver_id", uid(r.getString("driver_id")))
                 put("origin", r.getString("origin")); put("dest", r.getString("dest"))
@@ -705,6 +782,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             for (p in snap.reports) db.insert("reports", null, ContentValues().apply {
                 put("id", p.getLong("id")); put("ride_id", p.getLong("ride_id")); put("reporter_id", uid(p.getString("reporter_id")))
                 put("driver_id", uid(p.getString("driver_id"))); put("reason", p.getString("reason")); put("created_ms", p.getLong("created_ms"))
+            })
+            for (q in snap.requests) db.insert("requests", null, ContentValues().apply {
+                put("id", q.getLong("id")); put("rider_id", uid(q.getString("rider_id")))
+                put("origin", q.getString("origin")); put("dest", q.getString("dest"))
+                put("depart_ms", q.getLong("depart_ms")); put("km", q.getDouble("km")); put("status", q.getString("status"))
+                if (!q.isNull("ride_id")) put("ride_id", q.getLong("ride_id"))
+                put("created_ms", q.getLong("created_ms"))
             })
             for (k in snap.blocks) db.insert("blocks", null, ContentValues().apply {
                 put("user_id", uid(k.getString("user_id"))); put("driver_id", uid(k.getString("driver_id")))

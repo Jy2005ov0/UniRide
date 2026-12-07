@@ -11,6 +11,19 @@ import kotlin.math.sqrt
 
 data class User(val id: Long, val name: String, val email: String)
 
+/** A passenger asking for a ride. A driver who accepts it gets a ride with the passenger already booked. */
+data class RideRequest(
+    val id: Long,
+    val riderId: Long,
+    val riderName: String,
+    val origin: String,
+    val dest: String,
+    val departMs: Long,
+    val km: Double,
+    val status: String,      // OPEN, ACCEPTED or CANCELLED
+    val rideId: Long = 0L    // the ride made when a driver accepted
+)
+
 data class Ride(
     val id: Long,
     val driverId: Long,

@@ -370,4 +370,29 @@
     <string name="cd_seat_minus">减少一个座位</string>
     <string name="cd_seat_plus">增加一个座位</string>
     <string name="err_departed">这趟行程已经出发了。</string>
+    <!-- ride requests (passenger asks, driver accepts) -->
+    <string name="seg_drive">我开车</string>
+    <string name="seg_need">我要搭车</string>
+    <string name="request_heading">发布搭车请求</string>
+    <string name="post_request">发布请求</string>
+    <string name="request_posted">请求已发布，司机现在可以看到。</string>
+    <string name="chip_requests">搭车请求</string>
+    <string name="empty_requests">目前没有人需要搭车。</string>
+    <string name="tag_request">需要搭车</string>
+    <string name="accept_title">载 %1$s？</string>
+    <string name="accept_message">你要提供几个座位？%1$s 占一个，其余座位留给其他乘客。</string>
+    <string name="accepted_ok">行程已创建，可在“我的行程”中查看。</string>
+    <string name="err_request_gone">这个请求已被接走或已取消。</string>
+    <string name="my_requests_title">等待司机</string>
+    <string name="request_cancelled">请求已取消</string>
+    <string name="cancel_request">取消请求</string>
+    <string name="request_note">接受请求的司机会创建行程，并为你预订好座位。</string>
+    <plurals name="requests_found">
+        <item quantity="one">%1$d 人需要搭车</item>
+        <item quantity="other">%1$d 人需要搭车</item>
+    </plurals>
+    <plurals name="accept_seats">
+        <item quantity="one">%1$d 个座位</item>
+        <item quantity="other">%1$d 个座位</item>
+    </plurals>
 </resources>

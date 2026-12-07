@@ -1,14 +1,15 @@
 -- UniRide on Supabase: run this once in your project (Dashboard -> SQL Editor -> New query -> paste -> Run).
 -- It is safe to run again: it drops and recreates UniRide's tables, so it also clears their data.
 --
--- Tables (Table Editor): profiles, rides, bookings, ratings, reports, blocks.
+-- Tables (Table Editor): profiles, rides, requests, bookings, ratings, reports, blocks.
 -- Accounts themselves are under Authentication -> Users.
 
 drop view if exists public.drivers;
-drop table if exists public.blocks, public.reports, public.ratings, public.bookings, public.rides, public.profiles cascade;
+drop table if exists public.requests, public.blocks, public.reports, public.ratings, public.bookings, public.rides, public.profiles cascade;
 drop function if exists public.handle_new_user() cascade;
 drop function if exists public.book_seat(bigint);
 drop function if exists public.cancel_booking(bigint);
+drop function if exists public.accept_request(bigint, int);
 drop function if exists public.now_ms();
 
 -- ---------- tables ----------
@@ -81,6 +82,21 @@ create table public.blocks (
   primary key (user_id, driver_id)
 );
 
+-- A passenger asking for a ride ("I need a ride from Westlake to campus tomorrow at 8").
+-- A driver who accepts it gets a ride with the passenger already booked (accept_request).
+create table public.requests (
+  id         bigint generated always as identity primary key,
+  rider_id   uuid not null references public.profiles(id) on delete cascade,
+  origin     text not null,
+  dest       text not null,
+  depart_ms  bigint not null,
+  km         double precision not null check (km > 0),
+  status     text not null default 'OPEN' check (status in ('OPEN', 'ACCEPTED', 'CANCELLED')),
+  ride_id    bigint references public.rides(id) on delete set null,
+  created_ms bigint not null
+);
+create index on public.requests(status, depart_ms);
+
 -- What everyone may see of other users: their name and car (never email, phone or emergency contact).
 create view public.drivers as
   select id, name, car_model, car_colour, car_plate from public.profiles;
@@ -147,8 +163,34 @@ begin
   return true;
 end $$;
 
-revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint) from public, anon;
-grant execute on function public.book_seat(bigint), public.cancel_booking(bigint) to authenticated;
+-- A driver accepts a request: makes a ride with p_seats seats and books the passenger into one.
+-- Returns the new ride id, or -1 taken or cancelled, -2 own request, -3 already left.
+create function public.accept_request(p_request bigint, p_seats int) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare
+  me  uuid := auth.uid();
+  q   public.requests;
+  rid bigint;
+  n   int := least(greatest(p_seats, 1), 6);
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  select * into q from public.requests where id = p_request for update;
+  if not found or q.status <> 'OPEN' then return -1; end if;
+  if q.rider_id = me then return -2; end if;
+  if q.depart_ms <= public.now_ms() then return -3; end if;
+  -- A passenger who blocked this driver never gets them.
+  if exists (select 1 from public.blocks where user_id = q.rider_id and driver_id = me) then return -1; end if;
+  insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type)
+  values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, round(q.km * 50 / (n + 1))::int,
+          case when q.km <= 30 then 'COMMUTE' else 'LONG' end)
+  returning id into rid;
+  insert into public.bookings (ride_id, user_id, created_ms, status) values (rid, q.rider_id, public.now_ms(), 'BOOKED');
+  update public.requests set status = 'ACCEPTED', ride_id = rid where id = p_request;
+  return rid;
+end $$;
+
+revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) from public, anon;
+grant execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) to authenticated;
 
 -- ---------- who may read and change what (row level security) ----------
 
@@ -158,6 +200,7 @@ alter table public.bookings enable row level security;
 alter table public.ratings  enable row level security;
 alter table public.reports  enable row level security;
 alter table public.blocks   enable row level security;
+alter table public.requests enable row level security;
 
 -- Your own profile: read and edit it (other people only see public.drivers).
 create policy "own profile: read"   on public.profiles for select to authenticated using (id = auth.uid());
@@ -185,6 +228,14 @@ create policy "ratings: change mine" on public.ratings for update to authenticat
 create policy "reports: mine"   on public.reports for select to authenticated using (reporter_id = auth.uid());
 create policy "reports: send"   on public.reports for insert to authenticated with check (reporter_id = auth.uid());
 create policy "reports: change" on public.reports for update to authenticated using (reporter_id = auth.uid()) with check (reporter_id = auth.uid());
+
+-- Requests: drivers see open ones, you see your own; you post and cancel your own. Accepting is accept_request.
+create policy "requests: open or mine" on public.requests for select to authenticated
+  using (status = 'OPEN' or rider_id = auth.uid());
+create policy "requests: post"   on public.requests for insert to authenticated
+  with check (rider_id = auth.uid() and status = 'OPEN' and ride_id is null);
+create policy "requests: cancel" on public.requests for update to authenticated
+  using (rider_id = auth.uid() and status = 'OPEN') with check (rider_id = auth.uid() and status = 'CANCELLED');
 
 -- Blocked drivers: only your own list.
 create policy "blocks: mine"    on public.blocks for select to authenticated using (user_id = auth.uid());

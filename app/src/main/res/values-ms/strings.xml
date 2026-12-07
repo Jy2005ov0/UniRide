@@ -370,4 +370,29 @@
     <string name="cd_seat_plus">Tambah satu tempat duduk</string>
     <string name="err_departed">Perjalanan ini sudah bertolak.</string>
     <string name="chart_unit">kg</string>
+    <!-- ride requests (passenger asks, driver accepts) -->
+    <string name="seg_drive">Saya memandu</string>
+    <string name="seg_need">Saya perlu tumpang</string>
+    <string name="request_heading">Minta tumpangan</string>
+    <string name="post_request">Hantar permintaan</string>
+    <string name="request_posted">Permintaan dihantar. Pemandu kini boleh melihatnya.</string>
+    <string name="chip_requests">Permintaan</string>
+    <string name="empty_requests">Tiada sesiapa meminta tumpangan sekarang.</string>
+    <string name="tag_request">Perlu tumpang</string>
+    <string name="accept_title">Bawa %1$s?</string>
+    <string name="accept_message">Berapa tempat duduk yang anda tawarkan? %1$s ambil satu; selebihnya terbuka untuk penumpang lain.</string>
+    <string name="accepted_ok">Perjalanan dicipta. Lihat di Perjalanan Saya.</string>
+    <string name="err_request_gone">Permintaan ini sudah diambil atau dibatalkan.</string>
+    <string name="my_requests_title">Menunggu pemandu</string>
+    <string name="request_cancelled">Permintaan dibatalkan</string>
+    <string name="cancel_request">Batalkan permintaan</string>
+    <string name="request_note">Pemandu yang menerima akan membuat perjalanan dengan tempat anda sudah ditempah.</string>
+    <plurals name="requests_found">
+        <item quantity="one">%1$d orang perlu tumpang</item>
+        <item quantity="other">%1$d orang perlu tumpang</item>
+    </plurals>
+    <plurals name="accept_seats">
+        <item quantity="one">%1$d tempat duduk</item>
+        <item quantity="other">%1$d tempat duduk</item>
+    </plurals>
 </resources>

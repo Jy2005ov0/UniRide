@@ -382,4 +382,29 @@
     <string name="cd_seat_minus">ஒரு இருக்கை குறை</string>
     <string name="cd_seat_plus">ஒரு இருக்கை கூட்டு</string>
     <string name="err_departed">இந்தப் பயணம் ஏற்கெனவே புறப்பட்டுவிட்டது.</string>
+    <!-- ride requests (passenger asks, driver accepts) -->
+    <string name="seg_drive">நான் ஓட்டுகிறேன்</string>
+    <string name="seg_need">எனக்கு சவாரி வேண்டும்</string>
+    <string name="request_heading">சவாரி கேளுங்கள்</string>
+    <string name="post_request">கோரிக்கையை இடு</string>
+    <string name="request_posted">கோரிக்கை இடப்பட்டது. ஓட்டுநர்கள் இப்போது பார்க்கலாம்.</string>
+    <string name="chip_requests">கோரிக்கைகள்</string>
+    <string name="empty_requests">இப்போது யாரும் சவாரி கேட்கவில்லை.</string>
+    <string name="tag_request">சவாரி தேவை</string>
+    <string name="accept_title">%1$s ஐ அழைத்துச் செல்லவா?</string>
+    <string name="accept_message">எத்தனை இருக்கைகள் தருவீர்கள்? %1$s ஒன்றை எடுப்பார்; மீதி மற்ற பயணிகளுக்குத் திறந்திருக்கும்.</string>
+    <string name="accepted_ok">சவாரி உருவாக்கப்பட்டது. என் பயணங்களில் பார்க்கலாம்.</string>
+    <string name="err_request_gone">இந்தக் கோரிக்கை ஏற்கனவே எடுக்கப்பட்டது அல்லது ரத்து செய்யப்பட்டது.</string>
+    <string name="my_requests_title">ஓட்டுநருக்காகக் காத்திருக்கிறது</string>
+    <string name="request_cancelled">கோரிக்கை ரத்து செய்யப்பட்டது</string>
+    <string name="cancel_request">கோரிக்கையை ரத்து செய்</string>
+    <string name="request_note">ஏற்கும் ஓட்டுநர் உங்களுக்கு இருக்கை முன்பதிவுடன் சவாரியை உருவாக்குவார்.</string>
+    <plurals name="requests_found">
+        <item quantity="one">%1$d பேருக்கு சவாரி தேவை</item>
+        <item quantity="other">%1$d பேருக்கு சவாரி தேவை</item>
+    </plurals>
+    <plurals name="accept_seats">
+        <item quantity="one">%1$d இருக்கை</item>
+        <item quantity="other">%1$d இருக்கைகள்</item>
+    </plurals>
 </resources>

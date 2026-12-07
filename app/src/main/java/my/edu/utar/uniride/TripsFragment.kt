@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.Gravity
+import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 
@@ -63,7 +65,65 @@ class TripsFragment : Fragment(), Refreshable {
 
         val shown = if (showPast) past else upcoming
         list.adapter = TripAdapter(activity, shown, posts.map { it.id }.toSet())
+        val waiting = if (showPast) emptyList() else db.myRequests(uid)
+        showRequests(waiting)
         empty.setText(if (showPast) R.string.empty_past else R.string.empty_trips)
-        empty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        empty.visibility = if (shown.isEmpty() && waiting.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    /** "Waiting for a driver" cards for the user's open ride requests, each with Cancel request. */
+    private fun showRequests(items: List<RideRequest>) {
+        val box = view?.findViewById<LinearLayout>(R.id.requests_box) ?: return
+        box.removeAllViews()
+        box.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        val ctx = activity
+        for (q in items) {
+            val card = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_card)
+                setPadding(ctx.dp(14), ctx.dp(12), ctx.dp(12), ctx.dp(12))
+            }
+            val text = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+            text.addView(TextView(ctx).apply {
+                setText(R.string.my_requests_title)
+                textSize = 11f
+                typeface = ctx.resources.getFont(R.font.jakarta_bold)
+                setTextColor(ctx.getColor(R.color.emerald_dark))
+            })
+            text.addView(TextView(ctx).apply {
+                this.text = q.origin + " → " + q.dest
+                textSize = 15f
+                typeface = ctx.resources.getFont(R.font.jakarta_bold)
+                setTextColor(ctx.getColor(R.color.ink))
+            })
+            text.addView(TextView(ctx).apply {
+                this.text = Rules.whenText(q.departMs)
+                textSize = 12f
+                setTextColor(ctx.getColor(R.color.text_secondary))
+            })
+            card.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val cancel = TextView(ctx, null, 0, R.style.Chip).apply {
+                setText(R.string.cancel_request)
+                setTextColor(ctx.getColor(R.color.ink))
+                tag = "cancel_request_${q.id}"
+            }
+            Fx.pressable(cancel)
+            cancel.setOnClickListener {
+                Store.cancelRequest(ctx, q.id, Session.userId(ctx)) { code ->
+                    if (!isAdded) return@cancelRequest
+                    Popup.banner(ctx, when (code) {
+                        0 -> R.string.request_cancelled
+                        Store.OFFLINE -> R.string.err_cloud
+                        else -> R.string.err_request_gone
+                    })
+                    load()
+                }
+            }
+            card.addView(cancel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            box.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = ctx.dp(8)
+            })
+        }
     }
 }

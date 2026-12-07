@@ -15,7 +15,8 @@ class CloudSnapshot(
     val bookings: List<JSONObject>,
     val ratings: List<JSONObject>,
     val reports: List<JSONObject>,
-    val blocks: List<JSONObject>
+    val blocks: List<JSONObject>,
+    val requests: List<JSONObject>
 )
 
 /**
@@ -160,7 +161,8 @@ object Cloud {
             bookings = if (t != null) get("bookings?select=*&order=id") else emptyList(),
             ratings = get("ratings?select=*&order=id"),
             reports = if (t != null) get("reports?select=*&order=id") else emptyList(),
-            blocks = if (t != null) get("blocks?select=*") else emptyList()
+            blocks = if (t != null) get("blocks?select=*") else emptyList(),
+            requests = if (t != null) get("requests?select=*&order=id") else emptyList()
         )
     }
 
@@ -173,6 +175,23 @@ object Cloud {
             .put("rate_cents", Rules.rateCents(km, seats)).put("type", Rules.typeFor(km)).put("women_only", womenOnly)
         return list(call("POST", "/rest/v1/rides", body, mustToken(ctx), "return=representation")).first().getLong("id")
     }
+
+    /** Posts "I need a ride" and returns its id. */
+    fun postRequest(ctx: Context, origin: String, dest: String, departMs: Long, km: Double): Long {
+        val body = JSONObject().put("rider_id", userId(ctx)).put("origin", origin).put("dest", dest)
+            .put("depart_ms", departMs).put("km", km).put("status", "OPEN").put("created_ms", System.currentTimeMillis())
+        return list(call("POST", "/rest/v1/requests", body, mustToken(ctx), "return=representation")).first().getLong("id")
+    }
+
+    /** True when the request was still open and is now cancelled. */
+    fun cancelRequest(ctx: Context, id: Long): Boolean =
+        list(call("PATCH", "/rest/v1/requests?id=eq.$id&status=eq.OPEN", JSONObject().put("status", "CANCELLED"),
+            mustToken(ctx), "return=representation")).isNotEmpty()
+
+    /** The new ride's id, or -1 taken or cancelled, -2 own request, -3 already left (as [Db.acceptRequest]). */
+    fun acceptRequest(ctx: Context, id: Long, seatsOffered: Int): Long =
+        call("POST", "/rest/v1/rpc/accept_request", JSONObject().put("p_request", id).put("p_seats", seatsOffered),
+            mustToken(ctx)).trim().toLong()
 
     /** 0 booked, 1 full, 2 already booked, 3 own ride, 4 not found, 5 driver blocked, 6 already left (as [Db.book]). */
     fun book(ctx: Context, rideId: Long): Int =

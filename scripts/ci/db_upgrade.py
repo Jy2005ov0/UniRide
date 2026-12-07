@@ -72,7 +72,7 @@ check("rides got women_only", "women_only" in cols(new, "rides"))
 check("ratings got tags", "tags" in cols(new, "ratings"))
 check("users got remote_id for Supabase", "remote_id" in cols(new, "users"))
 tables = {r[0] for r in new.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-check("reports and blocks tables exist", {"reports", "blocks"} <= tables, str(tables))
+check("reports, blocks and requests tables exist", {"reports", "blocks", "requests"} <= tables, str(tables))
 check("schema is sound", new.execute("PRAGMA integrity_check").fetchone()[0] == "ok")
 
 log = adb("logcat", "-d", "-b", "crash", "-b", "main", timeout=120)

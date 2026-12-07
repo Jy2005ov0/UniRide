@@ -6,7 +6,22 @@
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="16dp">
 
-        <TextView style="@style/Heading" android:text="@string/post_title" />
+        <TextView android:id="@+id/post_heading" style="@style/Heading" android:text="@string/post_title" />
+
+        <!-- driver offers a ride, or passenger asks for one -->
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_segment" android:orientation="horizontal" android:padding="4dp">
+            <TextView android:id="@+id/seg_drive"
+                android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1"
+                android:gravity="center" android:fontFamily="@font/jakarta_bold" android:textSize="14sp"
+                android:text="@string/seg_drive" />
+            <TextView android:id="@+id/seg_need"
+                android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1"
+                android:gravity="center" android:fontFamily="@font/jakarta_bold" android:textSize="14sp"
+                android:text="@string/seg_need" />
+        </LinearLayout>
 
         <!-- route: from and to on a timeline -->
         <LinearLayout
@@ -59,7 +74,7 @@
         </LinearLayout>
 
         <!-- seats stepper -->
-        <LinearLayout
+        <LinearLayout android:id="@+id/seats_card"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:background="@drawable/bg_card"
             android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
@@ -87,7 +102,7 @@
         </LinearLayout>
 
         <!-- women passengers only -->
-        <LinearLayout
+        <LinearLayout android:id="@+id/women_card"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:background="@drawable/bg_card"
             android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="12dp"
@@ -132,6 +147,11 @@
             android:gravity="center_vertical" android:minHeight="48dp"
             android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp"
             android:textColor="@color/ink" android:textSize="13sp" />
+
+        <TextView android:id="@+id/request_note"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:layout_marginStart="4dp" android:text="@string/request_note"
+            android:textColor="@color/text_secondary" android:textSize="12sp" android:visibility="gone" />
 
         <TextView android:id="@+id/error"
             android:layout_width="match_parent" android:layout_height="wrap_content"

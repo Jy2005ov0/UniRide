@@ -18,6 +18,12 @@
             android:gravity="center" android:fontFamily="@font/jakarta_bold" android:textSize="14sp" />
     </LinearLayout>
 
+    <!-- my ride requests still waiting for a driver (Upcoming only) -->
+    <LinearLayout android:id="@+id/requests_box"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="12dp"
+        android:orientation="vertical" android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ListView android:id="@+id/list"

@@ -31,6 +31,10 @@ class SearchFragment : Fragment(), Refreshable {
     private lateinit var chips: List<TextView>
     private lateinit var filtersChip: TextView
     private var filters = Filters()
+    private lateinit var chipRequests: TextView
+
+    /** True when the list shows passengers asking for a ride instead of rides offered. */
+    private var showRequests = false
     private var ready = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
@@ -43,6 +47,9 @@ class SearchFragment : Fragment(), Refreshable {
         toInput = v.findViewById(R.id.to_input)
         chips = listOf(v.findViewById(R.id.chip_all), v.findViewById(R.id.chip_commute), v.findViewById(R.id.chip_long))
         filtersChip = v.findViewById(R.id.chip_filters)
+        chipRequests = v.findViewById(R.id.chip_requests)
+        Fx.pressable(chipRequests)
+        chipRequests.setOnClickListener { showRequests = !showRequests; styleChips(); load() }
 
         for (input in listOf(fromInput, toInput)) {
             input.setAdapter(ArrayAdapter(activity, R.layout.spinner_dropdown, Places.names()))
@@ -70,7 +77,7 @@ class SearchFragment : Fragment(), Refreshable {
         val types = listOf<String?>(null, "COMMUTE", "LONG")
         for (i in chips.indices) {
             Fx.pressable(chips[i])
-            chips[i].setOnClickListener { filters = filters.copy(type = types[i]); styleChips(); load() }
+            chips[i].setOnClickListener { showRequests = false; filters = filters.copy(type = types[i]); styleChips(); load() }
         }
         Fx.pressable(filtersChip)
         filtersChip.setOnClickListener {
@@ -83,6 +90,7 @@ class SearchFragment : Fragment(), Refreshable {
         }
         styleChips()
         list.setOnItemClickListener { _, _, _, id ->
+            if (showRequests) { accept(id); return@setOnItemClickListener }
             val it = Intent(activity, RideDetailActivity::class.java)
             it.putExtra("ride_id", id)
             startActivity(it)
@@ -100,7 +108,12 @@ class SearchFragment : Fragment(), Refreshable {
     }
 
     private fun styleChips() {
-        val on = when (filters.type) { "COMMUTE" -> 1; "LONG" -> 2; else -> 0 }
+        val on = when { showRequests -> -1; filters.type == "COMMUTE" -> 1; filters.type == "LONG" -> 2; else -> 0 }
+        chipRequests.setBackgroundResource(if (showRequests) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+        val reqColour = if (showRequests) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink)
+        chipRequests.setTextColor(reqColour)
+        chipRequests.compoundDrawablesRelative[0]?.setTint(reqColour)
+        filtersChip.visibility = if (showRequests) View.GONE else View.VISIBLE
         for (i in chips.indices) {
             chips[i].setBackgroundResource(if (i == on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
             chips[i].setTextColor(if (i == on) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink))
@@ -123,7 +136,52 @@ class SearchFragment : Fragment(), Refreshable {
     private fun results(f: Filters): List<Match> =
         Matcher.search(db.upcomingRides(Session.userId(activity)), fromInput.text.toString(), toInput.text.toString(), f)
 
+    /** Requests from other people, narrowed by the places typed (part of a name is enough). */
+    private fun requests(): List<RideRequest> {
+        val from = fromInput.text.toString().trim()
+        val to = toInput.text.toString().trim()
+        return db.openRequests(Session.userId(activity)).filter {
+            (from.isEmpty() || it.origin.contains(from, true)) && (to.isEmpty() || it.dest.contains(to, true))
+        }
+    }
+
+    /** A driver takes a request: pick the seats to offer, then the ride is made with the passenger booked. */
+    private fun accept(id: Long) {
+        if (!Session.requireAccount(activity)) return
+        val q = db.getRequest(id) ?: return
+        val first = q.riderName.split(" ").first()
+        val options = (1..4).map { n ->
+            Popup.Choice(resources.getQuantityString(R.plurals.accept_seats, n, n), R.drawable.ic_person, "seats_$n") {
+                Store.acceptRequest(activity, id, Session.userId(activity), n) { result ->
+                    if (!isAdded) return@acceptRequest
+                    when {
+                        result > 0 -> {
+                            Db(activity).getRide(result)?.let { Reminders.schedule(activity, it) }
+                            Popup.banner(activity, R.string.accepted_ok)
+                            (activity as MainActivity).select(2)
+                        }
+                        result == -Store.OFFLINE.toLong() -> Popup.banner(activity, R.string.err_cloud)
+                        result == -3L -> { Popup.banner(activity, R.string.err_departed); load() }
+                        else -> { Popup.banner(activity, R.string.err_request_gone); load() }
+                    }
+                }
+            }
+        }
+        Popup.choices(activity, R.drawable.ic_trips, getString(R.string.accept_title, first),
+            getString(R.string.accept_message, first), options, close = R.string.cancel)
+    }
+
     private fun load() {
+        if (showRequests) {
+            val reqs = requests()
+            list.adapter = RequestAdapter(activity, reqs)
+            empty.setText(R.string.empty_requests)
+            empty.visibility = if (reqs.isEmpty()) View.VISIBLE else View.GONE
+            summary.text = resources.getQuantityString(R.plurals.requests_found, reqs.size, reqs.size)
+            summary.visibility = View.VISIBLE
+            return
+        }
+        empty.setText(R.string.empty_rides)
         val from = fromInput.text.toString()
         val to = toInput.text.toString()
         val matches = results(filters)
