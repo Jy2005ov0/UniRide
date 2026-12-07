@@ -42,7 +42,12 @@ jobs:
       - name: Add captions and title cards
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          python3 scripts/ci/demo_compose.py clips UniRide-demo.mp4
+          # Compose with the ffmpeg 6.1 of Ubuntu 24.04: newer builds lose the frames of a screen that barely moves.
+          docker run --rm -v "$PWD:/w" -w /w ubuntu:24.04 bash -c "
+            apt-get update -qq && apt-get install -y -qq ffmpeg python3 >/dev/null &&
+            ffmpeg -version | head -1 &&
+            python3 scripts/ci/demo_compose.py clips UniRide-demo.mp4 &&
+            chown -R $(id -u):$(id -g) clips UniRide-demo.mp4 demo-sheet.png"
       - uses: actions/upload-artifact@v4
         with:
           name: demo-video
