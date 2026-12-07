@@ -155,7 +155,7 @@
     <string name="tree_full">முழுமையாக வளர்ந்துவிட்டது. தொடர்ந்து பயணங்களைப் பகிர்ந்து அதைப் பூக்கச் செய்யுங்கள்!</string>
     <!-- safety: SOS, share, report, block, women-only, my info -->
     <string name="safety_title">பாதுகாப்பு &amp; என் விவரங்கள்</string>
-    <string name="safety_sub">உங்கள் விவரங்கள் இந்தத் தொலைபேசியில் மட்டுமே இருக்கும். ஓட்டுநர்களும் பயணிகளும் அவற்றைப் பார்க்க முடியாது.</string>
+    <string name="safety_sub">உங்கள் தொலைபேசி எண்ணையும் அவசரத் தொடர்பையும் நீங்கள் மட்டுமே பார்க்க முடியும். ஓட்டுநர்களும் பயணிகளும் பார்க்க முடியாது.</string>
     <string name="my_info">என் விவரங்கள்</string>
     <string name="phone_hint">உங்கள் தொலைபேசி எண் (விருப்பம்)</string>
     <string name="emergency_label">அவசரத் தொடர்பு</string>

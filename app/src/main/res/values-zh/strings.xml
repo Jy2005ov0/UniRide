@@ -153,7 +153,7 @@
     <string name="tree_full">已完全长大，继续拼车让它一直开花！</string>
     <!-- safety: SOS, share, report, block, women-only, my info -->
     <string name="safety_title">安全与我的资料</string>
-    <string name="safety_sub">你的资料只保存在这部手机上，司机和乘客都看不到。</string>
+    <string name="safety_sub">只有你能看到你的电话号码和紧急联系人，司机和乘客都看不到。</string>
     <string name="my_info">我的资料</string>
     <string name="phone_hint">你的电话号码（可选）</string>
     <string name="emergency_label">紧急联系人</string>

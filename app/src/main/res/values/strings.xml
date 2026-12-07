@@ -156,7 +156,7 @@
     <string name="tree_full">Fully grown. Keep sharing rides to keep it in blossom!</string>
     <!-- safety: SOS, share, report, block, women-only, my info -->
     <string name="safety_title">Safety &amp; my info</string>
-    <string name="safety_sub">Your details stay on this phone. Drivers and riders cannot see them.</string>
+    <string name="safety_sub">Only you can see your phone number and emergency contact. Drivers and riders cannot.</string>
     <string name="my_info">My info</string>
     <string name="phone_hint">Your phone number (optional)</string>
     <string name="emergency_label">Emergency contact</string>

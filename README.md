@@ -6,7 +6,8 @@ UTAR Kampar has no on-campus housing, so every student and staff member travels 
 Westlake, Unisuites, Meadow Park, Champs Elysees and Stanford. Campus buses fill up at peak hours, e-hailing
 is expensive, and carpools are arranged informally through XiaoHongShu and WhatsApp screenshots. UniRide turns
 this into a structured service. Verified drivers post trips to or from campus, and verified riders search,
-compare the rate per seat and book a seat.
+compare the rate per seat and book a seat. Students without a car can also post *I need a ride*, and any
+driver can accept it. Everyone shares one online database, so a ride posted on one phone shows on every phone.
 
 The app is aligned with **UN SDG 11: Sustainable Cities and Communities**:
 
@@ -28,6 +29,10 @@ To install it on your phone:
 2. Open the downloaded file. If Android asks, allow your browser or Files app to **install unknown apps**.
 3. Tap **Install**, then **Open**.
 4. Follow [How to use UniRide](#how-to-use-uniride) below, starting with creating your account.
+
+You need internet to sign up, log in, book, post and accept requests. Your trips stay on the phone, so
+**My Trips** still opens offline. Every account, ride and booking is shared online, so friends with the
+app see the same rides as you.
 
 The app is not on the Play Store, so Play Protect may say it does not recognise the developer. Tap
 **More details → Install anyway** to continue.
@@ -123,8 +128,9 @@ open the **Actions** tab, choose **README screenshots** and click **Run workflow
 
 ### Account and access
 - **Campus-verified sign-up.** You can register only with a UTAR email (`@1utar.my` or `@utar.edu.my`). Your name must not be empty, your password must be at least 8 characters with a letter and a number, and both password fields must match. A three-step meter shows how strong the password is as you type.
-- **Secure log-in.** Passwords are never stored in plain text. Each one is hashed with PBKDF2-HMAC-SHA256 (10,000 iterations) and a random 16-byte salt.
-- **Remembered session.** You stay logged in between launches (SharedPreferences) until you tap **Log out**.
+- **Secure log-in.** Accounts live in Supabase Auth, which stores only a hash of each password. In a phone-only build (no Supabase), passwords are hashed with PBKDF2-HMAC-SHA256 (10,000 iterations) and a random 16-byte salt.
+- **One account on any phone.** Log in on another phone and your name, trips, requests, ratings and blocked drivers come back from the online database.
+- **Remembered session.** You stay logged in between launches until you tap **Log out**. The login refreshes itself in the background.
 - **Guest mode.** Tap **Continue as guest** to browse rides without an account. Booking, posting and rating show a prompt to log in.
 - **Profile.** Tap your initials at the top to see your name, email and verified status, and to change the language, appearance, ride reminders and safety details, or log out.
 - **Dark mode.** **Appearance** offers *Follow phone*, *Light* or *Dark*. Every screen and pop-up has dark colours, and the route map is inverted so it is not a bright block at night. The Impact tab and welcome screen stay dark in both.
@@ -173,12 +179,13 @@ open the **Actions** tab, choose **README screenshots** and click **Run workflow
 - Reminders are local alarms (no server needed). They are cancelled when you cancel a booking or log out, and set again after the phone restarts.
 
 ### Safety & my info
-- Your phone number, an emergency contact for SOS, and your car (model, colour, plate), each checked before saving.
+- Your phone number, an emergency contact for SOS, and your car (model, colour, plate), each checked before saving. Only you can read your phone number and emergency contact; riders see just your name and car.
 - How many reports you have sent, and the drivers you blocked, with **Unblock**.
 
 ### My Trips tab
 - Tickets for the rides you booked and the rides you drive, split into **Upcoming** and **Past**, with a countdown to the next one.
-- Read from the phone's SQLite database, so it **works without internet**.
+- Your ride requests still *Waiting for a driver* sit at the top, with **Cancel request**.
+- Read from the phone's SQLite copy, so it **works without internet**. It refreshes from the online database whenever the app comes back to the front.
 
 ### Impact tab
 Your personal sustainability dashboard: a ring of CO₂ saved against a 5 kg goal, a chart of CO₂ saved per week over the last four weeks, and animated counters for:
@@ -235,9 +242,9 @@ app/src/main/java/my/edu/utar/uniride/
 ├── LoginActivity.kt       Log in, guest mode, link to register
 ├── RegisterActivity.kt    Sign-up with campus email check
 ├── MainActivity.kt        Hosts the four tabs, greeting header and profile
-├── SearchFragment.kt      Find tab: list of rides and filters
-├── PostFragment.kt        Post tab: offer a ride, live rate preview
-├── TripsFragment.kt       My Trips tab: bookings and posted rides
+├── SearchFragment.kt      Find tab: rides, filters and the Requests list
+├── PostFragment.kt        Post tab: offer a ride or ask for one, live rate preview
+├── TripsFragment.kt       My Trips tab: bookings, posted rides and waiting requests
 ├── ImpactFragment.kt      Impact tab: CO₂ and savings dashboard
 ├── RideDetailActivity.kt  Map, book or cancel, rate, navigate, SOS, share, report, block
 ├── DriverActivity.kt      Driver profile: score, star breakdown, tags, reviews
@@ -251,8 +258,11 @@ app/src/main/java/my/edu/utar/uniride/
 ├── Rewards.kt             Streaks, medals and achievements
 ├── ShareProvider.kt       Shares the Impact picture with other apps
 ├── RideAdapter.kt         Ride cards (Find) and trip tickets (My Trips)
+├── RequestAdapter.kt      Ride request cards (Find → Requests)
 ├── Charts.kt              Impact ring, weekly bar chart and growing tree
-├── Db.kt                  SQLite: users, rides, bookings, reviews, reports, blocks, feed
+├── Db.kt                  SQLite: users, rides, requests, bookings, reviews, reports, blocks, feed
+├── Store.kt               Every change goes here: online first, then refresh the phone's copy
+├── Cloud.kt               REST client for Supabase (Auth and database)
 ├── Osrm.kt                REST client for the OSRM routing API
 ├── Session.kt             Logged-in user and guest handling
 ├── Popup.kt               UniRide pop-ups: guest, profile, language, rating, booked, banner
@@ -260,6 +270,12 @@ app/src/main/java/my/edu/utar/uniride/
 ├── Pickers.kt             Day-grid date picker and quick time picker
 ├── Models.kt              Data classes, rate rules, campus places
 └── Fx.kt                  Animations: press, shake, stagger, count-up, tick
+
+supabase/
+├── schema.sql             Tables, security rules, booking functions and demo data
+└── keep_demo_rides.sql    Hourly job that keeps the demo rides in the future
+
+scripts/ci/                The automated tests (see below)
 ```
 
 ## Build and run
@@ -274,9 +290,16 @@ app/src/main/java/my/edu/utar/uniride/
 
    The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-On first launch, the app fills the database with demo rides around Kampar from three demo drivers (Aiman,
-Mei Ling and Karthik). Their passwords are random, so you can't log in as them. To try the app, **create
-your own account** with any `@1utar.my` email, or **continue as guest**.
+The app comes with demo rides around Kampar from three demo drivers (Aiman, Mei Ling and Karthik). They
+come from the online database (`schema.sql`), or, in a phone-only build, are added on first launch. You
+can't log in as them. To try the app, **create your own account** with any `@1utar.my` email, or
+**continue as guest**.
+
+To build without the online database (everything stays on the phone), leave the Supabase settings empty:
+
+```bash
+./gradlew assembleDebug -Puniride.supabaseUrl=
+```
 
 ## Online database (Supabase)
 
@@ -302,8 +325,8 @@ see your name and car, never your email, phone or emergency contact.
    forward a week once they have left, so **Find** never runs out of rides.
 3. For easy testing, open **Authentication → Sign In / Providers → Email** and turn off **Confirm email**.
    With it on, new users must open the link Supabase emails them before they can log in.
-4. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key into
-   `gradle.properties`:
+4. Open **Project Settings → API Keys** and copy the **Project URL** and the **publishable** key
+   (`sb_publishable_…`, or the older **anon public** key) into `gradle.properties`:
 
    ```properties
    uniride.supabaseUrl=https://your-project.supabase.co
@@ -312,13 +335,23 @@ see your name and car, never your email, phone or emergency contact.
 
 5. Build the app again. Users appear under **Authentication → Users** and in the **profiles** table.
 
-The anon key is meant to be inside the app; the security rules in `schema.sql` protect the data. Never
-put the **service_role** key in the app.
+The publishable key is meant to be inside the app; the security rules in `schema.sql` protect the data.
+Never put the **secret** or **service_role** key in the app.
 
-The **Online database check** workflow (Actions tab, run by hand) tests the live project: sign-up, booking,
-ride requests, ratings and the privacy rules through the web API, then the app itself on an emulator.
+## Automated tests (GitHub Actions)
 
-## Automated test (GitHub Actions)
+| Workflow | When | What it checks |
+|---|---|---|
+| Login screen smoke test | every push | The welcome, sign-up and log-in buttons on Android 8.0, 11 and 14 |
+| User journey and UI test | every push | 144 checks through the whole app on Android 8.0 and 14, UI checks in four languages, 2,000 random taps |
+| Code check | every push | Android lint, and that upgrading an older app database keeps everyone's data |
+| Online database check | by hand | The live Supabase project, then the app talking to it on an emulator |
+| README screenshots | by hand | Takes the pictures in this README |
+| Release APK | by hand | Builds the app and publishes it on the Releases page |
+
+The first three build the app **without** the online database, so tests never add fake users or rides to it.
+
+### Login screen smoke test
 
 Every push runs `.github/workflows/login-smoke.yml`. It builds the APK, boots Android emulators for
 **Android 8.0, 11 and 14**, and uses `scripts/ci/tap-login-buttons.sh` to tap through the app like a user:
@@ -333,7 +366,7 @@ Crash lines from Logcat are printed in the job log. Results are on the repositor
 ### User journey and UI test
 
 Every push also runs `.github/workflows/user-journey.yml` on **Android 8.0 and 14**. The script
-`scripts/ci/user_journey.py` walks through the whole app the way a student would and checks 62 steps:
+`scripts/ci/user_journey.py` walks through the whole app the way a student would, with 144 checks:
 
 1. **Sign-up:** every validation message (empty name, non-UTAR email, short password, mismatched passwords), then a successful sign-up.
 2. **Find:** the list, the filter chips and the swap button.
@@ -341,8 +374,22 @@ Every push also runs `.github/workflows/user-journey.yml` on **Android 8.0 and 1
 4. **Post:** the seat stepper stops at 1 and 6, the fare per seat drops as seats are added, a time in the past is rejected, and the new ride shows in My Trips as *You're driving* (with no Book button for the driver).
 5. **Impact, profile and language:** Malay, Tamil and Chinese all translate the screens, and the choice is kept after closing the app.
 6. **Log out and log in:** a wrong password is rejected and trips are still there afterwards.
-7. **Guest mode:** booking and posting ask the guest to log in.
+7. **Ride requests:** a passenger posts, cancels and posts again; their own request is not offered to them; a second account sees it under **Requests**, accepts it with 3 seats, and both see the new ride in My Trips.
+8. **Guest mode:** booking and posting ask the guest to log in.
 
 It then checks every main screen in all four languages for touch targets under 40dp, buttons
 without a label and text running off screen. Finally it runs Android's **monkey** tool for 2,000
 random taps and swipes, and fails if Logcat shows any crash.
+
+### Online database check
+
+`.github/workflows/cloud-check.yml` (run by hand) tests the real Supabase project in two parts.
+`scripts/ci/cloud_check.py` talks to it directly with 49 checks: guests can browse rides but not profiles
+or bookings, only UTAR emails can sign up, booking twice or booking a blocked driver is refused, a request
+can be accepted only once and becomes a ride with the passenger booked, ratings need a booking, and no one
+can read or change another user's phone, bookings, requests or rides. Then `scripts/ci/cloud_app.py` runs
+the real app on an emulator: sign up, see the online rides, book and cancel, post a request, see it from a
+second account, and log in again on a wiped phone to check everything comes back.
+
+Each run adds a few test accounts named `cloudtest-…` and `cloudapp-…@1utar.my`. You can delete them in
+the Supabase dashboard under **Authentication → Users**.

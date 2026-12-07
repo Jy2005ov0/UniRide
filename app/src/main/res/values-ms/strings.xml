@@ -152,7 +152,7 @@
     <string name="tree_full">Sudah membesar sepenuhnya. Terus berkongsi tumpangan supaya ia terus berbunga!</string>
     <!-- safety: SOS, share, report, block, women-only, my info -->
     <string name="safety_title">Keselamatan &amp; maklumat saya</string>
-    <string name="safety_sub">Butiran anda kekal dalam telefon ini. Pemandu dan penumpang tidak dapat melihatnya.</string>
+    <string name="safety_sub">Hanya anda boleh melihat nombor telefon dan kenalan kecemasan anda. Pemandu dan penumpang tidak boleh.</string>
     <string name="my_info">Maklumat saya</string>
     <string name="phone_hint">Nombor telefon anda (pilihan)</string>
     <string name="emergency_label">Kenalan kecemasan</string>
