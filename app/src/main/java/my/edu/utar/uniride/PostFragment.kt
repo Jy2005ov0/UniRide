@@ -198,7 +198,8 @@ class PostFragment : Fragment(), Refreshable {
         Osrm.route(a, b) { res ->
             if (!isAdded || ticket != lookups || pickup != a || dropoff != b) return@route
             routeKm = res.km
-            info.text = getString(R.string.route_info, res.km, res.minutes)
+            // Without a road route, say plainly that the distance is only a guess.
+            info.text = getString(if (res.live) R.string.route_info else R.string.route_info_guess, res.km, res.minutes)
             info.visibility = View.VISIBLE
             postMap?.road(res)
             updateFare()

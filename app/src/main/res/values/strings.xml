@@ -118,6 +118,7 @@
     <string name="book_seat_price">Book seat  %1$s</string>
     <string name="verified_short">✓ Verified</string>
     <string name="route_info">%1$.1f km · about %2$d min</string>
+    <string name="route_info_guess">About %1$.1f km (no road route, straight-line guess)</string>
     <plurals name="rides_given">
         <item quantity="one">%1$d ride</item>
         <item quantity="other">%1$d rides</item>

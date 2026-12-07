@@ -500,6 +500,8 @@ def journey():
     check("a place that is not on the map says so", has_text("on the map", contains=True, timeout=15))
     check("typing places shows the map with the road distance", post_route("UTAR Kampar Campus", "Westlake"),
           str(get_text("map_info")))
+    if "guess" in (get_text("map_info") or ""):
+        warn("no routing server answered: the map shows a straight-line guess, not the road route")
     check("the map has zoom buttons", find(dump(), id="zoom_in") is not None and find(dump(), id="zoom_out") is not None)
     shot("j-post-map")
     fare1 = read("estimate")

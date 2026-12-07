@@ -153,7 +153,7 @@ open the **Actions** tab, choose **README screenshots** and click **Run workflow
 - **The driver's car** (colour, model and plate) shows as *Look for: White Perodua Myvi · AKN 4821*.
 - **Safety:** an **SOS** button for the rider and driver of a booked trip (call or text your emergency contact with the trip details, or call 999), **Share trip** to send the trip details to anyone, **Report** the driver with a reason, and **Block** them so their rides no longer show. **Women-only** rides are marked in rose and ask the rider to confirm before booking.
 - **Navigate with live traffic** opens the same trip in Google Maps.
-- **Works offline.** Without internet, the app shows a straight-line estimate instead of the OSRM route.
+- **Distance follows the roads.** The map draws the driving route between the two pins and the fare uses that road distance. If the main OSRM server does not answer, a second OSRM server is tried. Only when neither answers (no internet) does the app fall back to a straight-line guess, and it says so on the map.
 
 ### Post a ride (Post tab)
 - **Type** the pick-up point and destination, any place in Malaysia. Places are found on OpenStreetMap (Nominatim search, nearest to Kampar first, remembered on the phone) and shown on a map with a green pick-up pin, a dark drop-off pin and the road between them, with its distance and time. **Press and hold a pin to drag it** to the exact spot; the distance and fare update. Pinch or use **+ / −** to zoom.
@@ -210,7 +210,7 @@ A **carpool tree** grows with the CO₂ you save, through six stages: Seed (0 kg
 |---|---|
 | Custom launcher icon | `res/mipmap-anydpi-v26/ic_launcher.xml`, `res/drawable/ic_launcher_fg.xml` |
 | Stores, updates **and** retrieves data on the device | SQLite in `Db.kt`: users, rides, ride requests, bookings, reviews, reports and blocked drivers. Booking and cancelling update seat counts. The session is kept in SharedPreferences (`Session.kt`). With Supabase on, SQLite keeps the phone's copy, so the app still opens and shows your trips offline. |
-| Connects to an external endpoint | Nominatim search API (`Geo.kt`) turns typed places into map points. OSRM REST API (`Osrm.kt`), which calls `router.project-osrm.org/route/v1/driving/…` for the road distance, travel time and route shape. OpenStreetMap map tiles also load from the network. The Supabase REST API (`Cloud.kt`) stores accounts and shared rides online. |
+| Connects to an external endpoint | Nominatim search API (`Geo.kt`) turns typed places into map points. OSRM REST API (`Osrm.kt`), which calls `router.project-osrm.org/route/v1/driving/…` (or `routing.openstreetmap.de/routed-car/…` as a backup) for the road distance, travel time and route shape. OpenStreetMap map tiles also load from the network. The Supabase REST API (`Cloud.kt`) stores accounts and shared rides online. |
 
 ---
 

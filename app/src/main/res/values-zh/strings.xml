@@ -118,6 +118,7 @@
     <string name="book_seat_price">预订座位  %1$s</string>
     <string name="verified_short">✓ 已认证</string>
     <string name="route_info">%1$.1f 公里 · 约 %2$d 分钟</string>
+    <string name="route_info_guess">约 %1$.1f 公里（无道路路线，直线估算）</string>
     <plurals name="rides_given">
         <item quantity="other">%1$d 趟</item>
     </plurals>

@@ -118,6 +118,7 @@
     <string name="book_seat_price">Tempah  %1$s</string>
     <string name="verified_short">✓ Disahkan</string>
     <string name="route_info">%1$.1f km · kira-kira %2$d min</string>
+    <string name="route_info_guess">Kira-kira %1$.1f km (tiada laluan jalan, anggaran garis lurus)</string>
     <plurals name="rides_given">
         <item quantity="other">%1$d perjalanan</item>
     </plurals>

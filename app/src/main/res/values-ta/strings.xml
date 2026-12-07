@@ -119,6 +119,7 @@
     <string name="book_seat_price">முன்பதிவு  %1$s</string>
     <string name="verified_short">✓ சரிபார்க்கப்பட்டது</string>
     <string name="route_info">%1$.1f கி.மீ · சுமார் %2$d நிமி</string>
+    <string name="route_info_guess">சுமார் %1$.1f கி.மீ (சாலை வழி இல்லை, நேர்கோட்டு மதிப்பீடு)</string>
     <plurals name="rides_given">
         <item quantity="one">%1$d பயணங்கள்</item>
         <item quantity="other">%1$d பயணங்கள்</item>
