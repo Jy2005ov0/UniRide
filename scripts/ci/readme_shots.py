@@ -45,14 +45,14 @@ def main():
     launch(fresh=True)
     shot("01-login", 2)
     tap(id="link_register", wait=2)
-    type_into("name", "Wei Jiun Tan")
-    type_into("email", "weijiun@gmail.com")
+    type_into("name", "Alex Lee")
+    type_into("email", "alexlee@gmail.com")
     type_into("password", "secret123")
     type_into("confirm", "secret123")
     shot("02-register")
     tap(id="btn_register")
     shot("03-register-error", 0.3)
-    type_into("email", "weijiun@1utar.my")
+    type_into("email", "alexlee@1utar.my")
     tap(id="btn_register", wait=4)
 
     # 2. Finding a ride
