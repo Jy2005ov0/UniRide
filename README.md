@@ -106,14 +106,6 @@ The driver counts as one of the people sharing, since they're making the trip an
 routing service on OpenStreetMap). If the phone is offline it falls back to a straight-line estimate and
 the map says so.
 
-## Assignment requirements
-
-| Requirement | Where |
-|---|---|
-| Custom launcher icon | `res/mipmap-anydpi-v26/ic_launcher.xml`, `res/drawable/ic_launcher_fg.xml` |
-| Stores, updates and retrieves data on the device | SQLite in `Db.kt` (users, rides, requests, bookings, reviews, reports, blocks). Booking and cancelling update the seat count. The login session is in SharedPreferences (`Session.kt`). |
-| Connects to an external endpoint | OSRM routing API (`Osrm.kt`) for the road route and distance, Nominatim (`Geo.kt`) to find typed places, and Supabase (`Cloud.kt`) for the shared online database. |
-
 ## Building it yourself
 
 Open the folder in Android Studio and press Run, or:
