@@ -22,84 +22,93 @@ The app is aligned with **UN SDG 11: Sustainable Cities and Communities**:
 <a href="https://github.com/Jy2005ov0/UniRide/releases/latest/download/UniRide.apk"><b>⬇ Download UniRide.apk</b></a>
 (Android 8.0 or newer) · [All versions](https://github.com/Jy2005ov0/UniRide/releases)
 
-**▶ [Watch the 3-minute demo video](https://github.com/Jy2005ov0/UniRide/releases/download/demo-video/UniRide-demo.mp4)**: from creating an account to every feature.
-
 To install it on your phone:
 
 1. Open the link above on your Android phone. The APK file downloads.
 2. Open the downloaded file. If Android asks, allow your browser or Files app to **install unknown apps**.
 3. Tap **Install**, then **Open**.
-4. Create an account with your UTAR email, or tap **Continue as guest** to look around first.
+4. Follow [How to use UniRide](#how-to-use-uniride) below, starting with creating your account.
 
 The app is not on the Play Store, so Play Protect may say it does not recognise the developer. Tap
 **More details → Install anyway** to continue.
 
 ---
 
-## Screenshots
+## How to use UniRide
 
-Captured on a Pixel 6 emulator (Android 14) by the `README screenshots` workflow
-(`scripts/ci/readme_shots.py`). To update them, open the **Actions** tab, choose **README screenshots** and
-click **Run workflow**.
+A step-by-step guide, from your first launch to your first shared ride. The pictures are from a Pixel 6
+(Android 14); your phone may look slightly different.
 
-### 1. Getting in
+### Step 1: Create your account
 
-| Log in | Create account | Campus email check |
+| ① Open the app | ② Fill in your details | ③ Use your UTAR email |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/01-login.png" width="240" alt="Login screen"> | <img src="docs/screenshots/02-register.png" width="240" alt="Register screen with password strength"> | <img src="docs/screenshots/03-register-error.png" width="240" alt="Register error for a non-UTAR email"> |
-| A dark welcome screen with a route illustration and the language button. Below: email and password, **Log in**, **Continue as guest** and the sign-up link. | Fields grouped under **About you** and **Password**, each with an icon. A three-step meter shows how strong the password is as you type. | A non-UTAR email such as `@gmail.com` is rejected with a red message, and the button shakes. Only `@1utar.my` and `@utar.edu.my` are accepted. |
+| On the welcome screen, tap **New here? Create an account**. Already registered? Type your email and password and tap **Log in**. | Type your full name, your UTAR email and a password (at least 8 characters), then type the password again. The bar under it shows how strong it is. Tap **Create account**. | Only `@1utar.my` and `@utar.edu.my` emails are accepted. Any other email, such as Gmail, shows a red message: change it and tap **Create account** again. |
 
-### 2. Finding a ride
+> **Tip:** The 🌐 button on the welcome screen changes the language before you sign up.
 
-| Find tab | Typed search | Filters |
+### Step 2: Find a ride
+
+| ① Look at the rides | ② Search for your place | ③ Narrow it down |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/04-find.png" width="240" alt="Find rides list"> | <img src="docs/screenshots/05-search.png" width="240" alt="Search with match scores"> | <img src="docs/screenshots/06-filters.png" width="240" alt="Filters sheet"> |
-| A greeting, the activity bell and your initials. The next ride to leave is the dark card with a countdown; the others show the driver, ★ rating, seat bars and price per seat. | Type part of a place name and pick a suggestion. Results are ranked by how well they match, with a **% match** score and how far the pick-up is from the place you typed. | When you leave, peak hours only, women passengers only, a price limit, seats left, driver rating and sort order. The button counts matching rides live. |
+| The **Find** tab opens first. The ride leaving soonest is at the top with a countdown. Each card shows the driver, their ★ rating, seats left and the price per seat. | Tap **Leaving from** or **Going to** and type part of a place, such as *West*. Pick a suggestion. The best matches come first, with a **% match** score and how far the pick-up is from your place. | Tap **Filters** to choose when you leave, peak hours only, women passengers only, a price limit, seats left or driver rating. The button shows how many rides match; tap it to see them. |
 
-### 3. Booking, rating and the driver
+### Step 3: Book a seat
 
-| Ride details | Seat booked | Rate the driver |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/07-ride-detail.png" width="240" alt="Ride detail with map"> | <img src="docs/screenshots/08-booked.png" width="240" alt="Seat booked pop-up"> | <img src="docs/screenshots/09-rate.png" width="240" alt="Rate the driver with tags and a comment"> |
-| A road route on OpenStreetMap, leave and arrive times, the driver card with their car and plate, seats and price. **Share trip**, **Report** and **Block** sit below. | A ticket with the route, time, driver and price. The booking is kept on the phone, so it shows even without internet. | Five stars, quick tags such as *On time* and *Safe driving*, and an optional comment of up to 200 letters. |
-
-| Driver profile | Emergency |
+| ① Check the ride | ② Get your ticket |
 |:---:|:---:|
-| <img src="docs/screenshots/10-driver.png" width="240" alt="Driver profile with reviews"> | <img src="docs/screenshots/11-sos.png" width="240" alt="SOS emergency pop-up"> |
-| Tap the driver card: their car, rides offered, riders carried, a star breakdown, the tags riders gave most, and recent reviews. | **SOS** on a ride you are on calls or texts your emergency contact with the trip details, or calls 999. Nothing is sent until you confirm in your phone app. |
+| <img src="docs/screenshots/07-ride-detail.png" width="240" alt="Ride detail with map"> | <img src="docs/screenshots/08-booked.png" width="240" alt="Seat booked pop-up"> |
+| Tap a ride. You see the road route on a map, when it leaves and arrives, the driver's car and plate, and the price. Tap **Book seat**. | Your ticket appears. It is saved on your phone, so you can open it from **My Trips** even without internet. To change your mind, open the ride and tap **Cancel booking**. |
 
-### 4. Profile, safety and activity
+### Step 4: Check the driver and rate them after the ride
 
-| Profile | Safety & my info | Activity |
+| ① See who is driving | ② Rate your ride |
+|:---:|:---:|
+| <img src="docs/screenshots/10-driver.png" width="240" alt="Driver profile with reviews"> | <img src="docs/screenshots/09-rate.png" width="240" alt="Rate the driver with tags and a comment"> |
+| On the ride, tap the driver card. You see their car, how many rides they have given, their star breakdown, the tags riders gave most and recent reviews. | After the ride, tap **Rate the driver** (or the reminder under the 🔔 bell). Tap the stars, pick quick tags such as *On time* or *Safe driving*, add a comment if you like and tap **Submit rating**. |
+
+### Step 5: Set up safety
+
+| ① Open your profile | ② Add your details | ③ Use SOS if you need help |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/12-profile.png" width="240" alt="Profile pop-up"> | <img src="docs/screenshots/13-safety.png" width="240" alt="Safety and my info screen"> | <img src="docs/screenshots/14-feed.png" width="240" alt="Activity feed"> |
-| Your name, email and **Verified UTAR student** badge, then **Language**, **Appearance**, **Ride reminders**, **Safety & my info** and **Log out**. | Your phone number, an emergency contact and your car (model, colour, plate). It stays on the phone. Below: reports sent and blocked drivers. | The bell opens what needs you (rides leaving soon, drivers to rate) and recent events (bookings, riders joining your ride, new ratings). A dot marks what is new. |
+| <img src="docs/screenshots/12-profile.png" width="240" alt="Profile pop-up"> | <img src="docs/screenshots/13-safety.png" width="240" alt="Safety and my info screen"> | <img src="docs/screenshots/11-sos.png" width="240" alt="SOS emergency pop-up"> |
+| Tap your initials at the top of the **Find** tab. Here you also find **Language**, **Appearance**, **Ride reminders** and **Log out**. Tap **Safety & my info**. | Add your phone number and an **Emergency contact**, then tap **Save**. If you drive, add your car's model, colour and plate. Reports you sent and drivers you blocked are listed below. | On a ride you booked, tap **SOS · Emergency** to call or text your emergency contact with the trip details, or call 999. Nothing is sent until you confirm it in your phone app. |
 
-### 5. Offering a ride
+### Step 6: Offer a ride (for drivers)
 
-| Post tab | Pick a day | Departure time |
+| ① Fill in the ride | ② Pick a later day | ③ Pick another time |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/15-post.png" width="240" alt="Offer a ride form"> | <img src="docs/screenshots/16-date-picker.png" width="240" alt="Date picker"> | <img src="docs/screenshots/17-time-picker.png" width="240" alt="Time picker"> |
-| The route, a strip of the next five days, common times and a seat stepper. The lime box shows the fair rate per seat live, with the formula. | **More** opens a three-week grid starting today. Rides can be posted up to three weeks ahead. | **Other** opens a big time display with hour buttons, minutes in steps of 15 and an am/pm switch. |
+| Open the **Post** tab. Choose where you leave from and go to, a day, a time and how many seats you offer. The lime box shows the fair price per seat, worked out from the distance. Tap **Post ride**. | To go further than the next five days, tap **More** and pick a day. Rides can be posted up to three weeks ahead. | If none of the usual times fits, tap **Other**. Pick the hour, the minutes and am or pm, then confirm. |
 
-### 6. Trips and impact
+### Step 7: Follow your trips and your impact
 
-| My Trips | Impact | Medals and achievements |
+| ① Your trips | ② Your impact | ③ Medals |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/18-trips.png" width="240" alt="My trips list"> | <img src="docs/screenshots/19-impact.png" width="240" alt="Impact dashboard with carpool tree"> | <img src="docs/screenshots/20-medals.png" width="240" alt="Medals and achievements"> |
-| Your trips as tickets, split into **Upcoming** and **Past**, with a countdown. Rides you drive show how many riders joined. | CO₂ saved against a goal, a carpool tree that grows as you share rides, tiles for rides, km and money saved, and a weekly chart. Shown here with demo history. | A day streak, bronze to gold medals, and achievements such as *Early bird* and *Green week*. **Share my impact** sends a picture card. |
+| The **My Trips** tab lists your rides as tickets under **Upcoming** and **Past**, with a countdown. Rides you drive show how many riders joined. | The **Impact** tab shows the CO₂ you saved, a carpool tree that grows as you share rides, and how many rides, km and RM you saved. (The picture uses demo history.) | Scroll down for your day streak, medals and achievements. Tap **Share my impact** to send a picture card to friends. |
 
-### 7. Dark mode, languages and guest mode
+> **Tip:** The 🔔 bell on the **Find** tab lists rides leaving soon, drivers to rate, and new bookings.
+> <img src="docs/screenshots/14-feed.png" width="240" alt="Activity feed">
 
-| Dark mode | Ride in dark mode | Choose language |
+### Step 8: Make it yours
+
+| ① Dark mode | ② Choose a language | ③ The app in Chinese |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/21-dark-find.png" width="240" alt="Find tab in dark mode"> | <img src="docs/screenshots/22-dark-ride.png" width="240" alt="Ride details in dark mode"> | <img src="docs/screenshots/23-language.png" width="240" alt="Choose language pop-up"> |
-| **Appearance** offers *Follow phone*, *Light* or *Dark*. Every screen and pop-up has dark colours. | The map is darkened too, so it is not a bright block at night. | English, 中文 (简体), Bahasa Melayu and தமிழ், each written in its own language, with a tick on the one in use. |
+| <img src="docs/screenshots/21-dark-find.png" width="240" alt="Find tab in dark mode"> | <img src="docs/screenshots/23-language.png" width="240" alt="Choose language pop-up"> | <img src="docs/screenshots/24-find-chinese.png" width="240" alt="Find tab in Chinese"> |
+| In your profile, tap **Appearance** and choose *Follow phone*, *Light* or *Dark*. Every screen and map turns dark. | In your profile, tap **Language** and choose English, 中文, Bahasa Melayu or தமிழ். | The app switches straight away. Place names stay in English to match the map. |
 
-| Find tab in Chinese | Guest mode |
-|:---:|:---:|
-| <img src="docs/screenshots/24-find-chinese.png" width="240" alt="Find tab in Chinese"> | <img src="docs/screenshots/25-guest.png" width="240" alt="Guest mode pop-up"> |
-| The app reloads in the new language straight away, and dates and times follow it. Place names stay in English to match the map. | Guests can browse rides and maps. Booking, posting or rating asks them to log in. |
+### Just looking?
+
+| Guest mode |
+|:---:|
+| <img src="docs/screenshots/25-guest.png" width="240" alt="Guest mode pop-up"> |
+| On the welcome screen, tap **Continue as guest** to browse rides and maps without an account. Booking, posting or rating asks you to log in. |
+
+The screenshots are made by the `README screenshots` workflow (`scripts/ci/readme_shots.py`). To update them,
+open the **Actions** tab, choose **README screenshots** and click **Run workflow**.
 
 ---
 
