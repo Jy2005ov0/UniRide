@@ -37,7 +37,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Build debug APK (with the online database)
-        run: ./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug)
+        run: for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && break; [ $i = 3 ] && exit 1; sleep 60; done  # retry if a download fails
       - name: App against the online database
         uses: reactivecircus/android-emulator-runner@v2.33.0
         with:
