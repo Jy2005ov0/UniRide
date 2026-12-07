@@ -297,7 +297,9 @@ see your name and car, never your email, phone or emergency contact.
 1. Create a free project at [supabase.com](https://supabase.com) (**New project**). Pick the Singapore region.
 2. Open **SQL Editor → New query**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
    It makes the tables `profiles`, `rides`, `requests`, `bookings`, `ratings`, `reports` and `blocks`, the
-   security rules, and the demo drivers and rides.
+   security rules, and the demo drivers and rides. Then run
+   [`supabase/keep_demo_rides.sql`](supabase/keep_demo_rides.sql) the same way: it moves the demo rides
+   forward a week once they have left, so **Find** never runs out of rides.
 3. For easy testing, open **Authentication → Sign In / Providers → Email** and turn off **Confirm email**.
    With it on, new users must open the link Supabase emails them before they can log in.
 4. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key into
@@ -312,6 +314,9 @@ see your name and car, never your email, phone or emergency contact.
 
 The anon key is meant to be inside the app; the security rules in `schema.sql` protect the data. Never
 put the **service_role** key in the app.
+
+The **Online database check** workflow (Actions tab, run by hand) tests the live project: sign-up, booking,
+ride requests, ratings and the privacy rules through the web API, then the app itself on an emulator.
 
 ## Automated test (GitHub Actions)
 
