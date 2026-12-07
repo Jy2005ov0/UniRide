@@ -28,7 +28,7 @@ warnings = []
 
 def adb(*args, timeout=60):
     try:
-        return subprocess.run(["adb", *args], capture_output=True, text=True, timeout=timeout).stdout
+        return subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace", timeout=timeout).stdout
     except subprocess.TimeoutExpired:
         print(f"  adb {' '.join(args)[:60]} took over {timeout}s, carrying on")
         return ""
