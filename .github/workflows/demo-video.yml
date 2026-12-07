@@ -53,10 +53,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          (cd clips && zip -q -r ../demo-clips.zip scene*.mp4 scenes.json)
           if gh release view demo-video >/dev/null 2>&1; then
-            gh release upload demo-video UniRide-demo.mp4 --clobber
+            gh release upload demo-video UniRide-demo.mp4 demo-clips.zip --clobber
           else
-            gh release create demo-video UniRide-demo.mp4 --target "$GITHUB_SHA" --latest=false \
+            gh release create demo-video UniRide-demo.mp4 demo-clips.zip --target "$GITHUB_SHA" --latest=false \
               --title "UniRide demo video" --notes "A walkthrough of UniRide, from creating an account to every service."
           fi
       - name: Print the contact sheet and a small preview as base64 (for tools that cannot download artifacts)

@@ -53,6 +53,13 @@ def duration(path):
         return int(h) * 3600 + int(m) * 60 + float(sec)
 
 
+def distinct_frames(src):
+    """How many frames differ from the one before: a still screen has only one."""
+    log = subprocess.run(["ffmpeg", "-v", "info", "-i", src, "-vf", "mpdecimate,showinfo", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    return len(re.findall(r"Parsed_showinfo.* n:", log))
+
+
 def clean(src):
     """Re-save a screen recording with a proper header and steady timing, so every later step can read it."""
     out = os.path.join(WORK, "clean_" + os.path.basename(src))
@@ -98,7 +105,7 @@ def scene(i, total, s):
     secs = played + hold
     # A screen that never moves is saved as one or two frames; interpolation needs motion, so skip it there.
     smooth = (f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
-              if raw >= 1.5 else f"fps={FPS},")
+              if distinct_frames(src) >= 3 else f"fps={FPS},")
     select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
     trim = f"select='not({select})'," if cuts else ""
     ph = 940
