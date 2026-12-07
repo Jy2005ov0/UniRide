@@ -55,7 +55,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build the new APK
         run: |
-          ./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug)
+          ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl= || (sleep 30 && ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl=)
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/new.apk
       - name: Build an old APK (database version 1)
         run: |

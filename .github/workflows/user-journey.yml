@@ -26,7 +26,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug)  # retry once if a download fails
+        # Phone-only build (no Supabase), so tests never write into the real online database.
+        run: ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl= || (sleep 30 && ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl=)  # retry once if a download fails
       - name: User journey, UI checks and monkey test
         uses: reactivecircus/android-emulator-runner@v2.33.0
         with:

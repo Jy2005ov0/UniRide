@@ -42,7 +42,10 @@ object Cloud {
         conn.readTimeout = 15_000
         conn.requestMethod = method
         conn.setRequestProperty("apikey", BuildConfig.SUPABASE_KEY)
-        conn.setRequestProperty("Authorization", "Bearer " + (token ?: BuildConfig.SUPABASE_KEY))
+        // A logged-in call carries the user's token. Without one, the apikey header alone is enough; the newer
+        // sb_publishable_ keys are not JWTs and must not be sent as a Bearer token.
+        if (token != null) conn.setRequestProperty("Authorization", "Bearer $token")
+        else if (BuildConfig.SUPABASE_KEY.startsWith("eyJ")) conn.setRequestProperty("Authorization", "Bearer " + BuildConfig.SUPABASE_KEY)
         conn.setRequestProperty("Accept", "application/json")
         if (prefer != null) conn.setRequestProperty("Prefer", prefer)
         try {
