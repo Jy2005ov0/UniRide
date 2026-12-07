@@ -96,6 +96,9 @@ def scene(i, total, s):
     played = kept / speed
     hold = max(2.0, MIN_SECS - played)
     secs = played + hold
+    # A screen that never moves is saved as one or two frames; interpolation needs motion, so skip it there.
+    smooth = (f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
+              if raw >= 1.5 else f"fps={FPS},")
     select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
     trim = f"select='not({select})'," if cuts else ""
     ph = 940
@@ -107,7 +110,7 @@ def scene(i, total, s):
     filters = (
         f"[0:v]fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},scale={pw}:{ph},"
         # The emulator draws about 9 frames a second: rebuild the in-between frames from the motion.
-        f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
+        + smooth +
         f"tpad=stop_mode=clone:stop_duration={hold:.2f},setsar=1[ph];"
         f"[1:v]drawbox=x={px - 10}:y={py - 10}:w={pw + 20}:h={ph + 20}:color=0x2B463D:t=fill[bg];"
         f"[bg][ph]overlay={px}:{py}:shortest=1,"
