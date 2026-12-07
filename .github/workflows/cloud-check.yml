@@ -5,6 +5,11 @@ name: Online database check
 # every run adds a few test accounts (cloudtest-... and cloudapp-...@1utar.my) to the project.
 on:
   workflow_dispatch:
+    inputs:
+      app:
+        description: Also test the app on an emulator
+        type: boolean
+        default: true
 
 jobs:
   database:
@@ -17,6 +22,7 @@ jobs:
 
   app:
     needs: database
+    if: inputs.app
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

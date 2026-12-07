@@ -74,6 +74,12 @@ def main():
     upcoming = [r for r in rides or [] if r["depart_ms"] > now_ms() and r["seats_left"] > 0]
     check("there are upcoming rides with seats to book", len(upcoming) > 0,
           f"{len(rides or [])} rides, none upcoming: the demo rides have expired, run schema.sql again")
+    demo = [r for r in rides or [] if r["driver_id"].startswith("00000000-0000-0000-0000-00000000a00")]
+    for r in demo:
+        print(f"      demo ride {r['id']}: {r['origin']} -> {r['dest']}, leaves in {(r['depart_ms'] - now_ms()) / 3600000:.1f} h,"
+              f" {r['seats_left']}/{r['seats_total']} seats")
+    check("every demo ride is still to come (keep_demo_rides.sql)", demo and all(r["depart_ms"] > now_ms() for r in demo),
+          f"{sum(r['depart_ms'] <= now_ms() for r in demo)} of {len(demo)} have left")
     s, drivers = call("GET", "/rest/v1/drivers?select=*")
     check("guest can see driver names", s == 200 and len(drivers) >= 3, f"HTTP {s}: {drivers}")
     check("driver list shows no emails or phones", s == 200 and not any(k in d for d in drivers for k in ("email", "phone", "em_name", "em_phone")),
