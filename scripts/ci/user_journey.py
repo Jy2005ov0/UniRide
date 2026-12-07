@@ -785,7 +785,7 @@ def journey():
     post_route("UTAR Kampar Campus", "Westlake")
     nodes = dump()
     check("I need a ride turns the form into a request",
-          get_text("btn_post") == "Post request" and find(nodes, id="seats_card") is None and find(nodes, id="car_line") is None)
+          read("btn_post") == "Post request" and find(nodes, id="seats_card") is None and find(nodes, id="car_line") is None)
     shot("j-request-form")
     tap(id="btn_post", wait=0.3)
     check("posting a request shows the banner", has_text("Request posted", contains=True, timeout=12))
