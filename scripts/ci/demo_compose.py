@@ -92,6 +92,28 @@ def frozen(src):
     return list(zip(starts, ends))
 
 
+def last_frame(src, i):
+    png = os.path.join(WORK, f"still{i:02d}.png")
+    run(["ffmpeg", "-y", "-v", "error", "-sseof", "-1", "-i", src, "-update", "1", "-frames:v", "1", png])
+    if not os.path.exists(png):
+        run(["ffmpeg", "-y", "-v", "error", "-i", src, "-frames:v", "1", png])
+    return png
+
+
+def blank(path, secs, crop=""):
+    """True if any of a few sampled frames is a single flat colour (or cannot be read)."""
+    # Skip the fades at either end; a screen of the app always has text, so its brightness spreads widely.
+    for t in (1.0, secs * 0.35, secs * 0.65, max(1.0, secs - 1.0)):
+        log = subprocess.run(["ffmpeg", "-v", "info", "-ss", f"{t:.2f}", "-i", path, "-frames:v", "1",
+                              "-vf", crop + "signalstats,metadata=print", "-f", "null", "-"],
+                             capture_output=True, text=True).stderr
+        lo = re.search(r"signalstats\.YMIN=(\d+)", log)
+        hi = re.search(r"signalstats\.YMAX=(\d+)", log)
+        if not lo or not hi or int(hi.group(1)) - int(lo.group(1)) < 40:
+            return True
+    return False
+
+
 def scene(i, total, s):
     src = clean(os.path.join(CLIPS, s["file"]))
     raw = duration(src)
@@ -103,38 +125,40 @@ def scene(i, total, s):
     played = kept / speed
     hold = max(2.0, MIN_SECS - played)
     secs = played + hold
-    # A screen that never moves is saved as one or two frames. Some ffmpeg builds play such a clip as
-    # nothing at all, so a still scene uses its last frame as a looped picture instead.
-    still = distinct_frames(src) < 3
-    if still:
-        png = os.path.join(WORK, f"still{i:02d}.png")
-        run(["ffmpeg", "-y", "-v", "error", "-sseof", "-1", "-i", src, "-update", "1", "-frames:v", "1", png])
-        if not os.path.exists(png):
-            run(["ffmpeg", "-y", "-v", "error", "-i", src, "-frames:v", "1", png])
-        cuts, kept, speed, played = [], 0.0, 1.0, 0.0
-        hold = secs = MIN_SECS
-    smooth = f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
-    select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
-    trim = f"select='not({select})'," if cuts else ""
     ph = 940
     pw = 424  # 940 x 720/1600, rounded to an even width
     px, py = 330, (H - ph) // 2
+    phone = os.path.join(WORK, f"phone{i:02d}.mp4")
+    # A screen that never moves is saved as one or two frames. Some ffmpeg builds play such a clip as
+    # nothing at all, so a still scene uses its last frame as a looped picture instead.
+    still = distinct_frames(src) < 3
+    if not still:
+        smooth = f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
+        select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
+        trim = f"select='not({select})'," if cuts else ""
+        run(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf",
+             f"fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},scale={pw}:{ph},"
+             # The emulator draws about 9 frames a second: rebuild the in-between frames from the motion.
+             + smooth +
+             f"tpad=stop_mode=clone:stop_duration={hold + 1:.2f},setsar=1",
+             "-t", f"{secs:.2f}", *ENC, phone])
+        # Never ship an empty phone: if the motion pass lost the picture, fall back to a still.
+        if blank(phone, secs):
+            print(f"scene {i}: the motion pass came out empty, using a still frame", flush=True)
+            still = True
+    if still:
+        png = last_frame(src, i)
+        cuts, kept, speed, played = [], 0.0, 1.0, 0.0
+        hold = secs = MIN_SECS
+        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-t", f"{secs:.2f}", "-i", png,
+             "-vf", f"scale={pw}:{ph},setsar=1", "-t", f"{secs:.2f}", *ENC, phone])
     # One drawtext per caption line: some ffmpeg builds draw a line break as a box.
     lines = textwrap.wrap(s["caption"], 40)
     caption = ",".join(draw(f"c{i}_{k}", line, REG, 38, SOFT, 900, 500 + k * 62) for k, line in enumerate(lines))
-    if still:
-        phone = f"[0:v]scale={pw}:{ph},fps={FPS},setsar=1[ph];"
-        source = ["-loop", "1", "-framerate", str(FPS), "-t", f"{secs:.2f}", "-i", png]
-    else:
-        phone = (f"[0:v]fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},scale={pw}:{ph},"
-                 # The emulator draws about 9 frames a second: rebuild the in-between frames from the motion.
-                 + smooth +
-                 f"tpad=stop_mode=clone:stop_duration={hold:.2f},setsar=1[ph];")
-        source = ["-i", src]
     filters = (
-        phone +
+        f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1,setsar=1[ph];"
         f"[1:v]drawbox=x={px - 10}:y={py - 10}:w={pw + 20}:h={ph + 20}:color=0x2B463D:t=fill[bg];"
-        f"[bg][ph]overlay={px}:{py}:shortest=1,"
+        f"[bg][ph]overlay={px}:{py}:eof_action=repeat,"
         + draw(f"n{i}", f"{i:02d} / {total:02d}", SEMI, 30, LIME, 900, 300) + ","
         + draw(f"t{i}", s["title"], BOLD, 72, "white", 900, 350) + ","
         + f"drawbox=x=900:y=460:w=120:h=6:color={EMERALD}:t=fill,"
@@ -144,9 +168,11 @@ def scene(i, total, s):
     )
     out = os.path.join(WORK, f"part{i:02d}.mp4")
     print(f"scene {i}: {raw:.1f} s recorded, {raw - kept:.1f} s of waiting cut, {speed:.2f}x, {secs:.1f} s in the video", flush=True)
-    run(["ffmpeg", "-y", "-v", "error", *source,
+    run(["ffmpeg", "-y", "-v", "error", "-i", phone,
          "-f", "lavfi", "-i", f"color=c={INK}:s={W}x{H}:r={FPS}:d={secs:.2f}",
          "-filter_complex", filters, "-map", "[v]", "-t", f"{secs:.2f}", *ENC, out])
+    if blank(out, secs, f"crop={pw}:{ph}:{px}:{py},"):
+        sys.exit(f"scene {i}: the phone is still empty in {out}")
     return out
 
 
