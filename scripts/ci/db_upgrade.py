@@ -64,7 +64,7 @@ pid = adb("shell", "pidof", PKG).strip()
 check("new app starts after the update", bool(pid))
 new = pull_db("new.db")
 v_new = new.execute("PRAGMA user_version").fetchone()[0]
-check("database upgraded to version 6", v_new == 6, str(v_new))
+check("database upgraded to version 7", v_new == 7, str(v_new))
 for t, n in before.items():
     check(f"{t} kept after the update ({n})", count(new, t) >= n, str(count(new, t)))
 check("users got phone and emergency contact", {"phone", "em_name", "em_phone"} <= cols(new, "users"))
@@ -75,6 +75,7 @@ tables = {r[0] for r in new.execute("SELECT name FROM sqlite_master WHERE type='
 check("reports, blocks and requests tables exist", {"reports", "blocks", "requests"} <= tables, str(tables))
 check("rides and requests got the map spot columns",
       {"o_lat", "o_lon", "d_lat", "d_lon"} <= cols(new, "rides") and {"o_lat", "o_lon", "d_lat", "d_lon"} <= cols(new, "requests"))
+check("chat and live location tables exist", {"messages", "ride_locations"} <= tables, str(tables))
 check("schema is sound", new.execute("PRAGMA integrity_check").fetchone()[0] == "ok")
 
 log = adb("logcat", "-d", "-b", "crash", "-b", "main", timeout=120)
