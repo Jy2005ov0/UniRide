@@ -124,6 +124,12 @@ def main():
     shot("17-time-picker")
     tap(id="popup_primary")
 
+    # 4b. Asking for a ride as a passenger
+    tap(id="seg_need", wait=1)
+    shot("26-request-form")
+    tap(id="btn_post", wait=10)
+    shot("27-request-waiting")
+
     # 5. Trips and impact
     tap(id="tab_trips", wait=2)
     shot("18-trips")
@@ -164,6 +170,21 @@ def main():
     tap(id="avatar", wait=2)
     tap(id="profile_lang", wait=2)
     tap(text="English", wait=4)
+
+    # 7b. Another student, as a driver, takes Alex's request
+    tap(id="avatar", wait=2)
+    tap(text="Log out", wait=3)
+    tap(id="link_register", wait=2)
+    type_into("name", "Sam Tan")
+    type_into("email", "samtan@1utar.my")
+    type_into("password", "secret123")
+    type_into("confirm", "secret123")
+    tap(id="btn_register", wait=4)
+    tap(id="chip_requests", wait=2)
+    shot("28-requests")
+    tap(id="route", wait=2)
+    shot("29-accept")
+    tap(text="3 seats", wait=10)
 
     # 8. Guest mode
     tap(id="avatar", wait=2)

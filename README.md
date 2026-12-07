@@ -81,9 +81,16 @@ A step-by-step guide, from your first launch to your first shared ride. The pict
 | ① Fill in the ride | ② Pick a later day | ③ Pick another time |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/15-post.png" width="240" alt="Offer a ride form"> | <img src="docs/screenshots/16-date-picker.png" width="240" alt="Date picker"> | <img src="docs/screenshots/17-time-picker.png" width="240" alt="Time picker"> |
-| Open the **Post** tab. Choose where you leave from and go to, a day, a time and how many seats you offer. The lime box shows the fair price per seat, worked out from the distance. Tap **Post ride**. | To go further than the next five days, tap **More** and pick a day. Rides can be posted up to three weeks ahead. | If none of the usual times fits, tap **Other**. Pick the hour, the minutes and am or pm, then confirm. |
+| Open the **Post** tab and keep **I'm driving** selected. Choose where you leave from and go to, a day, a time and how many seats you offer. The lime box shows the fair price per seat, worked out from the distance. Tap **Post ride**. | To go further than the next five days, tap **More** and pick a day. Rides can be posted up to three weeks ahead. | If none of the usual times fits, tap **Other**. Pick the hour, the minutes and am or pm, then confirm. |
 
-### Step 7: Follow your trips and your impact
+### Step 7: No car? Ask for a ride (and how drivers accept)
+
+| ① Ask for a ride | ② Wait for a driver | ③ Drivers see requests | ④ A driver accepts |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/26-request-form.png" width="200" alt="Post tab in I need a ride mode"> | <img src="docs/screenshots/27-request-waiting.png" width="200" alt="Request waiting for a driver in My Trips"> | <img src="docs/screenshots/28-requests.png" width="200" alt="Requests list on the Find tab"> | <img src="docs/screenshots/29-accept.png" width="200" alt="Accept request pop-up asking for seats"> |
+| On the **Post** tab, tap **I need a ride**. Choose where from, where to, the day and the time, then tap **Post request**. | Your request waits at the top of **My Trips** under *Waiting for a driver*. Tap **Cancel request** if your plans change. | Driving somewhere? On the **Find** tab, tap **Requests** to see who needs a ride, where and when. | Tap a request and choose how many seats you will offer. The ride is made with the passenger booked in; the other seats stay open for others. |
+
+### Step 8: Follow your trips and your impact
 
 | ① Your trips | ② Your impact | ③ Medals |
 |:---:|:---:|:---:|
@@ -93,7 +100,7 @@ A step-by-step guide, from your first launch to your first shared ride. The pict
 > **Tip:** The 🔔 bell on the **Find** tab lists rides leaving soon, drivers to rate, and new bookings.
 > <img src="docs/screenshots/14-feed.png" width="240" alt="Activity feed">
 
-### Step 8: Make it yours
+### Step 9: Make it yours
 
 | ① Dark mode | ② Choose a language | ③ The app in Chinese |
 |:---:|:---:|:---:|
@@ -154,6 +161,12 @@ open the **Actions** tab, choose **README screenshots** and click **Run workflow
 - Checks that the two places are different and the time is in the future.
 - A **Women-only ride** switch, and a line that shows the car riders will look for (or a link to add it).
 
+### Driver or passenger: ride requests
+- Everyone can be both. The **I'm driving / I need a ride** switch at the top of the Post tab decides what you post.
+- **I need a ride:** a passenger picks the route, day and time and taps **Post request**. The request waits at the top of **My Trips → Upcoming** under *Waiting for a driver*, with **Cancel request**.
+- **Requests** chip on the Find tab: drivers see who needs a ride, where and when, with the fair rate for three seats. Tapping one asks how many seats to offer (1–4).
+- **Accepting** turns the request into a normal ride driven by that driver, with the passenger already booked into one seat. The other seats stay open for anyone to book. Both see it in My Trips, with reminders, SOS and rating as usual.
+
 ### Ride reminders
 - A notification before every ride you booked or drive: *Your ride to UTAR Kampar Campus leaves in 15 min*, with the route, driver and car. Tapping it opens the ride.
 - Choose **Off**, **15 min**, **30 min** (the default) or **1 hour** before in the profile. Android 13 and later ask to allow notifications once, after your first booking or post.
@@ -188,8 +201,8 @@ A **carpool tree** grows with the CO₂ you save, through six stages: Seed (0 kg
 | Requirement | Where in UniRide |
 |---|---|
 | Custom launcher icon | `res/mipmap-anydpi-v26/ic_launcher.xml`, `res/drawable/ic_launcher_fg.xml` |
-| Stores, updates **and** retrieves data on the device | SQLite in `Db.kt`: users, rides, bookings, reviews, reports and blocked drivers. Booking and cancelling update seat counts. The session is kept in SharedPreferences (`Session.kt`). |
-| Connects to an external endpoint | OSRM REST API (`Osrm.kt`), which calls `router.project-osrm.org/route/v1/driving/…` for the road distance, travel time and route shape. OpenStreetMap map tiles also load from the network. |
+| Stores, updates **and** retrieves data on the device | SQLite in `Db.kt`: users, rides, ride requests, bookings, reviews, reports and blocked drivers. Booking and cancelling update seat counts. The session is kept in SharedPreferences (`Session.kt`). With Supabase on, SQLite keeps the phone's copy, so the app still opens and shows your trips offline. |
+| Connects to an external endpoint | OSRM REST API (`Osrm.kt`), which calls `router.project-osrm.org/route/v1/driving/…` for the road distance, travel time and route shape. OpenStreetMap map tiles also load from the network. The Supabase REST API (`Cloud.kt`) stores accounts and shared rides online. |
 
 ---
 
@@ -210,7 +223,7 @@ of the grey system toast. They stay on screen for 2 seconds even when the phone'
 
 - **Language:** Kotlin
 - **UI:** Android framework Views (XML layouts, `Activity` and `Fragment`)
-- **Storage:** SQLite (`SQLiteOpenHelper`) and SharedPreferences
+- **Storage:** SQLite (`SQLiteOpenHelper`) and SharedPreferences on the phone; [Supabase](https://supabase.com) (PostgreSQL, Auth and REST) online
 - **Networking:** `HttpURLConnection` and `org.json` on a background thread
 - **Map:** [osmdroid](https://github.com/osmdroid/osmdroid) 6.1.18, OpenStreetMap tiles, no API key needed
 - **Min SDK** 26 (Android 8.0) · **Target SDK** 34 (Android 14)
@@ -264,6 +277,41 @@ app/src/main/java/my/edu/utar/uniride/
 On first launch, the app fills the database with demo rides around Kampar from three demo drivers (Aiman,
 Mei Ling and Karthik). Their passwords are random, so you can't log in as them. To try the app, **create
 your own account** with any `@1utar.my` email, or **continue as guest**.
+
+## Online database (Supabase)
+
+With a Supabase project connected, every phone shares one database: accounts, rides, ride requests,
+bookings, ratings, reports and blocked drivers. You can see all users and their data in the Supabase
+dashboard. Without it, the app keeps everything on each phone only.
+
+**How it works:** sign-up and login use Supabase Auth, which stores passwords securely. Every change, such as
+posting, booking, accepting a request or rating, is sent to Supabase first (`Store.kt` → `Cloud.kt`). The
+phone's SQLite copy is then refreshed from it, and again each time the app comes back to the front. The
+screens read from SQLite, so they stay fast and work offline with the last copy. Booking a seat and
+accepting a request run inside the database (`book_seat`, `accept_request`), so two people can never take
+the last seat. Row level security makes sure each user can only read and change what they should: others
+see your name and car, never your email, phone or emergency contact.
+
+**Set it up (about 5 minutes):**
+
+1. Create a free project at [supabase.com](https://supabase.com) (**New project**). Pick the Singapore region.
+2. Open **SQL Editor → New query**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+   It makes the tables `profiles`, `rides`, `requests`, `bookings`, `ratings`, `reports` and `blocks`, the
+   security rules, and the demo drivers and rides.
+3. For easy testing, open **Authentication → Sign In / Providers → Email** and turn off **Confirm email**.
+   With it on, new users must open the link Supabase emails them before they can log in.
+4. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key into
+   `gradle.properties`:
+
+   ```properties
+   uniride.supabaseUrl=https://your-project.supabase.co
+   uniride.supabaseKey=your-anon-public-key
+   ```
+
+5. Build the app again. Users appear under **Authentication → Users** and in the **profiles** table.
+
+The anon key is meant to be inside the app; the security rules in `schema.sql` protect the data. Never
+put the **service_role** key in the app.
 
 ## Automated test (GitHub Actions)
 
