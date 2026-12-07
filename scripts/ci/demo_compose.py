@@ -42,8 +42,23 @@ def draw(name, text, font, size, colour, x, y):
 
 def duration(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
-                         capture_output=True, text=True).stdout
-    return float(out.strip() or 0)
+                         capture_output=True, text=True).stdout.strip()
+    try:
+        return float(out)
+    except ValueError:
+        # No length in the header (a recording that was not closed cleanly): decode it to find out.
+        log = subprocess.run(["ffmpeg", "-i", path, "-f", "null", "-"], capture_output=True, text=True).stderr
+        times = re.findall(r"time=(\d+):(\d+):([\d.]+)", log)
+        h, m, sec = times[-1] if times else (0, 0, 0)
+        return int(h) * 3600 + int(m) * 60 + float(sec)
+
+
+def clean(src):
+    """Re-save a screen recording with a proper header and steady timing, so every later step can read it."""
+    out = os.path.join(WORK, "clean_" + os.path.basename(src))
+    run(["ffmpeg", "-y", "-v", "error", "-fflags", "+genpts", "-i", src, "-an", "-c:v", "libx264",
+         "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", out])
+    return out
 
 
 def card(name, lines, seconds):
@@ -71,7 +86,7 @@ def frozen(src):
 
 
 def scene(i, total, s):
-    src = os.path.join(CLIPS, s["file"])
+    src = clean(os.path.join(CLIPS, s["file"]))
     raw = duration(src)
     # Cut each still stretch down to a short pause, so motion keeps its real speed but waiting is gone.
     cuts = [(a + KEEP_PAUSE / 2, b - KEEP_PAUSE / 2) for a, b in frozen(src) if b - a > KEEP_PAUSE + 0.2]
