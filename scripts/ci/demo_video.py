@@ -83,6 +83,16 @@ def main():
     sh("settings put global window_animation_scale 1")
     sh("settings put global transition_animation_scale 1")
     sh("settings put global animator_duration_scale 1")
+    # The size change restarts the home screen app, which can show "isn't responding" for a while.
+    # Hide such system pop-ups, let the system settle, and make a short throwaway recording first.
+    sh("settings put global hide_error_dialogs 1")
+    pause(20)
+    sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
+    sh("input keyevent KEYCODE_HOME")
+    pause(5)
+    sh("screenrecord --time-limit 3 /sdcard/warmup.mp4", timeout=30)
+    sh("rm -f /sdcard/warmup.mp4")
+    sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
     sh("settings put global sysui_demo_allowed 1")
     for cmd in ["enter", "clock -e hhmm 0800", "battery -e level 100 -e plugged false",
                 "network -e wifi show -e level 4 -e mobile show -e datatype none -e level 4",
@@ -95,7 +105,7 @@ def main():
         with Scene("Welcome to UniRide",
                    "Carpooling for UTAR Kampar. Verified campus members share rides to and from campus "
                    "and split the fuel cost fairly."):
-            pause(4)
+            pause(5)
 
         with Scene("Create an account",
                    "Only UTAR emails are accepted: a Gmail address is turned away, a 1utar.my address gets in. "
