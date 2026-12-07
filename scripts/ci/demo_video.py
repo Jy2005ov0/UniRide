@@ -95,14 +95,14 @@ def main():
                    "Only UTAR emails are accepted: a Gmail address is turned away, a 1utar.my address gets in. "
                    "A meter rates the password as you type."):
             tap(id="link_register", wait=2)
-            type_slow("name", "Wei Jiun Tan")
-            type_slow("email", "weijiun@gmail.com")
+            type_slow("name", "Alex Lee")
+            type_slow("email", "alexlee@gmail.com")
             type_slow("password", "secret123")
             type_slow("confirm", "secret123")
             pause(1)
             tap(id="btn_register", wait=0.2)
             pause(3)
-            type_slow("email", "weijiun@1utar.my")
+            type_slow("email", "alexlee@1utar.my")
             pause(1)
             tap(id="btn_register", wait=4)
 
