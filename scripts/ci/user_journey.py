@@ -538,7 +538,7 @@ def journey():
     tap(text="Tmrw", wait=0.5)
     tap(id="switch_women", wait=0.5)
     check("women passengers only switch turns on", find(dump(), id="switch_women") is not None)
-    tap(id="btn_post", wait=1)
+    tap(id="btn_post", wait=0.2)
     check("posting a ride shows the banner", has_text("Ride posted", timeout=20))
     time.sleep(2)
     check("posted ride is in My trips as You're driving", has_text("YOU'RE DRIVING") and has_text("Upcoming · 2"))

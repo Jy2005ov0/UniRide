@@ -34,6 +34,8 @@ class PostFragment : Fragment(), Refreshable {
     private var pickup: Place? = null
     private var dropoff: Place? = null
     private var routeKm: Double? = null
+    /** The route the map measured, reused when posting so the fare matches what was shown. */
+    private var route: RouteResult? = null
     private var lookups = 0   // bumps on every change, so a slow answer for old text is ignored
     private lateinit var seatsLabel: TextView
     private lateinit var seatCountView: TextView
@@ -130,7 +132,7 @@ class PostFragment : Fragment(), Refreshable {
     /** Text changed: look the places up once typing pauses. */
     private fun placesChanged() {
         lookups++
-        pickup = null; dropoff = null; routeKm = null
+        pickup = null; dropoff = null; routeKm = null; route = null
         error.visibility = View.GONE
         updateFare()
         main.removeCallbacks(findPlaces)
@@ -191,6 +193,7 @@ class PostFragment : Fragment(), Refreshable {
         val a = pickup
         val b = dropoff
         routeKm = null
+        route = null
         updateFare()
         val info = view?.findViewById<TextView>(R.id.map_info) ?: return
         if (a == null || b == null) { info.visibility = View.GONE; return }
@@ -198,6 +201,7 @@ class PostFragment : Fragment(), Refreshable {
         Osrm.route(a, b) { res ->
             if (!isAdded || ticket != lookups || pickup != a || dropoff != b) return@route
             routeKm = res.km
+            route = res
             // Without a road route, say plainly that the distance is only a guess.
             info.text = getString(if (res.live) R.string.route_info else R.string.route_info_guess, res.km, res.minutes)
             info.visibility = View.VISIBLE
@@ -373,6 +377,12 @@ class PostFragment : Fragment(), Refreshable {
         estimate.text = Rules.rm(Rules.rateCents(km, if (asking) 3 else seats))
     }
 
+    /** The route already on the map, or a fresh one if the pins have not been measured yet. */
+    private fun withRoute(a: Place, b: Place, done: (RouteResult) -> Unit) {
+        val known = route
+        if (known != null) done(known) else Osrm.route(a, b, done)
+    }
+
     private fun fail(msg: Int) {
         error.setText(msg)
         error.visibility = View.VISIBLE
@@ -400,8 +410,8 @@ class PostFragment : Fragment(), Refreshable {
         val seatsOffered = seats
         val whenMs = cal.timeInMillis
         val request = asking
-        Osrm.route(a, b) { route ->
-            if (!isAdded) return@route
+        withRoute(a, b) { route ->
+            if (!isAdded) return@withRoute
             if (request) {
                 Store.postRequest(activity, Session.userId(activity), a.name, b.name, whenMs, route.km, a, b) { id ->
                     if (!isAdded) return@postRequest
@@ -411,7 +421,7 @@ class PostFragment : Fragment(), Refreshable {
                     Popup.banner(activity, R.string.request_posted)
                     (activity as MainActivity).select(2)
                 }
-                return@route
+                return@withRoute
             }
             val women = view?.findViewById<android.widget.Switch>(R.id.switch_women)?.isChecked == true
             Store.postRide(activity, Session.userId(activity), a.name, b.name, whenMs, seatsOffered, route.km, women, a, b) { id ->

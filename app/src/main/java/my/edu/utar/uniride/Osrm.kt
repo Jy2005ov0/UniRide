@@ -33,13 +33,9 @@ object Osrm {
         synchronized(known) { known[key(a, b)] }?.let { hit -> main.post { done(hit) }; return }
         Thread {
             var result: RouteResult? = null
-            for (attempt in 0 until 2) {
-                for (server in SERVERS) {
-                    result = try { fetch(server, a, b) } catch (e: Exception) { null }
-                    if (result != null) break
-                }
+            for (server in SERVERS) {
+                result = try { fetch(server, a, b) } catch (e: Exception) { null }
                 if (result != null) break
-                Thread.sleep(1500)
             }
             val r = result?.also { synchronized(known) { known[key(a, b)] = it } } ?: fallback(a, b)
             main.post { done(r) }
@@ -53,8 +49,8 @@ object Osrm {
             a.lon, a.lat, b.lon, b.lat
         )
         val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = 8000
-        conn.readTimeout = 10000
+        conn.connectTimeout = 6000
+        conn.readTimeout = 8000
         conn.requestMethod = "GET"
         conn.setRequestProperty("User-Agent", "UniRide/1.1 (Android carpool app)")
         try {
