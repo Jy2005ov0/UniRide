@@ -84,8 +84,15 @@ object Popup {
             }
         }
 
-        dialog.setContentView(card)
+        // On a small screen (or with the keyboard open) a tall pop-up scrolls instead of hiding its buttons.
+        val scroller = android.widget.ScrollView(activity).apply {
+            isVerticalScrollBarEnabled = false
+            clipToPadding = false
+            addView(card)
+        }
+        dialog.setContentView(scroller)
         dialog.window?.apply {
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = min(activity.resources.displayMetrics.widthPixels - activity.dp(48), activity.dp(400))
             setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)

@@ -97,8 +97,8 @@ def tap_xy(x, y):
 
 
 def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
-    """Tap a view by text or id, scrolling down a little if it is not on screen. Returns True if tapped."""
-    for attempt in range(4):
+    """Tap a view by text or id, scrolling down (then back up) if it is not on screen. Returns True if tapped."""
+    for attempt in range(11):
         nodes = dump()
         if dismiss_anr(nodes):
             nodes = dump()
@@ -123,7 +123,8 @@ def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
             return True
         if not scroll:
             break
-        swipe_up()
+        # Look further down the page first, then back up for a view above the current position.
+        swipe_up() if attempt < 5 else swipe_down()
     return False
 
 
@@ -295,6 +296,16 @@ def has_text(t, contains=False, timeout=6):
 def get_text(id):
     n = find(dump(), id=id)
     return n["text"] if n else None
+
+
+def read(id):
+    """The text of [id] on a scrolling page: looks here, then further down, then back up."""
+    for i in range(12):
+        n = find(dump(), id=id)
+        if n:
+            return n["text"]
+        swipe_up() if i < 6 else swipe_down()
+    return None
 
 
 def shot(name):
@@ -491,17 +502,17 @@ def journey():
           str(get_text("map_info")))
     check("the map has zoom buttons", find(dump(), id="zoom_in") is not None and find(dump(), id="zoom_out") is not None)
     shot("j-post-map")
-    fare1 = get_text("estimate")
+    fare1 = read("estimate")
     tap(id="btn_plus")
-    check("plus adds a seat", get_text("seat_count") == "4")
-    fare2 = get_text("estimate")
+    check("plus adds a seat", read("seat_count") == "4")
+    fare2 = read("estimate")
     check("fare per seat drops with more seats", money(fare2) < money(fare1), f"{fare1} -> {fare2}")
     for _ in range(5):
         tap(id="btn_plus", wait=0.3)
-    check("seats stop at 6", get_text("seat_count") == "6")
+    check("seats stop at 6", read("seat_count") == "6")
     for _ in range(8):
         tap(id="btn_minus", wait=0.3)
-    check("seats stop at 1", get_text("seat_count") == "1")
+    check("seats stop at 1", read("seat_count") == "1")
     tap(id="btn_plus", wait=0.3)
     tap(text="More", wait=2)
     check("More opens the date picker", has_text("Pick a day"))

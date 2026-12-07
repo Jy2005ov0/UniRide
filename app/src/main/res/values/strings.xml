@@ -413,7 +413,7 @@
     <string name="place_type_both">Type where you start and where you are going. A map with both pins appears.</string>
     <string name="place_looking">Finding it on the map…</string>
     <string name="place_not_found">Couldn\'t find “%1$s” on the map. Check the spelling or add the town, e.g. “Aeon Mall Ipoh”. This needs internet.</string>
-    <string name="map_drag_hint">Press and hold a pin, then drag it to the exact spot. Pinch or use + and − to zoom.</string>
+    <string name="map_drag_hint">Press and hold a pin, then drag it to the exact spot. Use two fingers to move or zoom the map, or tap + and −.</string>
     <string name="zoom_in">Zoom in</string>
     <string name="zoom_out">Zoom out</string>
     <string name="route_unknown">Map not available for these places</string>

@@ -11,12 +11,18 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 
-/** A map that keeps the finger while it is touched, so the page around it does not scroll instead. */
+/**
+ * A map inside a scrolling page. One finger scrolls the page as usual; two fingers move and zoom the map.
+ * Holding a pin keeps the finger on the map so the pin can be dragged ([PostMap] asks for that).
+ */
 class TouchMapView(ctx: Context, attrs: AttributeSet?) : MapView(ctx, attrs) {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
+        if (ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
         return super.dispatchTouchEvent(ev)
     }
+
+    /** Keeps the finger on the map, while a pin is dragged. */
+    fun holdFinger() = parent?.requestDisallowInterceptTouchEvent(true)
 }
 
 /**
@@ -63,6 +69,7 @@ class PostMap(private val map: MapView, private val onMoved: (pickup: Boolean, l
         m.isDraggable = true
         m.setOnMarkerDragListener(object : Marker.OnMarkerDragListener {
             override fun onMarkerDragStart(marker: Marker) {
+                (map as? TouchMapView)?.holdFinger()
                 line?.let { map.overlays.remove(it) }
                 map.invalidate()
             }

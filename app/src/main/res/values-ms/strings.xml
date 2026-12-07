@@ -400,7 +400,7 @@
     <string name="place_type_both">Taip tempat mula dan destinasi anda. Peta dengan kedua-dua pin akan muncul.</string>
     <string name="place_looking">Mencari di peta…</string>
     <string name="place_not_found">Tidak menemui “%1$s” di peta. Semak ejaan atau tambah nama bandar, cth. “Aeon Mall Ipoh”. Perlukan internet.</string>
-    <string name="map_drag_hint">Tekan lama pada pin, kemudian seret ke tempat yang tepat. Cubit atau guna + dan − untuk zum.</string>
+    <string name="map_drag_hint">Tekan lama pada pin, kemudian seret ke tempat yang tepat. Guna dua jari untuk gerak atau zum peta, atau tekan + dan −.</string>
     <string name="zoom_in">Zum masuk</string>
     <string name="zoom_out">Zum keluar</string>
     <string name="route_unknown">Peta tidak tersedia untuk tempat ini</string>
