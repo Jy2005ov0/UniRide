@@ -16,7 +16,7 @@ CLIPS, OUTPUT = sys.argv[1], sys.argv[2]
 FONT = "app/src/main/res/font/"
 BOLD, SEMI, REG = FONT + "jakarta_extrabold.ttf", FONT + "jakarta_semibold.ttf", FONT + "jakarta_regular.ttf"
 INK, LIME, EMERALD, SOFT = "0x0F1F1A", "0xD4F26A", "0x12A06E", "0xCFE0D8"
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = 1920, 1080, 60
 WORK = os.path.join(CLIPS, "work")
 os.makedirs(WORK, exist_ok=True)
 ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS)]
@@ -57,12 +57,12 @@ def card(name, lines, seconds):
     return out
 
 
-KEEP_PAUSE, MAX_SPEED, TARGET, MIN_SECS = 0.8, 1.35, 22.0, 6.0
+KEEP_PAUSE, MAX_SPEED, TARGET, MIN_SECS = 2.0, 1.0, 22.0, 8.0
 
 
 def frozen(src):
     """Stretches where the screen does not change (the emulator loading or waiting), from freezedetect."""
-    log = subprocess.run(["ffmpeg", "-v", "info", "-i", src, "-vf", "freezedetect=n=0.002:d=1.2", "-f", "null", "-"],
+    log = subprocess.run(["ffmpeg", "-v", "info", "-i", src, "-vf", "freezedetect=n=0.002:d=2.4", "-f", "null", "-"],
                          capture_output=True, text=True).stderr
     starts = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", log)]
     ends = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", log)]
@@ -79,18 +79,20 @@ def scene(i, total, s):
     # Only a gentle speed-up if a scene is still long; short ones hold their last frame.
     speed = min(MAX_SPEED, max(1.0, kept / TARGET))
     played = kept / speed
-    hold = max(1.2, MIN_SECS - played)
+    hold = max(2.0, MIN_SECS - played)
     secs = played + hold
     select = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
     trim = f"select='not({select})'," if cuts else ""
     ph = 940
-    pw = round(ph * 720 / 1600)
+    pw = 424  # 940 x 720/1600, rounded to an even width
     px, py = 330, (H - ph) // 2
     # One drawtext per caption line: some ffmpeg builds draw a line break as a box.
     lines = textwrap.wrap(s["caption"], 40)
     caption = ",".join(draw(f"c{i}_{k}", line, REG, 38, SOFT, 900, 500 + k * 62) for k, line in enumerate(lines))
     filters = (
-        f"[0:v]fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},fps={FPS},scale={pw}:{ph},"
+        f"[0:v]fps={FPS},{trim}setpts=N/{FPS}/TB/{speed:.3f},scale={pw}:{ph},"
+        # The emulator draws about 9 frames a second: rebuild the in-between frames from the motion.
+        f"mpdecimate,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,"
         f"tpad=stop_mode=clone:stop_duration={hold:.2f},setsar=1[ph];"
         f"[1:v]drawbox=x={px - 10}:y={py - 10}:w={pw + 20}:h={ph + 20}:color=0x2B463D:t=fill[bg];"
         f"[bg][ph]overlay={px}:{py}:shortest=1,"
@@ -99,7 +101,7 @@ def scene(i, total, s):
         + f"drawbox=x=900:y=460:w=120:h=6:color={EMERALD}:t=fill,"
         + caption + ","
         + draw(f"b{i}", "UniRide", BOLD, 32, LIME, 900, 960) + ","
-        + f"fade=t=in:d=0.4,fade=t=out:st={secs - 0.4:.2f}:d=0.4[v]"
+        + f"fade=t=in:d=0.6,fade=t=out:st={secs - 0.6:.2f}:d=0.6[v]"
     )
     out = os.path.join(WORK, f"part{i:02d}.mp4")
     print(f"scene {i}: {raw:.1f} s recorded, {raw - kept:.1f} s of waiting cut, {speed:.2f}x, {secs:.1f} s in the video", flush=True)
