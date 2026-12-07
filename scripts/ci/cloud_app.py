@@ -9,6 +9,7 @@ Usage: cloud_app.py path/to/app-debug.apk out-dir
 import os
 import time
 
+import cloud_check as cc
 import user_journey as uj
 from user_journey import sh, tap, type_into, has_text, launch, find, dump, top, check, step, seats_left, get_text
 
@@ -37,6 +38,62 @@ def log_out():
     tap(id="tab_search", wait=2)
     tap(id="avatar", wait=2)
     tap(text="Log out", wait=3)
+
+
+def login_rest(email):
+    s, j = cc.call("POST", "/auth/v1/token?grant_type=password", {"email": email, "password": "secret123"})
+    return (j["access_token"], j["user"]["id"]) if s == 200 else (None, None)
+
+
+def live_ride():
+    """Through the web API: the rider asks for a ride leaving in 6 minutes, Cloud Driver accepts it, shares
+    where he is and sends a chat message. The app, logged in as the rider, should then show both."""
+    step("5b. The driver shares his location and writes in the ride chat (web API)")
+    rider, rider_id = login_rest(RIDER)
+    driver, driver_id = login_rest(DRIVER)
+    if not check("both test accounts can log in through the web API", rider and driver):
+        return None
+    req = {"rider_id": rider_id, "origin": "Cloud live test", "dest": "UTAR Kampar Campus", "depart_ms": cc.now_ms() + 6 * 60_000,
+           "km": 3.0, "status": "OPEN", "created_ms": cc.now_ms(), "o_lat": 4.3270, "o_lon": 101.1430, "d_lat": 4.3385, "d_lon": 101.1391}
+    s, j = cc.call("POST", "/rest/v1/requests", req, rider, "return=representation")
+    s, rid = cc.call("POST", "/rest/v1/rpc/accept_request", {"p_request": j[0]["id"] if s == 201 else -1, "p_seats": 1}, driver)
+    if not check("the driver accepts a ride leaving in 6 minutes", s == 200 and isinstance(rid, int) and rid > 0, f"HTTP {s}: {rid}"):
+        return None
+    s, j = cc.call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", {"ride_id": rid, "lat": 4.3300, "lon": 101.1420},
+                   driver, "resolution=merge-duplicates")
+    if not check("the driver shares his location", s in (200, 201), f"HTTP {s}: {j}"):
+        print("      -> run supabase/add_chat_and_location.sql in the Supabase SQL Editor")
+        return None
+    s, j = cc.call("POST", "/rest/v1/messages", {"ride_id": rid, "sender_id": driver_id, "body": "Cloud Driver here, leaving now"}, driver)
+    check("the driver writes in the ride chat", s == 201, f"HTTP {s}: {j}")
+    return rid, driver
+
+
+def see_live_ride(rid, driver):
+    step("6b. The rider sees the driver's car and the chat")
+    tap(id="tab_trips", wait=3)
+    tap(contains="Cloud live test", wait=5)
+    check("the accepted ride opens", top() == ".RideDetailActivity")
+    check("the rider sees the driver's live location", has_text("Live: Cloud Driver's car", contains=True, timeout=20),
+          str(get_text("live_status")))
+    uj.shot("cloud-live-rider")
+    tap(id="btn_chat", wait=3)
+    check("the rider sees the driver's message", has_text("Cloud Driver here, leaving now", timeout=15)
+          and has_text("Cloud Driver (driver)"))
+    type_into("chat_input", "Cloud rider reply")
+    tap(id="chat_send", wait=3, scroll=False)
+    check("the rider's reply shows", has_text("Cloud rider reply", timeout=15))
+    uj.shot("cloud-chat")
+    s, j = cc.call("GET", f"/rest/v1/messages?select=body&ride_id=eq.{rid}&order=id", token=driver)
+    check("the driver gets the reply online", s == 200 and [m["body"] for m in j][-1:] == ["Cloud rider reply"], f"HTTP {s}: {j}")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+    cc.call("DELETE", f"/rest/v1/ride_locations?ride_id=eq.{rid}", token=driver)
+    time.sleep(10)
+    check("when the driver stops, the rider no longer sees a live car", has_text("hasn't shared", contains=True, timeout=15),
+          str(get_text("live_status")))
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
 
 
 def journey():
@@ -90,6 +147,8 @@ def journey():
         uj.shot("cloud-driver-requests")
         log_out()
 
+    live = live_ride()
+
     step("6. Log in again on a wiped phone: the data comes back from Supabase")
     launch(fresh=True)
     type_into("email", RIDER)
@@ -106,6 +165,9 @@ def journey():
     check("the name comes back from Supabase", has_text("Cloud Rider", contains=True, timeout=10))
     tap(id="tab_trips", wait=4)
     check("the open request comes back from Supabase", has_text("Waiting for a driver", timeout=10))
+    if live:
+        see_live_ride(*live)
+    tap(id="tab_trips", wait=3)
     tap(text="Cancel request", wait=0.3)
     check("cancelling the request online works", has_text("Request cancelled", timeout=15))
     log_out()

@@ -248,6 +248,31 @@ object Cloud {
         call("DELETE", "/rest/v1/blocks?user_id=eq.${enc(userId(ctx).orEmpty())}&driver_id=eq.${enc(driver)}", token = mustToken(ctx))
     }
 
+    // ---------- chat and live location (supabase/add_chat_and_location.sql) ----------
+
+    /** Messages of a ride's chat with an id above [afterId], oldest first. */
+    fun messages(ctx: Context, rideId: Long, afterId: Long): List<JSONObject> =
+        list(call("GET", "/rest/v1/messages?select=*&ride_id=eq.$rideId&id=gt.$afterId&order=id", token = mustToken(ctx)))
+
+    fun send(ctx: Context, rideId: Long, body: String) {
+        call("POST", "/rest/v1/messages", JSONObject().put("ride_id", rideId).put("sender_id", userId(ctx)).put("body", body),
+            mustToken(ctx), "return=minimal")
+    }
+
+    /** Saves where the driver is now (one row per ride, replaced each time). */
+    fun shareLocation(ctx: Context, rideId: Long, lat: Double, lon: Double) {
+        call("POST", "/rest/v1/ride_locations?on_conflict=ride_id",
+            JSONObject().put("ride_id", rideId).put("lat", lat).put("lon", lon), mustToken(ctx), "resolution=merge-duplicates,return=minimal")
+    }
+
+    fun stopSharing(ctx: Context, rideId: Long) {
+        call("DELETE", "/rest/v1/ride_locations?ride_id=eq.$rideId", token = mustToken(ctx))
+    }
+
+    /** The driver's last shared spot for the ride, or null when they are not sharing. */
+    fun location(ctx: Context, rideId: Long): JSONObject? =
+        list(call("GET", "/rest/v1/ride_locations?select=*&ride_id=eq.$rideId", token = mustToken(ctx))).firstOrNull()
+
     /** Saves the phone number, emergency contact and car on the user's profile. */
     fun saveInfo(ctx: Context, contact: Contact, car: Car) {
         val body = JSONObject().put("phone", contact.phone.trim()).put("em_name", contact.emName.trim())

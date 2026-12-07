@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The driver's car on the map while they share their live location. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/emerald" />
+            <stroke android:width="3dp" android:color="#FFFFFF" />
+            <size android:width="40dp" android:height="40dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_trips" android:top="9dp" android:bottom="9dp" android:left="9dp" android:right="9dp" />
+</layer-list>

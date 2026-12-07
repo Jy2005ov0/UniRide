@@ -421,4 +421,39 @@
     <string name="err_places">Type both the pick-up point and the destination.</string>
     <string name="fare_title_wait">FAIR RATE</string>
     <string name="rm_wait" translatable="false">RM –</string>
+
+    <!-- ride chat and live location -->
+    <string name="chat_title">Ride chat</string>
+    <string name="chat_ride" translatable="false">%1$s → %2$s · %3$s</string>
+    <string name="chat_empty">No messages yet. Say hi and agree on the exact pick-up spot.</string>
+    <string name="chat_hint">Message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_driver">%1$s (driver)</string>
+    <string name="chat_rider">Rider</string>
+    <string name="chat_open">Message the driver</string>
+    <string name="chat_open_driver">Chat with riders</string>
+    <string name="live_share">Share my live location</string>
+    <string name="live_stop_sharing">Stop sharing my location</string>
+    <string name="live_you_sharing">Riders on this ride can see where you are. It stops by itself 4 hours after the ride leaves.</string>
+    <string name="live_from">You can share your location from 30 minutes before the ride leaves.</string>
+    <string name="live_early_title">Too early to share</string>
+    <string name="live_waiting">%1$s hasn\'t shared their location yet.</string>
+    <string name="live_seen">Live: %1$s\'s car, updated %2$s</string>
+    <string name="live_lost">%1$s\'s location hasn\'t updated for a few minutes.</string>
+    <string name="live_you">You</string>
+    <string name="ago_now">just now</string>
+    <string name="ago_seconds">%1$d s ago</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="live_stopped">Stopped sharing your location</string>
+    <string name="live_started">Sharing your location</string>
+    <string name="live_confirm_title">Share your live location?</string>
+    <string name="live_confirm_message">Only the riders booked on this ride will see where you are. It stops when you tap Stop, or 4 hours after the ride leaves.</string>
+    <string name="live_start">Share</string>
+    <string name="live_need_permission_title">Location is off for UniRide</string>
+    <string name="live_need_permission">To share where you are, allow location for UniRide in your phone\'s settings.</string>
+    <string name="channel_live">Live location</string>
+    <string name="channel_live_desc">Shown while you share your location with your riders</string>
+    <string name="live_notify_title">Sharing your live location</string>
+    <string name="live_notify_text">With the riders on %1$s → %2$s</string>
+    <string name="live_stop">Stop</string>
 </resources>

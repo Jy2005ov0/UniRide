@@ -407,4 +407,38 @@
     <string name="route_unknown">无法显示这些地点的地图</string>
     <string name="err_places">请输入上车地点和目的地。</string>
     <string name="fare_title_wait">公平费用</string>
+
+    <!-- ride chat and live location -->
+    <string name="chat_title">行程聊天</string>
+    <string name="chat_empty">还没有消息。打个招呼，约好确切的上车地点吧。</string>
+    <string name="chat_hint">输入消息</string>
+    <string name="chat_send">发送</string>
+    <string name="chat_driver">%1$s（司机）</string>
+    <string name="chat_rider">乘客</string>
+    <string name="chat_open">给司机发消息</string>
+    <string name="chat_open_driver">与乘客聊天</string>
+    <string name="live_share">分享我的实时位置</string>
+    <string name="live_stop_sharing">停止分享位置</string>
+    <string name="live_you_sharing">这趟行程的乘客可以看到你的位置。行程出发 4 小时后会自动停止。</string>
+    <string name="live_from">你可以在出发前 30 分钟开始分享位置。</string>
+    <string name="live_early_title">现在分享还太早</string>
+    <string name="live_waiting">%1$s 还没有分享位置。</string>
+    <string name="live_seen">实时：%1$s 的车，%2$s更新</string>
+    <string name="live_lost">%1$s 的位置已经几分钟没有更新了。</string>
+    <string name="live_you">你</string>
+    <string name="ago_now">刚刚</string>
+    <string name="ago_seconds">%1$d 秒前</string>
+    <string name="ago_minutes">%1$d 分钟前</string>
+    <string name="live_stopped">已停止分享位置</string>
+    <string name="live_started">正在分享你的位置</string>
+    <string name="live_confirm_title">分享你的实时位置？</string>
+    <string name="live_confirm_message">只有预订了这趟行程的乘客能看到你的位置。点“停止”或行程出发 4 小时后就会停止。</string>
+    <string name="live_start">分享</string>
+    <string name="live_need_permission_title">UniRide 无法使用位置</string>
+    <string name="live_need_permission">要分享位置，请在手机设置中允许 UniRide 使用位置信息。</string>
+    <string name="channel_live">实时位置</string>
+    <string name="channel_live_desc">你向乘客分享位置时显示</string>
+    <string name="live_notify_title">正在分享你的实时位置</string>
+    <string name="live_notify_text">分享给 %1$s → %2$s 的乘客</string>
+    <string name="live_stop">停止</string>
 </resources>

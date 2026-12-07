@@ -61,6 +61,12 @@ data class Car(val model: String = "", val colour: String = "", val plate: Strin
 
 data class Place(val name: String, val lat: Double, val lon: Double)
 
+/** One message in a ride's chat. [atMs] is when it was sent. */
+data class Message(val id: Long, val senderId: Long, val senderName: String, val body: String, val atMs: Long)
+
+/** Where the driver was at [atMs], while they share their live location. */
+data class DriverSpot(val lat: Double, val lon: Double, val atMs: Long)
+
 data class Impact(val rides: Int, val km: Double, val co2: Double, val saved: Double)
 
 object Rules {

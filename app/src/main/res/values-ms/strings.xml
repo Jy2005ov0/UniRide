@@ -407,4 +407,38 @@
     <string name="route_unknown">Peta tidak tersedia untuk tempat ini</string>
     <string name="err_places">Taip tempat ambil dan destinasi.</string>
     <string name="fare_title_wait">KADAR ADIL</string>
+
+    <!-- ride chat and live location -->
+    <string name="chat_title">Sembang perjalanan</string>
+    <string name="chat_empty">Belum ada mesej. Tegur dan tetapkan tempat ambil yang tepat.</string>
+    <string name="chat_hint">Mesej</string>
+    <string name="chat_send">Hantar</string>
+    <string name="chat_driver">%1$s (pemandu)</string>
+    <string name="chat_rider">Penumpang</string>
+    <string name="chat_open">Mesej pemandu</string>
+    <string name="chat_open_driver">Sembang dengan penumpang</string>
+    <string name="live_share">Kongsi lokasi langsung saya</string>
+    <string name="live_stop_sharing">Berhenti kongsi lokasi saya</string>
+    <string name="live_you_sharing">Penumpang perjalanan ini boleh nampak lokasi anda. Ia berhenti sendiri 4 jam selepas perjalanan bertolak.</string>
+    <string name="live_from">Anda boleh kongsi lokasi dari 30 minit sebelum perjalanan bertolak.</string>
+    <string name="live_early_title">Terlalu awal untuk kongsi</string>
+    <string name="live_waiting">%1$s belum kongsi lokasi.</string>
+    <string name="live_seen">Langsung: kereta %1$s, dikemas kini %2$s</string>
+    <string name="live_lost">Lokasi %1$s tidak dikemas kini beberapa minit.</string>
+    <string name="live_you">Anda</string>
+    <string name="ago_now">baru sahaja</string>
+    <string name="ago_seconds">%1$d saat lalu</string>
+    <string name="ago_minutes">%1$d minit lalu</string>
+    <string name="live_stopped">Berhenti kongsi lokasi anda</string>
+    <string name="live_started">Sedang kongsi lokasi anda</string>
+    <string name="live_confirm_title">Kongsi lokasi langsung anda?</string>
+    <string name="live_confirm_message">Hanya penumpang yang menempah perjalanan ini akan nampak lokasi anda. Ia berhenti apabila anda tekan Berhenti, atau 4 jam selepas perjalanan bertolak.</string>
+    <string name="live_start">Kongsi</string>
+    <string name="live_need_permission_title">Lokasi dimatikan untuk UniRide</string>
+    <string name="live_need_permission">Untuk kongsi lokasi anda, benarkan lokasi untuk UniRide dalam tetapan telefon.</string>
+    <string name="channel_live">Lokasi langsung</string>
+    <string name="channel_live_desc">Dipaparkan semasa anda kongsi lokasi dengan penumpang</string>
+    <string name="live_notify_title">Sedang kongsi lokasi langsung anda</string>
+    <string name="live_notify_text">Dengan penumpang %1$s → %2$s</string>
+    <string name="live_stop">Berhenti</string>
 </resources>

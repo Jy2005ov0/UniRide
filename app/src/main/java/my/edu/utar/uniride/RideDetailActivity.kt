@@ -29,6 +29,14 @@ class RideDetailActivity : BaseActivity() {
     private lateinit var ride: Ride
     private var uid = -1L
     private var shimmer: Animator? = null
+    private var car: Marker? = null
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val livePoll = object : Runnable {
+        override fun run() {
+            checkDriver()
+            handler.postDelayed(this, LIVE_POLL_MS)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,6 +114,12 @@ class RideDetailActivity : BaseActivity() {
             visibility = View.VISIBLE
         }
 
+        for (id in listOf(R.id.btn_chat, R.id.btn_live)) Fx.pressable(findViewById(id))
+        findViewById<Button>(R.id.btn_chat).setOnClickListener {
+            startActivity(Intent(this, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_RIDE, ride.id))
+        }
+        findViewById<Button>(R.id.btn_live).setOnClickListener { onLiveClicked() }
+
         val sos = findViewById<Button>(R.id.btn_sos)
         Fx.pressable(sos)
         sos.setOnClickListener { sos() }
@@ -154,6 +168,10 @@ class RideDetailActivity : BaseActivity() {
         // It stays during the trip (up to 12 hours after it leaves).
         val onTrip = System.currentTimeMillis() < ride.departMs + 12 * 3_600_000L
         findViewById<View>(R.id.btn_sos).visibility = if (account && (booked || mine) && onTrip) View.VISIBLE else View.GONE
+        // The ride's chat: the driver and the riders who booked.
+        findViewById<View>(R.id.btn_chat).visibility = if (account && (booked || mine)) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btn_chat).setText(if (mine) R.string.chat_open_driver else R.string.chat_open)
+        refreshLive(account && mine, account && booked)
         // Report and block are about someone else, so not on your own ride, and not for guests.
         val other = if (account && !mine) View.VISIBLE else View.GONE
         findViewById<View>(R.id.action_report).visibility = other
@@ -178,6 +196,112 @@ class RideDetailActivity : BaseActivity() {
         val d = v.compoundDrawablesRelative[0] ?: return
         d.setBounds(0, 0, dp(16), dp(16))
         v.setCompoundDrawablesRelative(d, null, null, null)
+    }
+
+    // ---- live location ------------------------------------------------------------------
+
+    /** The driver's share button and the line under it; riders see whether the driver is sharing. */
+    private fun refreshLive(driving: Boolean, riding: Boolean) {
+        val button = findViewById<Button>(R.id.btn_live)
+        val status = findViewById<TextView>(R.id.live_status)
+        val sharing = LocationService.sharing == ride.id
+        button.visibility = if (driving && !Live.shareOver(ride)) View.VISIBLE else View.GONE
+        button.setText(if (sharing) R.string.live_stop_sharing else R.string.live_share)
+        when {
+            driving && sharing -> show(status, getString(R.string.live_you_sharing))
+            driving && !Live.shareOver(ride) && !Live.shareOpen(ride) -> show(status, getString(R.string.live_from))
+            riding && Live.shareOpen(ride) -> if (status.visibility != View.VISIBLE)
+                show(status, getString(R.string.live_waiting, ride.driverName))
+            else -> status.visibility = View.GONE
+        }
+        val watch = (riding || (driving && sharing)) && Live.shareOpen(ride)
+        handler.removeCallbacks(livePoll)
+        if (watch) handler.post(livePoll) else car?.let { map.overlays.remove(it); car = null; map.invalidate() }
+    }
+
+    private fun show(v: TextView, text: String) {
+        v.text = text
+        v.visibility = View.VISIBLE
+    }
+
+    /** Moves the driver's car on the map to their last shared spot. */
+    private fun checkDriver() {
+        Live.where(this, ride.id) { spot ->
+            if (isFinishing || isDestroyed) return@where
+            val fresh = spot != null && System.currentTimeMillis() - spot.atMs < Live.STALE_MS
+            val driving = ride.driverId == uid
+            if (!driving) {
+                val status = findViewById<TextView>(R.id.live_status)
+                if (fresh) show(status, getString(R.string.live_seen, ride.driverName, ago(spot!!.atMs)))
+                else show(status, getString(if (spot == null) R.string.live_waiting else R.string.live_lost, ride.driverName))
+            }
+            if (!fresh) {
+                car?.let { map.overlays.remove(it); car = null; map.invalidate() }
+                return@where
+            }
+            val at = GeoPoint(spot!!.lat, spot.lon)
+            val first = car == null
+            val m = car ?: Marker(map).also {
+                it.icon = getDrawable(R.drawable.bg_car_live)
+                it.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                it.title = if (driving) getString(R.string.live_you) else ride.driverName
+                map.overlays.add(it)
+                car = it
+            }
+            m.position = at
+            if (first) map.controller.animateTo(at)
+            map.invalidate()
+        }
+    }
+
+    /** "just now", "40 s ago", "2 min ago". */
+    private fun ago(ms: Long): String {
+        val s = ((System.currentTimeMillis() - ms) / 1000).coerceAtLeast(0)
+        return when {
+            s < 10 -> getString(R.string.ago_now)
+            s < 60 -> getString(R.string.ago_seconds, s.toInt())
+            else -> getString(R.string.ago_minutes, (s / 60).toInt())
+        }
+    }
+
+    private fun onLiveClicked() {
+        if (LocationService.sharing == ride.id) {
+            LocationService.stop(this)
+            Popup.banner(this, R.string.live_stopped)
+            handler.postDelayed({ if (!isFinishing && !isDestroyed) refreshRide() }, 300)
+            return
+        }
+        if (!Live.shareOpen(ride)) {
+            Popup.show(this, icon = R.drawable.ic_clock, title = getString(R.string.live_early_title),
+                message = getString(R.string.live_from), primary = R.string.close)
+            return
+        }
+        Popup.show(
+            this, icon = R.drawable.ic_pin,
+            title = getString(R.string.live_confirm_title),
+            message = getString(R.string.live_confirm_message),
+            primary = R.string.live_start,
+            onPrimary = {
+                if (LocationService.canUseLocation(this)) startSharing()
+                else requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION,
+                    android.Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION)
+            },
+            secondary = R.string.cancel
+        )
+    }
+
+    private fun startSharing() {
+        LocationService.start(this, ride.id)
+        Popup.banner(this, R.string.live_started)
+        handler.postDelayed({ if (!isFinishing && !isDestroyed) refreshRide() }, 300)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_LOCATION) return
+        if (LocationService.canUseLocation(this)) startSharing()
+        else Popup.show(this, icon = R.drawable.ic_pin, title = getString(R.string.live_need_permission_title),
+            message = getString(R.string.live_need_permission), primary = R.string.close)
     }
 
     // ---- safety -------------------------------------------------------------------------
@@ -429,15 +553,19 @@ class RideDetailActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
+        handler.removeCallbacks(livePoll)
         if (::map.isInitialized) map.onPause()
     }
 
     private companion object {
+        const val LIVE_POLL_MS = 8_000L
+        const val REQ_LOCATION = 31
         /** Saved with a report in English, whatever the app's language, so reports read the same. */
         val REASON_KEYS = listOf("late_or_no_show", "unsafe_driving", "rude_or_harassing", "did_not_match", "other")
     }
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         shimmer?.cancel()
         super.onDestroy()
     }

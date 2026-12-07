@@ -102,6 +102,7 @@ object Store {
     }
 
     fun logout(ctx: Context) {
+        LocationService.stop(ctx)
         if (Cloud.enabled) Cloud.signOut(ctx)
     }
 

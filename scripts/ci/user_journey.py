@@ -481,6 +481,19 @@ def journey():
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
     check("Back returns to the ride from the profile", top() == ".RideDetailActivity")
+    check("a booked rider can message the driver", read("btn_chat") == "Message the driver", str(read("btn_chat")))
+    tap(id="btn_chat", wait=2)
+    check("Message the driver opens the ride chat", top() == ".ChatActivity" and has_text("Ride chat"))
+    check("an empty chat says so", has_text("No messages yet", contains=True))
+    type_into("chat_input", "Hi I will wait at the main gate")
+    tap(id="chat_send", wait=2, scroll=False)
+    check("a sent message shows in the chat", has_text("Hi I will wait at the main gate", timeout=8))
+    check("the box is empty again after sending", (get_text("chat_input") or "") in ("", "Message"), str(get_text("chat_input")))
+    shot("j-chat")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    check("Back returns to the ride from the chat", top() == ".RideDetailActivity")
+    check("a rider does not get the share-location button", find(dump(), id="btn_live") is None)
     tap(id="btn_rate", wait=2)
     check("rating again keeps the comment", has_text("Journey test review"))
     tap(id="popup_secondary", wait=1)
@@ -562,6 +575,12 @@ def journey():
         check("driver sees SOS on their own ride", find(nodes, id="btn_sos") is not None)
         check("driver cannot report or block themselves",
               find(nodes, id="action_report") is None and find(nodes, id="action_block") is None)
+        check("the driver can chat with riders", read("btn_chat") == "Chat with riders", str(read("btn_chat")))
+        check("the driver sees Share my live location", read("btn_live") == "Share my live location", str(read("btn_live")))
+        check("a ride a day away says when sharing opens", has_text("from 30 minutes before", contains=True))
+        tap(id="btn_live", wait=2)
+        check("sharing too early explains why", has_text("Too early to share"))
+        tap(id="popup_primary", wait=1)
         sh("input keyevent KEYCODE_BACK")
         time.sleep(2)
 
@@ -848,6 +867,7 @@ def journey():
     tap(id="tab_trips", wait=2)
     check("the passenger is booked on the driver's ride", has_text("Upcoming · 3") and not has_text("Waiting for a driver", timeout=1))
     shot("j-request-booked")
+    chat_and_live()
 
     step("10. Guest mode")
     tap(id="tab_search", wait=2)
@@ -866,6 +886,124 @@ def journey():
     check("guest booking asks to log in", has_text("Guest mode"))
     tap(id="popup_primary", wait=3)
     check("Log in in the guest pop-up opens the welcome screen", top() == ".LoginActivity")
+
+
+def switch_user(email):
+    tap(id="tab_search", wait=2)
+    tap(id="avatar", wait=2)
+    tap(text="Log out", wait=3)
+    type_into("email", email)
+    type_into("password", "secret123")
+    tap(id="btn_login", wait=3)
+    tap(id="tab_trips", wait=2)
+
+
+def ride_start(ride_date, ride_time):
+    """The ride's departure as a local datetime, read from the ride screen's date and time."""
+    import datetime as dt
+    year = dt.date.today().year
+    for df in ("%A, %B %d", "%A %d %B", "%A, %d %B", "%A %B %d"):
+        try:
+            d = dt.datetime.strptime(ride_date.strip(), df).date().replace(year=year)
+            break
+        except ValueError:
+            d = None
+    if d is None:
+        return None
+    if d < dt.date.today() - dt.timedelta(days=2):
+        d = d.replace(year=year + 1)
+    t = ride_time.strip().replace("\u202f", " ").upper()
+    for tf in ("%I:%M %p", "%H:%M"):
+        try:
+            return dt.datetime.combine(d, dt.datetime.strptime(t, tf).time())
+        except ValueError:
+            pass
+    return None
+
+
+def set_clock(when):
+    """Sets the emulator's clock (needs adb root, which the google_apis images allow)."""
+    adb("root", timeout=60)
+    adb("wait-for-device", timeout=60)
+    time.sleep(2)
+    sh("settings put global auto_time 0")
+    sh("date " + when.strftime("%m%d%H%M%Y.%S"))
+
+
+def chat_and_live():
+    step("9c. Ride chat between rider and driver, and the driver's live location")
+    tap(contains="Driver Tester", wait=4)
+    check("the rider opens the driver's ride", top() == ".RideDetailActivity")
+    tap(id="btn_chat", wait=2)
+    type_into("chat_input", "Hello from Journey")
+    tap(id="chat_send", wait=2, scroll=False)
+    check("the rider's message is sent", has_text("Hello from Journey", timeout=8))
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+
+    switch_user("driver@1utar.my")
+    tap(text="YOU'RE DRIVING", wait=4)
+    check("the driver opens his ride", top() == ".RideDetailActivity")
+    tap(id="btn_chat", wait=2)
+    check("the driver sees the rider's message with the rider's name",
+          has_text("Hello from Journey", timeout=8) and has_text("Journey Tester", contains=True))
+    type_into("chat_input", "On my way")
+    tap(id="chat_send", wait=2, scroll=False)
+    check("the driver's reply is sent", has_text("On my way", timeout=8))
+    shot("j-chat-driver")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+
+    # Move the phone's clock to 20 minutes before the ride, when sharing opens.
+    start = ride_start(get_text("date") or "", get_text("time") or "")
+    check("the ride's date and time can be read", start is not None, f"{get_text('date')!r} {get_text('time')!r}")
+    if start is None:
+        return
+    import datetime as dt
+    device_now = dt.datetime.strptime(sh("date +%Y%m%d%H%M%S").strip(), "%Y%m%d%H%M%S")
+    began = time.time()
+    try:
+        set_clock(start - dt.timedelta(minutes=20))
+        for perm in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"):
+            sh(f"pm grant {PKG} android.permission.{perm}")
+        adb("emu", "geo", "fix", "101.1391", "4.3385")
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+        tap(id="tab_trips", wait=2)
+        tap(text="YOU'RE DRIVING", wait=4)
+        check("20 minutes before, the share button is there", read("btn_live") == "Share my live location", str(read("btn_live")))
+        tap(id="btn_live", wait=2)
+        check("sharing asks first and says who will see it", has_text("Share your live location?")
+              and has_text("Only the riders booked", contains=True))
+        tap(id="popup_primary", wait=4)
+        adb("emu", "geo", "fix", "101.1400", "4.3390")
+        time.sleep(4)
+        check("the button turns into Stop sharing", read("btn_live") == "Stop sharing my location", str(read("btn_live")))
+        check("the screen says riders can see where you are", has_text("Riders on this ride can see", contains=True))
+        check("the sharing service is running", "LocationService" in sh("dumpsys activity services " + PKG))
+        check("a notification shows while sharing", "Sharing your live location" in sh("dumpsys notification --noredact", timeout=60))
+        shot("j-live-driver")
+        tap(id="btn_live", wait=3)
+        check("Stop sharing stops it", read("btn_live") == "Share my live location", str(read("btn_live")))
+        time.sleep(2)
+        check("the sharing service has stopped", "LocationService" not in sh("dumpsys activity services " + PKG))
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+    finally:
+        set_clock(device_now + dt.timedelta(seconds=time.time() - began + 3))
+        sh("settings put global auto_time 1")
+
+    switch_user("journey@1utar.my")
+    tap(contains="Driver Tester", wait=4)
+    tap(id="btn_chat", wait=2)
+    check("the rider sees the driver's reply, marked as the driver",
+          has_text("On my way", timeout=8) and has_text("Driver Tester (driver)"))
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
 
 
 def money(t):

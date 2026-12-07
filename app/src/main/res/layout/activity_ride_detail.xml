@@ -164,6 +164,19 @@
 
             <Button android:id="@+id/btn_book" style="@style/BtnDark" android:layout_marginTop="16dp"
                 android:text="@string/book_seat" />
+            <Button android:id="@+id/btn_chat" style="@style/BtnOutline" android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_chat" android:drawableTint="@color/emerald"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:text="@string/chat_open" android:visibility="gone" />
+            <Button android:id="@+id/btn_live" style="@style/BtnOutline" android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_location" android:drawableTint="@color/emerald"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:text="@string/live_share" android:visibility="gone" />
+            <TextView android:id="@+id/live_status"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_location"
+                android:drawablePadding="8dp" android:drawableTint="@color/emerald" android:gravity="center_vertical"
+                android:textColor="@color/text_secondary" android:textSize="13sp" android:visibility="gone" />
             <Button android:id="@+id/btn_rate" style="@style/BtnOutline" android:layout_marginTop="10dp"
                 android:text="@string/rate_driver" android:visibility="gone" />
             <Button android:id="@+id/btn_sos" style="@style/BtnPrimary" android:layout_marginTop="10dp"

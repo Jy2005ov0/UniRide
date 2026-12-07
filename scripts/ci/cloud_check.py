@@ -198,6 +198,10 @@ def main():
     s, j = call("POST", "/rest/v1/ratings", dict(rating, ride_id=ride["id"], driver_id=ride["driver_id"]), driver)
     check("rating a ride you did not book is refused", s >= 400, f"HTTP {s}: {j}")
 
+    # ---- chat and live location (add_chat_and_location.sql). The ride made from the request leaves in
+    # 3 minutes, so its driver may share where he is; the demo ride is one neither of them is on now.
+    chat_and_location(rider, rider_id, driver, driver_id, rid, ride)
+
     # ---- posting a ride (into the past, so nobody sees it in Find)
     body = {"driver_id": driver_id, "origin": "Cloud check", "dest": "Cloud check", "depart_ms": now_ms() - 60_000,
             "seats_total": 2, "seats_left": 2, "km": 1.0, "rate_cents": 100, "type": "COMMUTE", "women_only": False}
@@ -205,10 +209,79 @@ def main():
     check("a driver can post a ride", s == 201 and j, f"HTTP {s}: {j}")
     s, j = call("POST", "/rest/v1/rides", dict(body, driver_id=rider_id), driver)
     check("posting a ride as someone else is refused", s >= 400, f"HTTP {s}: {j}")
+    if s_tables:
+        s, j = call("POST", "/rest/v1/rides", dict(body, depart_ms=now_ms() - 5 * 3600_000), driver, "return=representation")
+        old_ride = j[0]["id"] if s == 201 and j else None
+        s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", {"ride_id": old_ride, "lat": 4.3, "lon": 101.1},
+                    driver, "resolution=merge-duplicates")
+        check("location cannot be shared 4 hours after the ride left", s >= 400, f"HTTP {s}: {j}")
 
     s, j = call("POST", "/auth/v1/logout", {}, rider)
     check("log out", s in (200, 204), f"HTTP {s}: {j}")
     finish()
+
+
+s_tables = False
+
+
+def chat_and_location(rider, rider_id, driver, driver_id, rid, other):
+    global s_tables
+    s, j = call("GET", "/rest/v1/messages?select=id&limit=1", token=rider)
+    s2, j2 = call("GET", "/rest/v1/ride_locations?select=ride_id&limit=1", token=rider)
+    s_tables = check("chat and location tables exist (add_chat_and_location.sql)", s == 200 and s2 == 200,
+                     f"HTTP {s}/{s2}: {str(j)[:150]} {str(j2)[:150]}")
+    if not s_tables:
+        print("      -> run supabase/add_chat_and_location.sql in the Supabase SQL Editor")
+        return
+
+    # chat
+    s, j = call("POST", "/rest/v1/messages", {"ride_id": rid, "sender_id": rider_id, "body": "Hi, I'm at the gate", "created_ms": 1},
+                rider, "return=representation")
+    check("a booked rider can send a message", s == 201 and j, f"HTTP {s}: {j}")
+    check("the database sets the message time, not the phone",
+          s == 201 and j and abs(j[0]["created_ms"] - now_ms()) < 10 * 60_000, str(j)[:200])
+    s, j = call("POST", "/rest/v1/messages", {"ride_id": rid, "sender_id": driver_id, "body": "Coming in 2 minutes"}, driver)
+    check("the driver can send a message", s == 201, f"HTTP {s}: {j}")
+    s, j = call("GET", f"/rest/v1/messages?select=*&ride_id=eq.{rid}&order=id", token=driver)
+    check("the driver reads both messages in order", s == 200 and [m["body"] for m in j] == ["Hi, I'm at the gate", "Coming in 2 minutes"],
+          f"HTTP {s}: {j}")
+    s, j = call("GET", f"/rest/v1/messages?select=*&ride_id=eq.{rid}&order=id", token=rider)
+    check("the rider reads both messages", s == 200 and len(j) == 2, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/messages", {"ride_id": rid, "sender_id": driver_id, "body": "fake"}, rider)
+    check("a message cannot be sent in someone else's name", s >= 400, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/messages", {"ride_id": rid, "sender_id": rider_id, "body": "   "}, rider)
+    check("an empty message is refused", s >= 400, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/messages", {"ride_id": other["id"], "sender_id": rider_id, "body": "Hello?"}, rider)
+    check("someone not on a ride cannot write in its chat", s >= 400, f"HTTP {s}: {j}")
+    s, j = call("GET", f"/rest/v1/messages?select=*&ride_id=eq.{rid}")
+    check("a guest cannot read the chat", s != 200 or j == [], f"HTTP {s}: {str(j)[:200]}")
+    s, j = call("PATCH", f"/rest/v1/messages?ride_id=eq.{rid}", {"body": "changed"}, rider, "return=representation")
+    check("messages cannot be changed afterwards", s != 200 or j == [], f"HTTP {s}: {j}")
+
+    # live location
+    loc = {"ride_id": rid, "lat": 4.3385, "lon": 101.1391, "updated_ms": 1}
+    s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", loc, driver, "resolution=merge-duplicates")
+    check("the driver can share his location just before the ride", s in (200, 201), f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", dict(loc, lat=4.3400), driver, "resolution=merge-duplicates")
+    check("the driver's location can move", s in (200, 201), f"HTTP {s}: {j}")
+    s, j = call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
+    check("the booked rider sees one, up-to-date spot", s == 200 and len(j) == 1 and j[0]["lat"] == 4.34
+          and abs(j[0]["updated_ms"] - now_ms()) < 10 * 60_000, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", dict(loc, lat=1.0), rider, "resolution=merge-duplicates")
+    check("a rider cannot set the driver's location", s >= 400, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", dict(loc, ride_id=other["id"]), driver, "resolution=merge-duplicates")
+    check("nobody can share a location on someone else's ride", s >= 400, f"HTTP {s}: {j}")
+    s, j = call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}")
+    check("a guest cannot see the driver's location", s != 200 or j == [], f"HTTP {s}: {str(j)[:200]}")
+    s, j = call("DELETE", f"/rest/v1/ride_locations?ride_id=eq.{rid}", token=rider)
+    s, j = call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
+    check("a rider cannot stop the driver's sharing", s == 200 and len(j) == 1, f"HTTP {s}: {j}")
+    s, j = call("DELETE", f"/rest/v1/ride_locations?ride_id=eq.{rid}", token=driver)
+    s2, j2 = call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
+    check("the driver stops sharing and the spot is gone", s in (200, 204) and s2 == 200 and j2 == [], f"HTTP {s}/{s2}: {j2}")
+    s, ok = call("POST", "/rest/v1/rpc/cancel_booking", {"p_ride": rid}, rider)
+    s, j = call("GET", f"/rest/v1/messages?select=*&ride_id=eq.{rid}", token=rider)
+    check("after cancelling, the rider no longer sees the chat", s == 200 and j == [], f"HTTP {s}: {j}")
 
 
 def finish():

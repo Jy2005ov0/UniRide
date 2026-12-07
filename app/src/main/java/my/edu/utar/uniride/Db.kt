@@ -10,7 +10,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 6
+private const val DB_VERSION = 7
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -83,6 +83,17 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             // Version 6: the exact pick-up and drop-off spots, dragged into place on the map.
             for (t in listOf("rides", "requests")) for (col in listOf("o_lat", "o_lon", "d_lat", "d_lon"))
                 db.execSQL("ALTER TABLE $t ADD COLUMN $col REAL")
+        }
+        if (o < 7) {
+            // Version 7: a chat for each ride, and the driver's live location.
+            db.execSQL(
+                "CREATE TABLE messages(id INTEGER PRIMARY KEY AUTOINCREMENT, ride_id INTEGER NOT NULL, " +
+                    "sender_id INTEGER NOT NULL, body TEXT NOT NULL, created_ms INTEGER NOT NULL)"
+            )
+            db.execSQL(
+                "CREATE TABLE ride_locations(ride_id INTEGER PRIMARY KEY, lat REAL NOT NULL, lon REAL NOT NULL, " +
+                    "updated_ms INTEGER NOT NULL)"
+            )
         }
     }
 
@@ -711,6 +722,53 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             db.endTransaction()
         }
     }
+
+    // ---------- chat and live location (this phone only, when there is no online database) ----------
+
+    /** True when [userId] drives [rideId] or has a seat booked on it. */
+    fun onRide(rideId: Long, userId: Long): Boolean =
+        getRide(rideId)?.driverId == userId || activeBookingId(rideId, userId) != 0L
+
+    fun messages(rideId: Long, afterId: Long): List<Message> =
+        readableDatabase.rawQuery(
+            "SELECT m.id, m.sender_id, IFNULL(u.name, ''), m.body, m.created_ms FROM messages m " +
+                "LEFT JOIN users u ON u.id = m.sender_id WHERE m.ride_id = ? AND m.id > ? ORDER BY m.id",
+            arrayOf(rideId.toString(), afterId.toString())
+        ).use { c ->
+            val out = ArrayList<Message>()
+            while (c.moveToNext()) out.add(Message(c.getLong(0), c.getLong(1), c.getString(2), c.getString(3), c.getLong(4)))
+            out
+        }
+
+    /** False when [userId] is not on the ride. */
+    fun sendMessage(rideId: Long, userId: Long, body: String): Boolean {
+        if (!onRide(rideId, userId)) return false
+        writableDatabase.insert("messages", null, ContentValues().apply {
+            put("ride_id", rideId); put("sender_id", userId); put("body", body); put("created_ms", System.currentTimeMillis())
+        })
+        return true
+    }
+
+    fun setLocation(rideId: Long, lat: Double, lon: Double) {
+        writableDatabase.insertWithOnConflict("ride_locations", null, ContentValues().apply {
+            put("ride_id", rideId); put("lat", lat); put("lon", lon); put("updated_ms", System.currentTimeMillis())
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun clearLocation(rideId: Long) {
+        writableDatabase.delete("ride_locations", "ride_id = ?", arrayOf(rideId.toString()))
+    }
+
+    fun location(rideId: Long): DriverSpot? =
+        readableDatabase.rawQuery("SELECT lat, lon, updated_ms FROM ride_locations WHERE ride_id = ?", arrayOf(rideId.toString())).use {
+            if (it.moveToFirst()) DriverSpot(it.getDouble(0), it.getDouble(1), it.getLong(2)) else null
+        }
+
+    /** A user's name, or an empty string. */
+    fun nameOf(userId: Long): String =
+        readableDatabase.rawQuery("SELECT name FROM users WHERE id = ?", arrayOf(userId.toString())).use {
+            if (it.moveToFirst()) it.getString(0) else ""
+        }
 
     // ---------- online database (Supabase) ----------
 
