@@ -15,6 +15,10 @@ done = []
 
 def shot(name, wait=1.0):
     time.sleep(wait)
+    # A slow emulator sometimes shows "Pixel Launcher isn't responding" on top: wait it out.
+    for _ in range(3):
+        if not uj.dismiss_anr(uj.dump()):
+            break
     uj.shot(name)
     done.append(name)
     print("saved", name, flush=True)

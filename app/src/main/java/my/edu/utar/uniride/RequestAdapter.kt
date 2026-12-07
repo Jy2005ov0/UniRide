@@ -26,6 +26,7 @@ class RequestAdapter(private val ctx: Context, private val items: List<RideReque
         v.findViewById<TextView>(R.id.match).apply {
             text = ctx.getString(R.string.tag_request)
             visibility = View.VISIBLE
+            (layoutParams as android.view.ViewGroup.MarginLayoutParams).marginStart = 0  // no seat bars before it
         }
         v.findViewById<TextView>(R.id.price).text = Rules.rm(Rules.rateCents(q.km, 3))
         v.findViewById<TextView>(R.id.tag).apply {

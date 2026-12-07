@@ -82,27 +82,29 @@ class TripsFragment : Fragment(), Refreshable {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setBackgroundResource(R.drawable.bg_card)
-                setPadding(ctx.dp(14), ctx.dp(12), ctx.dp(12), ctx.dp(12))
+                setPadding(ctx.dp(16), ctx.dp(16), ctx.dp(16), ctx.dp(16))
             }
             val text = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             text.addView(TextView(ctx).apply {
                 setText(R.string.my_requests_title)
                 textSize = 11f
-                typeface = ctx.resources.getFont(R.font.jakarta_bold)
-                setTextColor(ctx.getColor(R.color.emerald_dark))
-            })
+                typeface = ctx.resources.getFont(R.font.jakarta_extrabold)
+                setTextColor(ctx.getColor(R.color.ink_fixed))
+                setBackgroundResource(R.drawable.bg_tag_lime)
+                setPadding(ctx.dp(8), ctx.dp(3), ctx.dp(8), ctx.dp(3))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             text.addView(TextView(ctx).apply {
                 this.text = q.origin + " → " + q.dest
-                textSize = 15f
-                typeface = ctx.resources.getFont(R.font.jakarta_bold)
+                textSize = 18f
+                typeface = ctx.resources.getFont(R.font.jakarta_extrabold)
                 setTextColor(ctx.getColor(R.color.ink))
-            })
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dp(10) })
             text.addView(TextView(ctx).apply {
                 this.text = Rules.whenText(q.departMs)
-                textSize = 12f
+                textSize = 13f
                 setTextColor(ctx.getColor(R.color.text_secondary))
-            })
-            card.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dp(3) })
+            card.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = ctx.dp(12) })
             val cancel = TextView(ctx, null, 0, R.style.Chip).apply {
                 setText(R.string.cancel_request)
                 setTextColor(ctx.getColor(R.color.ink))
@@ -121,8 +123,9 @@ class TripsFragment : Fragment(), Refreshable {
                 }
             }
             card.addView(cancel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            (cancel.layoutParams as LinearLayout.LayoutParams).marginEnd = 0
             box.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = ctx.dp(8)
+                bottomMargin = ctx.dp(12)
             })
         }
     }
