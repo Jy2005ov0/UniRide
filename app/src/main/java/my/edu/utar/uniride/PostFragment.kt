@@ -62,7 +62,7 @@ class PostFragment : Fragment(), Refreshable {
         spTo.adapter = Fx.places(activity, Places.names())
         spTo.setSelection(1)
         val change = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, view: View?, pos: Int, id: Long) = refresh()
+            override fun onItemSelected(p: AdapterView<*>?, view: View?, pos: Int, id: Long) = updateFare()
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
         spFrom.onItemSelectedListener = change
@@ -72,14 +72,14 @@ class PostFragment : Fragment(), Refreshable {
         val plus = v.findViewById<ImageView>(R.id.btn_plus)
         Fx.pressable(minus)
         Fx.pressable(plus)
-        minus.setOnClickListener { if (seats > 1) { seats--; refresh() } }
-        plus.setOnClickListener { if (seats < 6) { seats++; refresh() } }
+        minus.setOnClickListener { if (seats > 1) { seats--; updateFare() } }
+        plus.setOnClickListener { if (seats < 6) { seats++; updateFare() } }
 
         buildDays()
         buildTimes()
         Fx.pressable(btnPost)
         btnPost.setOnClickListener { submit() }
-        refresh()
+        updateFare()
         Fx.crossfade(v)
         return v
     }
@@ -223,7 +223,7 @@ class PostFragment : Fragment(), Refreshable {
         }
     }
 
-    private fun refresh() {
+    private fun updateFare() {
         seatCountView.text = seats.toString()
         seatsLabel.text = resources.getQuantityString(R.plurals.seats_sub, seats, seats)
         val a = Places.all[spFrom.selectedItemPosition]
