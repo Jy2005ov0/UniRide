@@ -151,7 +151,10 @@ def journey():
     tap(id="popup_secondary", wait=2)
     after = seats_left()
     check("one seat fewer after booking", before and after and after[0] == before[0] - 1, f"{before} -> {after}")
-    tap(id="btn_book", wait=0.3)
+    tap(id="btn_book", wait=1)
+    # Cancelling first asks why (Emergency, Car trouble, Plans changed, Something else).
+    check("cancelling asks why", has_text("Cancel your seat?", timeout=5) and has_text("Plans changed"))
+    tap(text="Plans changed", wait=0.3)
     # The banner only shows for 2 seconds, so also accept the button turning back into Book seat.
     check("cancelling online works", has_text("Booking cancelled", timeout=15)
           or (get_text("btn_book") or "").startswith("Book seat"))
