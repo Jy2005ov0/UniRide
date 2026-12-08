@@ -115,7 +115,7 @@ class PostFragment : Fragment(), Refreshable {
         toInput.addTextChangedListener(typed)
         // Suggestions while typing; a picked one keeps its exact spot on the map.
         for (input in listOf(fromInput, toInput)) {
-            input.setAdapter(PlaceAdapter(activity))
+            input.setAdapter(PlaceAdapter(activity, input))
             input.setOnItemClickListener { parent, _, pos, _ ->
                 val hit = parent.getItemAtPosition(pos) as Geo.Hit
                 Geo.remember(activity, hit.name, hit.lat, hit.lon)

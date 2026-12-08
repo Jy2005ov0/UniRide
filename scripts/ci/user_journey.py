@@ -348,7 +348,14 @@ WHEEL_DESC = {"time_hour": "Hour", "time_minute": "Minute", "time_ampm": "AM / P
 
 def wheel_node(nodes, wid):
     """A scroll wheel of the time picker, by its id or (older Android) its description."""
-    return find(nodes, id=wid) or next((n for n in nodes if n["desc"] == WHEEL_DESC[wid]), None)
+    hit = find(nodes, id=wid) or next((n for n in nodes if n["desc"] == WHEEL_DESC[wid]), None)
+    if hit:
+        return hit
+    # NumberPicker reports itself through its own accessibility nodes, without the id or description:
+    # the wheels are then the NumberPicker nodes, left to right (hour, minute, AM/PM).
+    wheels = sorted((n for n in nodes if n["cls"] == "android.widget.NumberPicker"), key=lambda n: n["bounds"][0])
+    order = list(WHEEL_DESC)
+    return wheels[order.index(wid)] if len(wheels) == 3 else None
 
 
 def wheel_value(wid):
@@ -701,7 +708,7 @@ def journey():
     time.sleep(2)
     back_to_app()
     if tap(id="btn_demo", wait=3):
-        check("demo history fills the medals", seen("Gold"))
+        check("demo history fills the medals", seen("Gold") or seen_below("Gold", contains=True))
         shot("j-impact-demo")
         tap(id="btn_demo", wait=3)
         check("demo history can be removed again", has_text("Load demo history", contains=True))

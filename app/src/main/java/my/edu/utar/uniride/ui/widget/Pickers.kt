@@ -100,12 +100,12 @@ object Pickers {
         }
         box.addView(display, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        val hour = wheel(activity, R.id.time_hour, R.string.hour, 1, 12, null, true).apply {
+        val hour = wheel(activity, R.string.hour, 1, 12, null, true).apply {
             value = if (h24 % 12 == 0) 12 else h24 % 12
         }
-        val minute = wheel(activity, R.id.time_minute, R.string.minute, 0, 59,
+        val minute = wheel(activity, R.string.minute, 0, 59,
             Array(60) { String.format(Locale.US, "%02d", it) }, true).apply { value = cal.get(Calendar.MINUTE) }
-        val pm = wheel(activity, R.id.time_ampm, R.string.time_ampm, 0, 1, ampm, false).apply {
+        val pm = wheel(activity, R.string.time_ampm, 0, 1, ampm, false).apply {
             value = if (h24 >= 12) 1 else 0
         }
 
@@ -125,15 +125,15 @@ object Pickers {
         }
         frame.addView(band, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(48), Gravity.CENTER_VERTICAL))
         val row = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
-        row.addView(hour, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(holder(activity, hour, R.id.time_hour, R.string.hour), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(TextView(activity).apply {
             text = ":"
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(activity.getColor(R.color.text_primary))
         })
-        row.addView(minute, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(pm, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(holder(activity, minute, R.id.time_minute, R.string.minute), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(holder(activity, pm, R.id.time_ampm, R.string.time_ampm), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         frame.addView(row, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
         box.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
@@ -152,10 +152,20 @@ object Pickers {
         )
     }
 
-    /** One scroll wheel from [min] to [max], showing [labels] instead of the numbers when given. */
-    private fun wheel(activity: Activity, id: Int, desc: Int, min: Int, max: Int,
-                      labels: Array<String>?, wraps: Boolean) = android.widget.NumberPicker(activity).apply {
+    /**
+     * A frame around a wheel that carries its [id] and name. NumberPicker reports itself to accessibility
+     * services through its own nodes, which leave the id and name out, so they go on the frame.
+     */
+    private fun holder(activity: Activity, wheel: View, id: Int, desc: Int) = android.widget.FrameLayout(activity).apply {
         this.id = id
+        contentDescription = activity.getString(desc)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        addView(wheel, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    /** One scroll wheel from [min] to [max], showing [labels] instead of the numbers when given. */
+    private fun wheel(activity: Activity, desc: Int, min: Int, max: Int,
+                      labels: Array<String>?, wraps: Boolean) = android.widget.NumberPicker(activity).apply {
         contentDescription = activity.getString(desc)
         minValue = min
         maxValue = max

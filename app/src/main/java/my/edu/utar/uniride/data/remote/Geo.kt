@@ -165,10 +165,10 @@ object Geo {
     }
 
     /**
-     * Places to suggest while [typed] is being typed: our own places that fit first, then places that this
-     * phone looked up before, then Photon's (when online). Blocks; call it off the main thread.
+     * Places to suggest while [typed] is being typed: known places that fit first, then places that this
+     * phone looked up before, then Photon's when [online] (that part can take seconds). Blocks; call it off the main thread.
      */
-    fun suggest(ctx: Context, typed: String, max: Int = 8): List<Hit> {
+    fun suggest(ctx: Context, typed: String, max: Int = 8, online: Boolean = true): List<Hit> {
         init(ctx)
         val t = typed.trim()
         if (t.length < 2) return emptyList()
@@ -179,7 +179,7 @@ object Geo {
         synchronized(memory) {
             for ((k, p) in memory) if (Places.fits(k, t)) out.add(Hit(tidyCase(k), ctx.getString(R.string.place_used_before), p.lat, p.lon))
         }
-        if (out.size < max) out.addAll(photon(t, max))
+        if (online && out.size < max) out.addAll(photon(t, max))
         // One line per name, and no two pins on (almost) the same spot.
         val seen = HashSet<String>()
         val kept = ArrayList<Hit>()
