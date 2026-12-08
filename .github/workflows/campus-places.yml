@@ -1,0 +1,14 @@
+name: Campus places (map data)
+
+# Lists the named places OpenStreetMap has around UTAR Kampar and tries some searches, to keep the
+# app's list of campus spots (Places.all) accurate. Run by hand only.
+on:
+  workflow_dispatch:
+
+jobs:
+  places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u scripts/tools/campus_places.py
