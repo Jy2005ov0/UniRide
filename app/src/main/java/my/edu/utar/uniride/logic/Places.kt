@@ -139,6 +139,15 @@ object Places {
             { it.name.length }))
     }
 
+    /**
+     * Whether [typed] is enough to mean [p] without the user picking it: always for our own places, and for a
+     * place from the area list or from other students only when the typed words cover at least half of its name.
+     */
+    fun isSure(p: Place, typed: String): Boolean {
+        if (p in main || p in spots) return true
+        return words(typed).size * 2 >= words(p.name).size
+    }
+
     /** Where a known place came from, for the line under a suggestion. */
     fun isShared(p: Place) = p in shared
 

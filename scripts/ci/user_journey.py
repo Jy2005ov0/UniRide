@@ -259,6 +259,8 @@ def pick_first_suggestion(id, typed):
         if suggestions_open():
             break
     opened = suggestions_open()
+    # The list first shows what fits the first letters; give it time to catch up with the whole text.
+    time.sleep(3)
     sh("input keyevent KEYCODE_DPAD_DOWN")
     sh("input keyevent KEYCODE_ENTER")
     time.sleep(1)
@@ -730,7 +732,7 @@ def journey():
     time.sleep(2)
     back_to_app()
     if tap(id="btn_demo", wait=3):
-        check("demo history fills the medals", seen("Gold") or seen_below("Gold", contains=True))
+        check("demo history fills the medals", seen("Silver") or seen_below("Silver"))
         shot("j-impact-demo")
         tap(id="btn_demo", wait=3)
         check("demo history can be removed again", has_text("Load demo history", contains=True))

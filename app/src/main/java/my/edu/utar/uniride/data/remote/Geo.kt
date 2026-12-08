@@ -144,8 +144,9 @@ object Geo {
         init(ctx)
         if (name.isBlank()) return null
         cached(name)?.let { return it }
-        // Part of one of our names ("lib", "unisuites b") is enough.
-        Places.matching(name).firstOrNull()?.let { return Place(name.trim(), it.lat, it.lon) }
+        // Part of one of our names ("lib", "unisuites b") is enough, but one word of a long name in the area list is
+        // not: "Ipoh" is the town, not "Ipoh Eye Specialist Centre" in Kampar.
+        Places.matching(name).firstOrNull { Places.isSure(it, name) }?.let { return Place(name.trim(), it.lat, it.lon) }
         // Photon guesses freely, so keep only a place that shares a word with what was typed.
         val typed = Places.words(name).filter { it.length >= 3 }
         val sure = photon(name, 5).firstOrNull { h ->
