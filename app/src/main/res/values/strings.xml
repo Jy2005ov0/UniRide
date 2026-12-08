@@ -23,8 +23,6 @@
     <string name="tab_trips">My Trips</string>
     <string name="tab_impact">Impact</string>
     <string name="chip_all">All</string>
-    <string name="chip_commute">Commute</string>
-    <string name="chip_long">Long trip</string>
     <string name="empty_rides">No rides match. Try changing the filters.</string>
     <string name="empty_trips">No trips yet. Book or post a ride first.</string>
     <string name="post_title">Offer a ride</string>
@@ -98,6 +96,8 @@
         <item quantity="other">You + %1$d riders share the cost</item>
     </plurals>
     <string name="fare_title">FAIR RATE · %1$.1f KM</string>
+    <string name="fare_title_far">FAIR RATE · %1$.1f KM · TOO FAR</string>
+    <string name="too_far">UniRide is for trips around campus, up to 30 km. Choose places closer to UTAR.</string>
     <string name="trips_title">My trips</string>
     <string name="upcoming_n">Upcoming · %1$d</string>
     <string name="past_n">Past · %1$d</string>
@@ -273,8 +273,6 @@
     <string name="ach_early_d">Share a trip that leaves before 8 AM</string>
     <string name="ach_peak">Peak-hour hero</string>
     <string name="ach_peak_d">Share 5 trips at peak hours</string>
-    <string name="ach_long">Long-haul buddy</string>
-    <string name="ach_long_d">Share a long trip</string>
     <string name="ach_week">Green week</string>
     <string name="ach_week_d">Save 1 kg of CO₂ in one week</string>
     <string name="ach_full">Full car</string>
@@ -469,5 +467,5 @@
     <string name="me_version" translatable="false">UniRide %s</string>
     <string name="label_when">When</string>
     <string name="fare_how">How is this worked out?</string>
-    <string name="fare_how_text">Each seat costs RM1.00, plus the road distance × RM0.60 divided by the seats offered plus one, because the driver shares the cost too. The price is rounded to the nearest 10 sen.\n\nFor example, 40 km with 3 seats is 1.00 + 40 × 0.60 ÷ 4 = RM7.00 per passenger.</string>
+    <string name="fare_how_text">Each seat costs RM1.00, plus the road distance × RM0.60 divided by the seats offered plus one, because the driver shares the cost too. The price is rounded to the nearest 10 sen.\n\nFor example, 10 km with 3 seats is 1.00 + 10 × 0.60 ÷ 4 = RM2.50 per passenger. Trips can be up to 30 km.</string>
 </resources>

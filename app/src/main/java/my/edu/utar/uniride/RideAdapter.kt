@@ -64,7 +64,7 @@ class RideAdapter(
                 tag.setTextColor(ctx.getColor(R.color.rose))
                 tag.setPadding(ctx.dp(6), ctx.dp(1), ctx.dp(6), ctx.dp(1))
             } else {
-                tag.setText(if (r.type == "COMMUTE") R.string.chip_commute else R.string.chip_long)
+                tag.text = Rules.kmText(r.km)
                 tag.background = null
                 tag.setTextColor(ctx.getColor(R.color.text_secondary))
                 tag.setPadding(0, 0, 0, 0)

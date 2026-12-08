@@ -125,14 +125,15 @@ distance cost, since they're making the trip anyway.
 |---|---|---|
 | Westlake → UTAR | 2 | RM1.30 |
 | Kampar town → UTAR | 5 | RM1.80 |
-| Ipoh → UTAR | 40 | RM7.00 |
-| Kuala Lumpur → UTAR | 190 | RM29.50 |
+| Gopeng → UTAR | 18 | RM3.70 |
+| Tapah → UTAR | 25 | RM4.80 |
 
-The road distance comes from OSRM (a free routing service on OpenStreetMap). If the phone is offline it
+UniRide is for trips around the Kampar campus, so a ride or request can be at most 30 km. A longer trip,
+such as to Ipoh or KL, shows *Too far* and cannot be posted. The road distance comes from OSRM (a free routing service on OpenStreetMap). If the phone is offline it
 falls back to a straight-line estimate and the map says so.
 
-If your Supabase project was set up before this price, run `supabase/new_price.sql` once in the SQL
-Editor. It reprices the rides already posted.
+If your Supabase project was set up before this price, run `supabase/campus_trips_and_price.sql` once in the SQL
+Editor. It removes trips over 30 km and reprices the rides already posted.
 
 ## Building it yourself
 

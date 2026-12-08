@@ -62,7 +62,6 @@ object RewardRules {
         fun cal(ms: Long) = Calendar.getInstance().apply { timeInMillis = ms }
         val peak = trips.count { Matcher.isPeak(cal(it.ride.departMs)) }
         val early = trips.any { cal(it.ride.departMs).get(Calendar.HOUR_OF_DAY) < 8 }
-        val long = trips.any { it.ride.type == "LONG" }
         val fullCar = trips.any { it.asDriver && it.ride.seatsLeft == 0 }
         val weekKg = trips.groupBy { dayIndex(it.ride.departMs) / 7 }
             .values.maxOfOrNull { week -> week.sumOf { t -> t.ride.km * Rules.CO2_PER_KM * (if (t.asDriver) t.riders else 1) } } ?: 0.0
@@ -70,7 +69,6 @@ object RewardRules {
             Achievement("first", R.string.ach_first, R.string.ach_first_d, trips.isNotEmpty()),
             Achievement("early", R.string.ach_early, R.string.ach_early_d, early),
             Achievement("peak", R.string.ach_peak, R.string.ach_peak_d, peak >= 5),
-            Achievement("long", R.string.ach_long, R.string.ach_long_d, long),
             Achievement("green_week", R.string.ach_week, R.string.ach_week_d, weekKg >= 1.0),
             Achievement("full_car", R.string.ach_full, R.string.ach_full_d, fullCar),
             Achievement("reviewer", R.string.ach_reviewer, R.string.ach_reviewer_d, ratingsGiven >= 3),

@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 
 /** Everything the Filters sheet can set. The defaults mean "no filter". */
 data class Filters(
-    val type: String? = null,          // "COMMUTE", "LONG" or null for all
+    val type: String? = null,          // kept for older code; every ride is now a trip around campus
     val leaving: Int = ANY,            // ANY, TODAY, TOMORROW or WEEK
     val peakOnly: Boolean = false,
     val womenOnly: Boolean = false,

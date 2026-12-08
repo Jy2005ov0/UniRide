@@ -45,7 +45,7 @@ class SearchFragment : Fragment(), Refreshable {
         summary = v.findViewById(R.id.summary)
         fromInput = v.findViewById(R.id.from_input)
         toInput = v.findViewById(R.id.to_input)
-        chips = listOf(v.findViewById(R.id.chip_all), v.findViewById(R.id.chip_commute), v.findViewById(R.id.chip_long))
+        chips = listOf(v.findViewById(R.id.chip_all))
         filtersChip = v.findViewById(R.id.chip_filters)
         chipRequests = v.findViewById(R.id.chip_requests)
         Fx.pressable(chipRequests)
@@ -74,10 +74,9 @@ class SearchFragment : Fragment(), Refreshable {
             load()
         }
 
-        val types = listOf<String?>(null, "COMMUTE", "LONG")
-        for (i in chips.indices) {
-            Fx.pressable(chips[i])
-            chips[i].setOnClickListener { showRequests = false; filters = filters.copy(type = types[i]); styleChips(); load() }
+        for (chip in chips) {
+            Fx.pressable(chip)
+            chip.setOnClickListener { showRequests = false; filters = filters.copy(type = null); styleChips(); load() }
         }
         Fx.pressable(filtersChip)
         filtersChip.setOnClickListener {
@@ -108,7 +107,7 @@ class SearchFragment : Fragment(), Refreshable {
     }
 
     private fun styleChips() {
-        val on = when { showRequests -> -1; filters.type == "COMMUTE" -> 1; filters.type == "LONG" -> 2; else -> 0 }
+        val on = if (showRequests) -1 else 0
         chipRequests.setBackgroundResource(if (showRequests) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
         val reqColour = if (showRequests) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink)
         chipRequests.setTextColor(reqColour)

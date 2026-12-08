@@ -152,8 +152,8 @@ def main():
 
     # ---- ride requests
     soon = now_ms() + 3 * 60 * 1000
-    req = {"rider_id": rider_id, "origin": "UTAR Kampar", "dest": "Ipoh Amanjaya", "depart_ms": soon, "km": 40.0,
-           "status": "OPEN", "created_ms": now_ms(), "o_lat": 4.3385, "o_lon": 101.1391, "d_lat": 4.6125, "d_lon": 101.0788}
+    req = {"rider_id": rider_id, "origin": "UTAR Kampar", "dest": "Gopeng", "depart_ms": soon, "km": 18.0,
+           "status": "OPEN", "created_ms": now_ms(), "o_lat": 4.3385, "o_lon": 101.1391, "d_lat": 4.4710, "d_lon": 101.1660}
     s, j = call("POST", "/rest/v1/requests", req, rider, "return=representation")
     check("post a ride request", s == 201 and j, f"HTTP {s}: {j}")
     first = j[0]["id"] if s == 201 else None
@@ -172,9 +172,9 @@ def main():
     s, rid = call("POST", "/rest/v1/rpc/accept_request", {"p_request": second, "p_seats": 3}, driver)
     check("the driver accepts it and a ride is made", s == 200 and isinstance(rid, int) and rid > 0, f"HTTP {s}: {rid}")
     s, j = call("GET", f"/rest/v1/rides?select=*&id=eq.{rid}")
-    check("the new ride keeps the passenger's map pins", s == 200 and j and j[0].get("d_lat") == 4.6125, str(j)[:300])
+    check("the new ride keeps the passenger's map pins", s == 200 and j and j[0].get("d_lat") == 4.4710, str(j)[:300])
     check("the new ride: driver, route, 3 seats with 1 taken",
-          s == 200 and j and j[0]["driver_id"] == driver_id and j[0]["dest"] == "Ipoh Amanjaya"
+          s == 200 and j and j[0]["driver_id"] == driver_id and j[0]["dest"] == "Gopeng"
           and j[0]["seats_total"] == 3 and j[0]["seats_left"] == 2, f"{j}")
     s, j = call("GET", "/rest/v1/bookings?select=*", token=rider)
     check("the rider is booked on it", s == 200 and any(b["ride_id"] == rid and b["status"] == "BOOKED" for b in j), f"{j}")

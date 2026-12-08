@@ -24,8 +24,6 @@
     <string name="tab_trips">我的行程</string>
     <string name="tab_impact">影响</string>
     <string name="chip_all">全部</string>
-    <string name="chip_commute">通勤</string>
-    <string name="chip_long">长途</string>
     <string name="empty_rides">没有符合条件的行程，试试更改筛选。</string>
     <string name="empty_trips">还没有行程。先预订或发布一个吧。</string>
     <string name="post_title">提供顺风车</string>
@@ -98,6 +96,8 @@
         <item quantity="other">你和 %1$d 位乘客分摊费用</item>
     </plurals>
     <string name="fare_title">公平费用 · %1$.1f 公里</string>
+    <string name="fare_title_far">公平费用 · %1$.1f 公里 · 太远</string>
+    <string name="too_far">UniRide 只用于校园周边的行程，最远 30 公里。请选择离 UTAR 更近的地点。</string>
     <string name="trips_title">我的行程</string>
     <string name="upcoming_n">即将出发 · %1$d</string>
     <string name="past_n">已完成 · %1$d</string>
@@ -268,8 +268,6 @@
     <string name="ach_early_d">拼一趟早上 8 点前出发的车</string>
     <string name="ach_peak">高峰英雄</string>
     <string name="ach_peak_d">在高峰时段拼车 5 次</string>
-    <string name="ach_long">长途伙伴</string>
-    <string name="ach_long_d">拼一趟长途车</string>
     <string name="ach_week">绿色一周</string>
     <string name="ach_week_d">一周内减少 1 公斤 CO₂</string>
     <string name="ach_full">满座</string>
@@ -453,5 +451,5 @@
     <string name="me_how_text">1. 在“找车”页找到行程并预订座位，也可以在行程页面取消。\n\n2. 你开车？在“发布”页发布行程。没有车？切换到“我要搭车”，任何司机都能接单。\n\n3. 每个座位 RM1.00，再加上道路距离 × RM0.60，由司机和所提供的座位平分。\n\n4. 出发当天可以和司机聊天，出发前 30 分钟起还能在地图上看到司机的车。\n\n5. 行程结束后给司机评分。“影响”页会显示你减少的 CO₂。</string>
     <string name="label_when">时间</string>
     <string name="fare_how">价格怎么算？</string>
-    <string name="fare_how_text">每个座位的价格 = RM1.00 + 道路距离 × RM0.60 ÷（提供的座位数 + 1），因为司机也分担费用。价格取整到最接近的 10 仙。\n\n例如：40 公里、3 个座位，就是 1.00 + 40 × 0.60 ÷ 4 = 每位乘客 RM7.00。</string>
+    <string name="fare_how_text">每个座位的价格 = RM1.00 + 道路距离 × RM0.60 ÷（提供的座位数 + 1），因为司机也分担费用。价格取整到最接近的 10 仙。\n\n例如：10 公里、3 个座位，就是 1.00 + 10 × 0.60 ÷ 4 = 每位乘客 RM2.50。行程最远 30 公里。</string>
 </resources>

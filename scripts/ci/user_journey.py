@@ -412,11 +412,9 @@ def journey():
     step("3. Find and filter")
     check("Find tab lists rides", find(dump(), id="route") is not None)
     shot("j-find")
-    tap(text="Long trip")
-    nodes = dump()
-    check("Long trip filter shows rides or the empty message",
-          find(nodes, id="route") is not None or find(nodes, contains="No rides match") is not None)
-    tap(text="Commute")
+    check("there is no Long trip filter: UniRide is for trips around campus",
+          find(dump(), id="chip_long") is None and not has_text("Long trip", timeout=1))
+    check("ride cards show the distance", any(n["text"].endswith(" km") for n in dump() if n["id"] == "tag"))
     tap(text="All")
     tap(id="btn_swap")
     check("swap button keeps the app running", top() == ".MainActivity")
@@ -518,6 +516,12 @@ def journey():
     type_into("post_from", "Zzqxv Nowhere")
     type_into("post_to", "Westlake")
     check("a place that is not on the map says so", has_text("on the map", contains=True, timeout=15))
+    if post_route("UTAR Kampar Campus", "Ipoh"):
+        check("a trip over 30 km says it is too far", seen_below("TOO FAR", contains=True), str(get_text("fare_title")))
+        tap(id="btn_post", wait=4)
+        check("a trip over 30 km cannot be posted", has_text("up to 30 km", contains=True, timeout=8))
+    else:
+        warn("Ipoh was not found on the map, so the 30 km limit was not tried")
     check("typing places shows the map with the road distance", post_route("UTAR Kampar Campus", "Westlake"),
           str(get_text("map_info")))
     if "guess" in (get_text("map_info") or ""):

@@ -74,7 +74,8 @@ object Rules {
     /** Every seat starts at RM1.00, so a short ride round the corner is never just a few sen. */
     const val BASE_CENTS = 100
     const val CO2_PER_KM = 0.17
-    const val COMMUTE_MAX_KM = 30.0
+    /** UniRide is for trips around the Kampar campus: a ride or request can be at most this long. */
+    const val MAX_KM = 30.0
     val DOMAINS = listOf("@1utar.my", "@utar.edu.my")
 
     /** A phone number: 8 to 15 digits, allowing spaces, dashes and a leading +. */
@@ -119,7 +120,10 @@ object Rules {
     fun rateCents(km: Double, seatsOffered: Int): Int =
         ((BASE_CENTS + km * COST_PER_KM * 100.0 / (seatsOffered + 1)) / 10.0).roundToInt() * 10
 
-    fun typeFor(km: Double): String = if (km <= COMMUTE_MAX_KM) "COMMUTE" else "LONG"
+    /** Every ride is a trip around campus; the type column stays for older databases. */
+    fun typeFor(@Suppress("UNUSED_PARAMETER") km: Double): String = "COMMUTE"
+
+    fun kmText(km: Double): String = String.format(Locale.US, "%.1f km", km)
 
     fun rm(cents: Int): String = String.format(Locale.US, "RM%.2f", cents / 100.0)
 
@@ -144,9 +148,8 @@ object Places {
         Place("Stanford", 4.3355, 101.1470),
         Place("Taman Mahsuri Impian", 4.3330, 101.1450),
         Place("Kampar Town", 4.3070, 101.1500),
-        Place("Ipoh", 4.5975, 101.0901),
-        Place("Kuala Lumpur", 3.1390, 101.6869),
-        Place("Penang (George Town)", 5.4141, 100.3288)
+        Place("Gopeng", 4.4710, 101.1660),
+        Place("Tapah", 4.1980, 101.2610)
     )
 
     /** Our own place, or one this phone has already looked up on the map ([Geo]); null if neither. */

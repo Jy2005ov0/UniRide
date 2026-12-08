@@ -96,7 +96,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             )
         }
         if (o < 8) {
-            // Version 8: the new price (RM1.00 a seat plus the shared distance cost) for rides already saved.
+            // Version 8: UniRide is only for trips around campus, so long trips (over 30 km) are removed...
+            val far = "SELECT id FROM rides WHERE km > ${Rules.MAX_KM}"
+            for (t in listOf("bookings", "ratings", "reports", "messages", "ride_locations"))
+                db.execSQL("DELETE FROM $t WHERE ride_id IN ($far)")
+            db.execSQL("DELETE FROM rides WHERE km > ${Rules.MAX_KM}")
+            db.execSQL("DELETE FROM requests WHERE km > ${Rules.MAX_KM}")
+            // ...and the rest get the new price (RM1.00 a seat plus the shared distance cost).
             db.execSQL(
                 "UPDATE rides SET rate_cents = CAST(ROUND((100 + km * 60.0 / (seats_total + 1)) / 10.0) * 10 AS INTEGER)"
             )
@@ -402,9 +408,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 db.insert("bookings", null, cv)
                 ids.add(rideId)
             }
-            // One long trip home for the holidays.
-            val far = postRide(drivers[0], "UTAR Kampar Campus", "Kuala Lumpur", today - 20 * day + 15 * 3_600_000L, 3,
-                Places.estimateRoadKm(Places.get("UTAR Kampar Campus"), Places.get("Kuala Lumpur")))
+            // One Saturday trip to Gopeng.
+            val far = postRide(drivers[0], "UTAR Kampar Campus", "Gopeng", today - 20 * day + 15 * 3_600_000L, 3,
+                Places.estimateRoadKm(Places.get("UTAR Kampar Campus"), Places.get("Gopeng")))
             db.execSQL("UPDATE rides SET seats_left = 2 WHERE id = ?", arrayOf<Any>(far))
             db.insert("bookings", null, ContentValues().apply {
                 put("ride_id", far); put("user_id", userId); put("created_ms", today - 21 * day); put("status", "BOOKED")
@@ -637,19 +643,19 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         val r0 = add(0, "Westlake", "UTAR Kampar Campus", 20 * h, 3)
         add(0, "Taman Mahsuri Impian", "UTAR Kampar Campus", 44 * h, 3)
         val r1 = add(1, "Unisuites", "UTAR Kampar Campus", 22 * h, 3)
-        add(1, "UTAR Kampar Campus", "Ipoh", 50 * h, 3)
-        val r2 = add(2, "UTAR Kampar Campus", "Kuala Lumpur", 72 * h, 3)
+        add(1, "UTAR Kampar Campus", "Gopeng", 50 * h, 3)
+        val r2 = add(2, "UTAR Kampar Campus", "Tapah", 72 * h, 3)
         add(2, "Meadow Park", "UTAR Kampar Campus", 25 * h, 2)
         add(2, "Champs Elysees", "UTAR Kampar Campus", 28 * h, 3)
         add(1, "Stanford", "UTAR Kampar Campus", 47 * h, 3, women = true)
-        add(0, "UTAR Kampar Campus", "Penang (George Town)", 96 * h, 3)
+        add(0, "UTAR Kampar Campus", "Kampar Town", 96 * h, 3)
         // demo ratings so drivers already have a score
         val d = 24 * h
         rate(r0, ids[1], ids[0], 5, listOf("on_time", "friendly"), "Picked me up right at the Westlake gate. Great music too!", now - 2 * d)
         rate(r0, ids[2], ids[0], 4, listOf("safe"), "Careful driver, a few minutes late because of the rain.", now - 9 * d)
         rate(r1, ids[0], ids[1], 5, listOf("on_time", "clean", "safe"), "Super clean car and very punctual.", now - 1 * d)
         rate(r1, ids[2], ids[1], 5, listOf("friendly", "chat"), "", now - 5 * d)
-        rate(r2, ids[0], ids[2], 4, listOf("smooth"), "Smooth highway drive to KL, stopped once at R&R.", now - 4 * d)
+        rate(r2, ids[0], ids[2], 4, listOf("smooth"), "Smooth drive to Tapah, dropped me right at my door.", now - 4 * d)
         rate(r2, ids[1], ids[2], 4, listOf("on_time"), "", now - 20 * d)
     }
 

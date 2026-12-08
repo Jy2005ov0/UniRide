@@ -39,7 +39,7 @@ create table public.rides (
   depart_ms   bigint not null,               -- departure time, milliseconds since 1970 (UTC)
   seats_total int not null check (seats_total between 1 and 6),
   seats_left  int not null,
-  km          double precision not null check (km > 0),
+  km          double precision not null check (km > 0 and km <= 30),
   rate_cents  int not null check (rate_cents >= 0),
   type        text not null check (type in ('COMMUTE', 'LONG')),
   women_only  boolean not null default false,
@@ -95,7 +95,7 @@ create table public.requests (
   origin     text not null,
   dest       text not null,
   depart_ms  bigint not null,
-  km         double precision not null check (km > 0),
+  km         double precision not null check (km > 0 and km <= 30),
   status     text not null default 'OPEN' check (status in ('OPEN', 'ACCEPTED', 'CANCELLED')),
   ride_id    bigint references public.rides(id) on delete set null,
   created_ms bigint not null,
@@ -189,7 +189,7 @@ begin
   if exists (select 1 from public.blocks where user_id = q.rider_id and driver_id = me) then return -1; end if;
   insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type,
                             o_lat, o_lon, d_lat, d_lon)
-  values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, (round((100 + q.km * 60 / (n + 1)) / 10) * 10)::int,
+  values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, (round(((100 + q.km * 60 / (n + 1)) / 10)::numeric) * 10)::int,
           case when q.km <= 30 then 'COMMUTE' else 'LONG' end, q.o_lat, q.o_lon, q.d_lat, q.d_lon)
   returning id into rid;
   insert into public.bookings (ride_id, user_id, created_ms, status) values (rid, q.rider_id, public.now_ms(), 'BOOKED');
@@ -348,18 +348,18 @@ insert into public.profiles (id, email, name, car_model, car_colour, car_plate) 
 
 -- Rate per seat = RM1.00 + km x RM0.60 / (seats + 1), rounded to 10 sen, as in the app.
 insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type, women_only)
-select d::uuid, o, t, public.now_ms() + h * 3600000, s, s, km, (round((100 + km * 60 / (s + 1)) / 10) * 10)::int,
+select d::uuid, o, t, public.now_ms() + h * 3600000, s, s, km, (round(((100 + km * 60 / (s + 1)) / 10)::numeric) * 10)::int,
        case when km <= 30 then 'COMMUTE' else 'LONG' end, w
 from (values
   ('00000000-0000-0000-0000-00000000a001', 'Westlake',             'UTAR Kampar Campus',   20, 3, 4.2,   false),
   ('00000000-0000-0000-0000-00000000a001', 'Taman Mahsuri Impian', 'UTAR Kampar Campus',   44, 3, 3.1,   false),
   ('00000000-0000-0000-0000-00000000a002', 'Unisuites',            'UTAR Kampar Campus',   22, 3, 2.4,   false),
-  ('00000000-0000-0000-0000-00000000a002', 'UTAR Kampar Campus',   'Ipoh',                 50, 3, 41.0,  false),
-  ('00000000-0000-0000-0000-00000000a003', 'UTAR Kampar Campus',   'Kuala Lumpur',         72, 3, 172.0, false),
+  ('00000000-0000-0000-0000-00000000a002', 'UTAR Kampar Campus',   'Gopeng',               50, 3, 18.0,  false),
+  ('00000000-0000-0000-0000-00000000a003', 'UTAR Kampar Campus',   'Tapah',                72, 3, 25.0,  false),
   ('00000000-0000-0000-0000-00000000a003', 'Meadow Park',          'UTAR Kampar Campus',   25, 2, 3.0,   false),
   ('00000000-0000-0000-0000-00000000a003', 'Champs Elysees',       'UTAR Kampar Campus',   28, 3, 2.6,   false),
   ('00000000-0000-0000-0000-00000000a002', 'Stanford',             'UTAR Kampar Campus',   47, 3, 2.2,   true),
-  ('00000000-0000-0000-0000-00000000a001', 'UTAR Kampar Campus',   'Penang (George Town)', 96, 3, 190.0, false)
+  ('00000000-0000-0000-0000-00000000a001', 'UTAR Kampar Campus',   'Kampar Town',          96, 3, 5.0,   false)
 ) as v(d, o, t, h, s, km, w);
 
 -- Demo reviews, so the demo drivers already have a score.
@@ -370,11 +370,11 @@ from (values
   ('Westlake',           '00000000-0000-0000-0000-00000000a003', 4, 'safe',               'Careful driver, a few minutes late because of the rain.',   9),
   ('Unisuites',          '00000000-0000-0000-0000-00000000a001', 5, 'on_time,clean,safe', 'Super clean car and very punctual.',                        1),
   ('Unisuites',          '00000000-0000-0000-0000-00000000a003', 5, 'friendly,chat',      '',                                                          5),
-  ('UTAR Kampar Campus', '00000000-0000-0000-0000-00000000a001', 4, 'smooth',             'Smooth highway drive to KL, stopped once at R&R.',          4),
+  ('UTAR Kampar Campus', '00000000-0000-0000-0000-00000000a001', 4, 'smooth',             'Smooth drive to Tapah, dropped me right at my door.',       4),
   ('UTAR Kampar Campus', '00000000-0000-0000-0000-00000000a002', 4, 'on_time',            '',                                                          20)
 ) as v(origin, rater, stars, tags, comment, days)
 join lateral (
   select id, driver_id from public.rides
-  where origin = v.origin and (v.origin <> 'UTAR Kampar Campus' or dest = 'Kuala Lumpur')
+  where origin = v.origin and (v.origin <> 'UTAR Kampar Campus' or dest = 'Tapah')
   order by id limit 1
 ) r on true;

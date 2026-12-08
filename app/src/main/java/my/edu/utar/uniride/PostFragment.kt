@@ -384,6 +384,12 @@ class PostFragment : Fragment(), Refreshable {
             estimate.setText(R.string.rm_wait)
             return
         }
+        if (km > Rules.MAX_KM) {
+            // UniRide is for trips around campus: no price for a trip that cannot be posted.
+            fareTitle.text = getString(R.string.fare_title_far, km)
+            estimate.setText(R.string.rm_wait)
+            return
+        }
         fareTitle.text = getString(R.string.fare_title, km)
         // A passenger sees what they would pay if the driver offers three seats.
         estimate.text = Rules.rm(Rules.rateCents(km, if (asking) 3 else seats))
@@ -424,6 +430,11 @@ class PostFragment : Fragment(), Refreshable {
         val request = asking
         withRoute(a, b) { route ->
             if (!isAdded) return@withRoute
+            if (route.km > Rules.MAX_KM) {
+                btnPost.isEnabled = true
+                btnPost.setText(if (request) R.string.post_request else R.string.post_ride)
+                return@withRoute fail(R.string.too_far)
+            }
             if (request) {
                 Store.postRequest(activity, Session.userId(activity), a.name, b.name, whenMs, route.km, a, b) { id ->
                     if (!isAdded) return@postRequest

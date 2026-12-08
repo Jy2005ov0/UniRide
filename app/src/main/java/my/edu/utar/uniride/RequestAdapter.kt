@@ -30,7 +30,7 @@ class RequestAdapter(private val ctx: Context, private val items: List<RideReque
         }
         v.findViewById<TextView>(R.id.price).text = Rules.rm(Rules.rateCents(q.km, 3))
         v.findViewById<TextView>(R.id.tag).apply {
-            setText(if (q.km <= Rules.COMMUTE_MAX_KM) R.string.chip_commute else R.string.chip_long)
+            text = Rules.kmText(q.km)
             background = null
             setTextColor(ctx.getColor(R.color.text_secondary))
             setPadding(0, 0, 0, 0)

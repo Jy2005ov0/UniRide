@@ -24,8 +24,6 @@
     <string name="tab_trips">Perjalanan</string>
     <string name="tab_impact">Impak</string>
     <string name="chip_all">Semua</string>
-    <string name="chip_commute">Ulang-alik</string>
-    <string name="chip_long">Jarak jauh</string>
     <string name="empty_rides">Tiada perjalanan sepadan. Cuba tukar penapis.</string>
     <string name="empty_trips">Belum ada perjalanan. Tempah atau siarkan satu dahulu.</string>
     <string name="post_title">Tawarkan tumpangan</string>
@@ -98,6 +96,8 @@
         <item quantity="other">Anda + %1$d penumpang berkongsi kos</item>
     </plurals>
     <string name="fare_title">KADAR ADIL · %1$.1f KM</string>
+    <string name="fare_title_far">KADAR ADIL · %1$.1f KM · TERLALU JAUH</string>
+    <string name="too_far">UniRide untuk perjalanan sekitar kampus, sehingga 30 km. Pilih tempat yang lebih dekat dengan UTAR.</string>
     <string name="trips_title">Perjalanan saya</string>
     <string name="upcoming_n">Akan datang · %1$d</string>
     <string name="past_n">Lepas · %1$d</string>
@@ -267,8 +267,6 @@
     <string name="ach_early_d">Kongsi perjalanan yang bertolak sebelum 8 pagi</string>
     <string name="ach_peak">Wira waktu puncak</string>
     <string name="ach_peak_d">Kongsi 5 perjalanan pada waktu puncak</string>
-    <string name="ach_long">Rakan jarak jauh</string>
-    <string name="ach_long_d">Kongsi satu perjalanan jauh</string>
     <string name="ach_week">Minggu hijau</string>
     <string name="ach_week_d">Jimatkan 1 kg CO₂ dalam seminggu</string>
     <string name="ach_full">Kereta penuh</string>
@@ -453,5 +451,5 @@
     <string name="me_how_text">1. Cari perjalanan di tab Cari dan tempah tempat duduk. Anda boleh membatalkannya di halaman perjalanan.\n\n2. Memandu? Siarkan perjalanan anda di tab Siar. Tiada kereta? Tukar ke \"Saya perlu tumpang\" dan mana-mana pemandu boleh menerimanya.\n\n3. Setiap tempat duduk berharga RM1.00, ditambah jarak jalan × RM0.60 yang dikongsi antara pemandu dan tempat duduk yang ditawarkan.\n\n4. Pada hari perjalanan, berbual dengan pemandu dan, dari 30 minit sebelum bertolak, lihat keretanya di peta.\n\n5. Selepas perjalanan, nilai pemandu. Tab Impak menunjukkan CO₂ yang anda jimatkan.</string>
     <string name="label_when">Bila</string>
     <string name="fare_how">Bagaimana harga dikira?</string>
-    <string name="fare_how_text">Setiap tempat duduk berharga RM1.00, ditambah jarak jalan × RM0.60 dibahagi dengan tempat duduk yang ditawarkan tambah satu, kerana pemandu turut berkongsi kos. Harga dibundarkan kepada 10 sen yang terdekat.\n\nContohnya, 40 km dengan 3 tempat duduk ialah 1.00 + 40 × 0.60 ÷ 4 = RM7.00 seorang penumpang.</string>
+    <string name="fare_how_text">Setiap tempat duduk berharga RM1.00, ditambah jarak jalan × RM0.60 dibahagi dengan tempat duduk yang ditawarkan tambah satu, kerana pemandu turut berkongsi kos. Harga dibundarkan kepada 10 sen yang terdekat.\n\nContohnya, 10 km dengan 3 tempat duduk ialah 1.00 + 10 × 0.60 ÷ 4 = RM2.50 seorang penumpang. Perjalanan boleh sehingga 30 km.</string>
 </resources>
