@@ -330,19 +330,31 @@ def launch(fresh=False):
 # ---------------------------------------------------------------- checks
 
 
+WHEEL_DESC = {"time_hour": "Hour", "time_minute": "Minute", "time_ampm": "AM / PM"}
+
+
+def wheel_node(nodes, wid):
+    """A scroll wheel of the time picker, by its id or (older Android) its description."""
+    return find(nodes, id=wid) or next((n for n in nodes if n["desc"] == WHEEL_DESC[wid]), None)
+
+
 def wheel_value(wid):
-    """The number in the middle of a scroll wheel of the time picker."""
+    """The value in the middle row of a scroll wheel of the time picker."""
     nodes = dump()
-    w = find(nodes, id=wid)
+    w = wheel_node(nodes, wid)
     if not w:
         return None
     x1, y1, x2, y2 = w["bounds"]
+    mid = (y1 + y2) // 2
+    best = None
     for n in nodes:
-        if n["id"] == "android:id/numberpicker_input":
-            a, b, c, d = n["bounds"]
-            if x1 <= (a + c) // 2 <= x2 and y1 <= (b + d) // 2 <= y2:
-                return n["text"]
-    return None
+        if not n["text"] or n is w:
+            continue
+        a, b, c, d = n["bounds"]
+        cx, cy = (a + c) // 2, (b + d) // 2
+        if x1 <= cx <= x2 and y1 <= cy <= y2 and (best is None or abs(cy - mid) < best[0]):
+            best = (abs(cy - mid), n["text"])
+    return best[1] if best else None
 
 
 def turn_wheel(wid, want, tries=14):
@@ -353,7 +365,7 @@ def turn_wheel(wid, want, tries=14):
             return False
         if want(v):
             return True
-        x1, y1, x2, y2 = find(dump(), id=wid)["bounds"]
+        x1, y1, x2, y2 = wheel_node(dump(), wid)["bounds"]
         tap_xy((x1 + x2) // 2, y1 + (y2 - y1) * 5 // 6)
         time.sleep(0.6)
     return want(wheel_value(wid) or "")

@@ -444,8 +444,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         val db = writableDatabase
         db.beginTransaction()
         try {
-            // Weekday mornings and evenings over the last 26 days, with a 5-day streak ending yesterday.
-            val daysAgo = listOf(1, 2, 3, 4, 5, 8, 9, 11, 12, 15, 16, 18, 22, 23, 25)
+            // Mornings and evenings over the last 26 days, with a 9-day streak ending yesterday (a Gold medal).
+            val daysAgo = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 15, 16, 18, 22, 23, 25)
             for ((i, d) in daysAgo.withIndex()) {
                 val evening = i % 3 == 2
                 val depart = today - d * day + (if (evening) 17 * 60 + 30 else 7 * 60 + 40) * 60_000L

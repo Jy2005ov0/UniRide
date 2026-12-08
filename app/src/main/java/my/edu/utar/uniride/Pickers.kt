@@ -102,7 +102,7 @@ object Pickers {
         }
         val minute = wheel(activity, R.id.time_minute, R.string.minute, 0, 59,
             Array(60) { String.format(Locale.US, "%02d", it) }, true).apply { value = cal.get(Calendar.MINUTE) }
-        val pm = wheel(activity, R.id.time_ampm, R.string.time_title, 0, 1, ampm, false).apply {
+        val pm = wheel(activity, R.id.time_ampm, R.string.time_ampm, 0, 1, ampm, false).apply {
             value = if (h24 >= 12) 1 else 0
         }
 

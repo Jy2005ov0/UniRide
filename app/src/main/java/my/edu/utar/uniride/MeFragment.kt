@@ -213,11 +213,13 @@ class MeFragment : Fragment(), Refreshable {
         if (user != null) {
             val db = Db(a)
             val trips = Levels.trips(db, user.id)
+            // The whole name row opens the levels, so it is an easy target to tap.
+            nameRow.minimumHeight = a.dp(40)
+            Fx.pressable(nameRow)
+            nameRow.setOnClickListener { showLevels(trips) }
             nameRow.addView(TextView(a).apply {
                 id = R.id.me_level
                 Levels.badge(this, Level.of(trips), big = true)
-                Fx.pressable(this)
-                setOnClickListener { showLevels(trips) }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = a.dp(8) })
             info.addView(TextView(a).apply {
                 id = R.id.profile_email

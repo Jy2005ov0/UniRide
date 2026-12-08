@@ -501,4 +501,5 @@
     <plurals name="level_from">
         <item quantity="other">Dari %1$d perjalanan</item>
     </plurals>
+    <string name="time_ampm">PG / PTG</string>
 </resources>

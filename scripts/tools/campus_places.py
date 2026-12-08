@@ -33,7 +33,8 @@ query = f"""
 );
 out center tags;
 """
-for server in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
+for server in ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+               "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
     try:
         res = get(server, urllib.parse.urlencode({"data": query}).encode())
         break

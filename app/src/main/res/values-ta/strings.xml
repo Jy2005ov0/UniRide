@@ -517,4 +517,5 @@
         <item quantity="one">%1$d பயணத்திலிருந்து</item>
         <item quantity="other">%1$d பயணங்களிலிருந்து</item>
     </plurals>
+    <string name="time_ampm">முற்பகல் / பிற்பகல்</string>
 </resources>

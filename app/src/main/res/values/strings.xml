@@ -521,4 +521,5 @@
         <item quantity="one">From %1$d trip</item>
         <item quantity="other">From %1$d trips</item>
     </plurals>
+    <string name="time_ampm">AM / PM</string>
 </resources>

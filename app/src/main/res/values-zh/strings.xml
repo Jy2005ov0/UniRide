@@ -501,4 +501,5 @@
     <plurals name="level_from">
         <item quantity="other">%1$d 趟起</item>
     </plurals>
+    <string name="time_ampm">上午 / 下午</string>
 </resources>
