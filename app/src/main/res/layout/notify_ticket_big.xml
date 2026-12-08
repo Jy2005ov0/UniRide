@@ -26,7 +26,8 @@
             android:paddingBottom="4dp"
             android:textColor="@color/notify_rose"
             android:textSize="10.5sp"
-            android:fontFamily="@font/jakarta_bold" />
+            android:fontFamily="@font/jakarta_bold"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/n_tag_left"
@@ -41,7 +42,8 @@
             android:paddingBottom="4dp"
             android:textColor="@color/notify_amber"
             android:textSize="10.5sp"
-            android:fontFamily="@font/jakarta_bold" />
+            android:fontFamily="@font/jakarta_bold"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/n_day"
@@ -53,7 +55,8 @@
             android:maxLines="1"
             android:textColor="@color/notify_muted"
             android:textSize="10.5sp"
-            android:fontFamily="@font/jakarta_bold" />
+            android:fontFamily="@font/jakarta_bold"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -89,7 +92,8 @@
                     android:maxLines="1"
                     android:textColor="@color/notify_text"
                     android:textSize="15sp"
-                    android:fontFamily="@font/jakarta_extrabold" />
+                    android:fontFamily="@font/jakarta_extrabold"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
@@ -118,7 +122,8 @@
                     android:maxLines="1"
                     android:textColor="@color/notify_text"
                     android:textSize="15sp"
-                    android:fontFamily="@font/jakarta_extrabold" />
+                    android:fontFamily="@font/jakarta_extrabold"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
@@ -135,7 +140,8 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/notify_time"
                 android:textSize="22sp"
-                android:fontFamily="@font/jakarta_extrabold" />
+                android:fontFamily="@font/jakarta_extrabold"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/n_was"
@@ -170,7 +176,8 @@
             android:gravity="center"
             android:textColor="@color/ink_fixed"
             android:textSize="11.5sp"
-            android:fontFamily="@font/jakarta_bold" />
+            android:fontFamily="@font/jakarta_bold"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -187,7 +194,8 @@
                 android:maxLines="1"
                 android:textColor="@color/notify_text"
                 android:textSize="13sp"
-                android:fontFamily="@font/jakarta_bold" />
+                android:fontFamily="@font/jakarta_bold"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/n_note"
