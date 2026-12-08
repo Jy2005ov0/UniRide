@@ -138,8 +138,8 @@ class MeFragment : Fragment(), Refreshable {
             backgroundTintList = ColorStateList.valueOf(a.getColor(R.color.lime))
         }
         card.addView(avatar, LinearLayout.LayoutParams(a.dp(60), a.dp(60)))
-        val text = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        text.addView(TextView(a).apply {
+        val info = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+        info.addView(TextView(a).apply {
             id = R.id.profile_name
             text = user?.name ?: getString(R.string.guest_profile)
             textSize = 19f
@@ -147,13 +147,13 @@ class MeFragment : Fragment(), Refreshable {
             setTextColor(a.getColor(R.color.ink))
         })
         if (user != null) {
-            text.addView(TextView(a).apply {
+            info.addView(TextView(a).apply {
                 id = R.id.profile_email
                 text = user.email
                 textSize = 13f
                 setTextColor(a.getColor(R.color.text_secondary))
             })
-            text.addView(TextView(a).apply {
+            info.addView(TextView(a).apply {
                 setText(R.string.verified)
                 textSize = 12f
                 typeface = resources.getFont(R.font.jakarta_bold)
@@ -165,13 +165,13 @@ class MeFragment : Fragment(), Refreshable {
                 compoundDrawableTintList = ColorStateList.valueOf(a.getColor(R.color.emerald_dark))
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = a.dp(8) })
         } else {
-            text.addView(TextView(a).apply {
+            info.addView(TextView(a).apply {
                 setText(R.string.me_guest_text)
                 textSize = 13f
                 setTextColor(a.getColor(R.color.text_secondary))
             })
         }
-        card.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = a.dp(14) })
+        card.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = a.dp(14) })
         return card
     }
 
@@ -246,19 +246,19 @@ class MeFragment : Fragment(), Refreshable {
             setPadding(a.dp(8), a.dp(8), a.dp(8), a.dp(8))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(a.dp(36), a.dp(36)))
-        val text = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        text.addView(TextView(a).apply {
+        val words = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(TextView(a).apply {
             this.text = label
             textSize = 15f
             typeface = resources.getFont(R.font.jakarta_bold)
             setTextColor(a.getColor(R.color.ink))
         })
-        if (sub != null) text.addView(TextView(a).apply {
+        if (sub != null) words.addView(TextView(a).apply {
             this.text = sub
             textSize = 12f
             setTextColor(a.getColor(R.color.text_secondary))
         })
-        row.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = a.dp(12) })
+        row.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = a.dp(12) })
         if (value != null) row.addView(TextView(a).apply {
             this.text = value
             textSize = 13f
