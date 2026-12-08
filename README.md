@@ -61,8 +61,13 @@ something else) and the driver sees it.
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/15-post.png" width="230" alt="Offer a ride form"> | <img src="docs/screenshots/16-date-picker.png" width="230" alt="Date picker"> | <img src="docs/screenshots/17-time-picker.png" width="230" alt="Time picker"> |
 
-On the Post tab, type your pick-up point and destination. The map drops a pin on each and draws the road
-between them. If a pin isn't quite right, press and hold it and drag it to the right spot. Pick the day,
+On the Post tab, type your pick-up point and destination. Suggestions drop down as you type: *uni b* already
+offers *Unisuites Block B*, and *block g* the UTAR Library. The app knows every UTAR Kampar block (A to P), the
+Unisuites blocks and about 1,650 hostels, housing areas, shops and food places around Kampar, plus anything
+other students have added; anything else is searched online. The map drops a pin on each and draws the road
+between them. If a pin isn't quite right, press and hold it and drag it to the right spot (the tip under the
+map says how). If the place is new to UniRide, leave *Add these places to UniRide* ticked and it shows up for
+everyone after you post. Pick the day,
 time and number of seats, then tap *Post ride*. Tap the price to see how it is worked out. For a time
 that isn't in the quick list, tap *Other* and scroll the hour, minute (any minute, 00 to 59) and AM/PM
 wheels.
@@ -70,6 +75,10 @@ wheels.
 If something comes up, such as an emergency, open your ride and tap *Cancel this ride*. Pick the reason
 and confirm: the ride leaves Find, and everyone booked on it sees it marked *Cancelled* with the reason in
 My Trips, on the ride page and under the bell.
+
+| Place suggestions | Why are you cancelling? |
+|:---:|:---:|
+| <img src="docs/screenshots/35-suggestions.png" width="230" alt="Place suggestions while typing"> | <img src="docs/screenshots/33-cancel-reasons.png" width="230" alt="Choosing a reason for cancelling"> |
 
 ### 4. No car? Ask for a ride
 
@@ -114,6 +123,11 @@ shows the CO₂ and money you've saved, plus a little tree that grows the more y
 The *Me* tab (or tap your initials) holds your profile, stats, car, reviews and settings. Add your phone number and an emergency contact under *Safety & my info*. Only you can see these. On a
 booked ride there's an SOS button to call or text your contact, or 999. You can also share the trip,
 report a driver or block them.
+
+Next to every name there's a level badge for the trips shared: Bronze to start, Silver from 5 trips, Gold
+from 15 and Platinum from 30. Tap yours on the Me tab to see all four and how far the next one is.
+
+<img src="docs/screenshots/34-levels.png" width="230" alt="Level badges">
 
 The app also has dark mode and comes in English, 中文, Bahasa Melayu and தமிழ் (change it on the Me tab).
 
