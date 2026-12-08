@@ -82,9 +82,9 @@ reminder is never shown for a cancelled ride, because the app checks online firs
 way when a passenger leaves. Cancelling works up to 30 minutes before the ride leaves; after that, use the
 ride chat, or SOS in an emergency.
 
-| Place suggestions | Why are you cancelling? |
-|:---:|:---:|
-| <img src="docs/screenshots/35-suggestions.png" width="230" alt="Place suggestions while typing"> | <img src="docs/screenshots/33-cancel-reasons.png" width="230" alt="Choosing a reason for cancelling"> |
+| Place suggestions | Why are you cancelling? | The passenger is told |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/35-suggestions.png" width="230" alt="Place suggestions while typing"> | <img src="docs/screenshots/33-cancel-reasons.png" width="230" alt="Choosing a reason for cancelling"> | <img src="docs/screenshots/36-cancel-notification.png" width="230" alt="Phone notification that the driver cancelled"> |
 
 ### 4. No car? Ask for a ride
 
