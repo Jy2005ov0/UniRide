@@ -79,7 +79,9 @@ and confirm: the ride leaves Find, and everyone booked on it sees it marked *Can
 My Trips, on the ride page and under the bell. They also get a phone notification, even with the app
 closed: within seconds through a push message, or at the latest at the app's next 15-minute check. A
 reminder is never shown for a cancelled ride, because the app checks online first. Drivers are told the same
-way when a passenger leaves. Cancelling works up to 30 minutes before the ride leaves; after that, use the
+way when a passenger leaves. The notification looks like a ride in My Trips: a coloured tag with the reason,
+the route, the time the ride was leaving and who cancelled, with buttons to *Find another ride* or *View ride*.
+It uses the app's own font and follows the phone's light or dark mode. Cancelling works up to 30 minutes before the ride leaves; after that, use the
 ride chat, or SOS in an emergency.
 
 | Place suggestions | Why are you cancelling? | The passenger is told |
@@ -277,8 +279,8 @@ file from Firebase (Project settings → Service accounts → Generate new priva
 We use GitHub Actions to test the app on Android emulators. Results are on the Actions tab.
 
 - **Login smoke test** (every push): the welcome, sign-up and log-in screens on Android 8, 11 and 14.
-- **User journey test** (every push): goes through the whole app like a user would (sign up, book, cancel with a reason, a driver cancelling a ride,
-  post, requests, ride chat, sharing the driver's location, languages, log out and back in) on Android 8 and 14, then does 2,000 random taps to
+- **User journey test** (every push): goes through the whole app like a user would (sign up, book, cancel with a reason, a driver cancelling a ride
+  and the passenger's notification in light and dark mode, post, requests, ride chat, sharing the driver's location, languages, log out and back in) on Android 8 and 14, then does 2,000 random taps to
   look for crashes.
 - **Code check** (every push): Android lint, and that updating from an older version keeps the data.
 - **Online database check** (run by hand): checks the Supabase security rules (including who can read a
