@@ -241,6 +241,7 @@ def main():
         check("location cannot be shared 4 hours after the ride left", s >= 400, f"HTTP {s}: {j}")
 
     emergency_cancel(rider, driver, other, ride)
+    push_messages(rider, driver, other, ride)
     shared_places(rider, other)
 
     s, j = call("POST", "/auth/v1/logout", {}, rider)
@@ -325,6 +326,35 @@ def emergency_cancel(rider, driver, other, ride):
                 "depart_ms": now_ms() + 86400_000, "seats_total": 1, "seats_left": 1, "km": 2.0, "rate_cents": 130,
                 "type": "COMMUTE", "cancel_reason": "other"}, driver)
     check("a ride cannot be posted as already cancelled", s >= 400, f"HTTP {s}: {j}")
+
+
+def push_messages(rider, driver, other, ride):
+    """Push messages (add_push.sql and the notify-change function), on the test driver's own ride."""
+    fake = f"cloudtest-{RUN}-" + "x" * 40   # not a real phone, so Firebase refuses it and the function forgets it
+    s, j = call("POST", "/rest/v1/rpc/save_push_token", {"p_token": fake}, rider)
+    if not check("a phone can save its push address (add_push.sql)", s in (200, 204), f"HTTP {s}: {j}"):
+        print("      -> run supabase/add_push.sql in the Supabase SQL Editor")
+        return
+    s, j = call("GET", "/rest/v1/push_tokens?select=token", token=rider)
+    check("nobody can read the push addresses", s >= 400 or j == [], f"HTTP {s}: {j}")
+    s, j = call("POST", "/functions/v1/notify-change", {"ride_id": ride["id"]}, other)
+    if s == 404 and "not found" in str(j).lower() and "ride" not in str(j).lower():
+        check("the notify-change function is deployed", False, f"HTTP {s}: {j}")
+        print("      -> create the Edge Function notify-change (supabase/functions/notify-change/index.ts)")
+        return
+    if s == 401 and "jwt" in str(j).lower():
+        check("notify-change accepts the app's login", False, f"HTTP {s}: {j}")
+        print("      -> turn off Verify JWT for notify-change (the function checks the login itself)")
+        return
+    check("someone not on the ride cannot send pushes about it", s == 403, f"HTTP {s}: {j}")
+    s, j = call("POST", "/functions/v1/notify-change", {"ride_id": ride["id"]})
+    check("pushes need a login", s == 401, f"HTTP {s}: {j}")
+    s, j = call("POST", "/functions/v1/notify-change", {"ride_id": ride["id"]}, driver)
+    if not check("the driver's cancel sends a push through Firebase", s == 200 and isinstance(j, dict) and "sent" in j, f"HTTP {s}: {j}"):
+        if "FCM_SERVICE_ACCOUNT" in str(j) or "Google login" in str(j):
+            print("      -> add the secret FCM_SERVICE_ACCOUNT (the whole Firebase private key file) under Edge Functions > Secrets")
+    s, j = call("POST", "/rest/v1/rpc/drop_push_token", {"p_token": fake}, rider)
+    check("a phone stops pushes when its user logs out", s in (200, 204), f"HTTP {s}: {j}")
 
 
 s_tables = False
