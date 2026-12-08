@@ -99,6 +99,12 @@
             android:text="@string/map_drag_hint" android:textColor="@color/text_secondary" android:textSize="12sp"
             android:drawableStart="@drawable/ic_pin" android:drawablePadding="6dp" android:drawableTint="@color/text_secondary"
             android:visibility="gone" />
+        <!-- shown when a typed place is new to the app: share it so other students find it too -->
+        <CheckBox android:id="@+id/share_places"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:layout_marginTop="2dp" android:checked="true" android:buttonTint="@color/emerald"
+            android:text="@string/share_places" android:textColor="@color/text_secondary" android:textSize="12sp"
+            android:visibility="gone" />
 
         <TextView style="@style/Label" android:layout_marginTop="18dp" android:layout_marginStart="4dp"
             android:text="@string/label_when" />

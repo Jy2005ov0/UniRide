@@ -194,6 +194,18 @@ one phone shows up on everyone's. The phone keeps a copy in SQLite, which is why
 Security rules in the database stop users from seeing each other's email, phone number or emergency
 contact, and only the driver and booked riders can see a ride's chat and the driver's location.
 
+Places that students add (a hostel or shop the map does not know, with the pin dragged to the right building)
+are shared in the same database, so they show up in everyone's suggestions. A student can only change or remove
+places they added themselves.
+
+## Map data
+
+Maps and place search use free, open data: [OpenStreetMap](https://www.openstreetmap.org/copyright)
+(© OpenStreetMap contributors) and [Overture Maps](https://overturemaps.org) places. The app's built-in list of
+places around Kampar (`app/src/main/assets/places.tsv`) is made from both by
+[`scripts/tools/campus_places.py`](scripts/tools/campus_places.py). UTAR's block letters come from the
+university's Department of Estates & Facilities.
+
 The app is already connected to our Supabase project (the URL and key are in `gradle.properties`), so you
 don't need to do anything to build it. The steps below are only if you want to use your own Supabase project
 instead, for example to test without touching our data:
@@ -204,7 +216,8 @@ instead, for example to test without touching our data:
    [`supabase/add_map_spots.sql`](supabase/add_map_spots.sql). If it was made before chat and live
    location were added, also run [`supabase/add_chat_and_location.sql`](supabase/add_chat_and_location.sql).
    If it was made before rides could be cancelled with a reason, also run
-   [`supabase/add_emergency_cancel.sql`](supabase/add_emergency_cancel.sql).
+   [`supabase/add_emergency_cancel.sql`](supabase/add_emergency_cancel.sql). If it was made before students
+   could add places, also run [`supabase/add_shared_places.sql`](supabase/add_shared_places.sql).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 

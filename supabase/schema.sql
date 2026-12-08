@@ -1,11 +1,11 @@
 -- UniRide on Supabase: run this once in your project (Dashboard -> SQL Editor -> New query -> paste -> Run).
 -- It is safe to run again: it drops and recreates UniRide's tables, so it also clears their data.
 --
--- Tables (Table Editor): profiles, rides, requests, bookings, ratings, reports, blocks, messages, ride_locations.
+-- Tables (Table Editor): profiles, rides, requests, bookings, ratings, reports, blocks, messages, ride_locations, places.
 -- Accounts themselves are under Authentication -> Users.
 
 drop view if exists public.drivers;
-drop table if exists public.ride_locations, public.messages, public.requests, public.blocks, public.reports, public.ratings, public.bookings, public.rides, public.profiles cascade;
+drop table if exists public.places, public.ride_locations, public.messages, public.requests, public.blocks, public.reports, public.ratings, public.bookings, public.rides, public.profiles cascade;
 drop function if exists public.handle_new_user() cascade;
 drop function if exists public.book_seat(bigint);
 drop function if exists public.cancel_booking(bigint);
@@ -391,3 +391,56 @@ create policy "location: driver moves" on public.ride_locations for update to au
   using (public.can_share(ride_id)) with check (public.can_share(ride_id));
 create policy "location: driver stops" on public.ride_locations for delete to authenticated
   using (exists (select 1 from public.rides r where r.id = ride_id and r.driver_id = auth.uid()));
+
+-- ---------- places students add (supabase/add_shared_places.sql) ----------
+
+create table if not exists public.places (
+  id         bigint generated always as identity primary key,
+  name       text not null check (char_length(btrim(name)) between 2 and 80),
+  lat        double precision not null check (lat between 3.5 and 5.5),      -- Perak and around
+  lon        double precision not null check (lon between 100.3 and 102.0),
+  added_by   uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- One row per name, whatever the capitals or spaces ("Kampar Hostel" = "kampar hostel ").
+create unique index if not exists places_name_key on public.places (lower(btrim(name)));
+
+alter table public.places enable row level security;
+
+drop policy if exists "places: read" on public.places;
+create policy "places: read" on public.places for select to anon, authenticated using (true);
+
+drop policy if exists "places: add" on public.places;
+create policy "places: add" on public.places for insert to authenticated with check (added_by = auth.uid());
+
+drop policy if exists "places: fix own" on public.places;
+create policy "places: fix own" on public.places for update to authenticated
+  using (added_by = auth.uid()) with check (added_by = auth.uid());
+
+drop policy if exists "places: remove own" on public.places;
+create policy "places: remove own" on public.places for delete to authenticated using (added_by = auth.uid());
+
+grant select on public.places to anon, authenticated;
+grant insert, update, delete on public.places to authenticated;
+
+-- Adds a place unless one with the same name is already there. Returns true when it was added.
+-- At most 30 new places per student per day, so the list cannot be flooded.
+create or replace function public.add_place(p_name text, p_lat double precision, p_lon double precision)
+returns boolean language plpgsql security invoker set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  n int;
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  if (select count(*) from public.places where added_by = me and created_at > now() - interval '1 day') >= 30 then
+    raise exception 'Too many places today';
+  end if;
+  insert into public.places (name, lat, lon, added_by)
+  values (btrim(regexp_replace(p_name, '\s+', ' ', 'g')), p_lat, p_lon, me)
+  on conflict ((lower(btrim(name)))) do nothing;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+revoke execute on function public.add_place(text, double precision, double precision) from public, anon;
+grant execute on function public.add_place(text, double precision, double precision) to authenticated;

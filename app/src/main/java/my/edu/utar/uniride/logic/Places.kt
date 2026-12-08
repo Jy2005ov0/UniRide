@@ -64,6 +64,22 @@ object Places {
 
     val all = main + spots
 
+    /** More places around Kampar from open map data (OpenStreetMap and Overture Maps), read from assets/places.tsv by [Geo.init]. */
+    @Volatile var area: List<Place> = emptyList()
+
+    /** Places students added for everyone (supabase/add_shared_places.sql), kept up to date by [Geo]. */
+    @Volatile var shared: List<Place> = emptyList()
+
+    /** Every place the app knows without searching online, most trusted first. */
+    fun everything(): List<Place> = all + shared + area
+
+    /** The known place with exactly this name (ignoring capitals and extra spaces), or null. */
+    fun listed(name: String): Place? {
+        val t = words(name).joinToString(" ")
+        if (t.isEmpty()) return null
+        return everything().firstOrNull { words(it.name).joinToString(" ") == t }
+    }
+
     /** Words of a name, lower case, without punctuation: "Lotus's Kampar" -> [lotuss, kampar]. */
     fun words(text: String): List<String> =
         text.lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{N}\\s]"), "").split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -85,15 +101,28 @@ object Places {
         return true
     }
 
-    /** Our places that fit [typed], best first: the exact name, then names that start with it, then shorter names. */
+    /**
+     * Known places that fit [typed], best first: the exact name, then names that start with it, then the main
+     * places, campus spots, places students added and the rest of the area, and shorter names before longer ones.
+     */
     fun matching(typed: String): List<Place> {
         val t = words(typed).joinToString(" ")
-        return all.filter { fits(it.name, typed) }.sortedWith(compareBy(
+        val shared = shared.toSet()
+        fun source(p: Place) = when (p) {
+            in main -> 0
+            in spots -> 1
+            in shared -> 2
+            else -> 3
+        }
+        return everything().filter { fits(it.name, typed) }.distinctBy { words(it.name).joinToString(" ") }.sortedWith(compareBy(
             { words(it.name).joinToString(" ") != t },
             { !words(it.name).joinToString(" ").startsWith(t) },
-            { it !in main },
+            { source(it) },
             { it.name.length }))
     }
+
+    /** Where a known place came from, for the line under a suggestion. */
+    fun isShared(p: Place) = p in shared
 
     /** Our own place, or one this phone has already looked up on the map ([Geo]); null if neither. */
     fun find(name: String): Place? = Geo.cached(name)

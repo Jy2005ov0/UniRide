@@ -13,6 +13,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 props = dict(l.strip().split("=", 1) for l in open("gradle.properties") if "=" in l and not l.startswith("#"))
@@ -240,6 +241,7 @@ def main():
         check("location cannot be shared 4 hours after the ride left", s >= 400, f"HTTP {s}: {j}")
 
     emergency_cancel(rider, driver, other, ride)
+    shared_places(rider, other)
 
     s, j = call("POST", "/auth/v1/logout", {}, rider)
     check("log out", s in (200, 204), f"HTTP {s}: {j}")
@@ -265,6 +267,27 @@ def clean_up():
         check("the deleted account can no longer log in", s >= 400, f"HTTP {s}")
         s, j = call("GET", f"/rest/v1/rides?select=id&driver_id=eq.{uid}")
         check("its rides are gone", s == 200 and j == [], f"HTTP {s}: {j}")
+
+
+def shared_places(student, other):
+    """Places students add for everyone (add_shared_places.sql). The test accounts' places go when they delete themselves."""
+    s, j = call("GET", "/rest/v1/places?select=name,lat,lon&limit=1")
+    if not check("anyone can read the places students added (add_shared_places.sql)", s == 200, f"HTTP {s}: {str(j)[:200]}"):
+        print("      -> run supabase/add_shared_places.sql in the Supabase SQL Editor")
+        return
+    name = f"Cloud Test Hostel {now_ms()}"
+    s, ok = call("POST", "/rest/v1/rpc/add_place", {"p_name": name, "p_lat": 4.3301, "p_lon": 101.1402})
+    check("a guest cannot add a place", s >= 400, f"HTTP {s}: {ok}")
+    s, ok = call("POST", "/rest/v1/rpc/add_place", {"p_name": name, "p_lat": 4.3301, "p_lon": 101.1402}, student)
+    check("a student adds a place", s == 200 and ok is True, f"HTTP {s}: {ok}")
+    s, ok = call("POST", "/rest/v1/rpc/add_place", {"p_name": "  " + name.lower() + " ", "p_lat": 4.0, "p_lon": 101.0}, other)
+    check("the same name (other capitals or spaces) is not added twice", s == 200 and ok is False, f"HTTP {s}: {ok}")
+    s, ok = call("POST", "/rest/v1/rpc/add_place", {"p_name": name + " London", "p_lat": 51.5, "p_lon": -0.12}, student)
+    check("a place far from Perak is refused", s >= 400, f"HTTP {s}: {ok}")
+    s, j = call("GET", "/rest/v1/places?select=name,lat,lon&name=eq." + urllib.parse.quote(name))
+    check("everyone sees the new place at its spot", s == 200 and len(j) == 1 and abs(j[0]["lat"] - 4.3301) < 1e-6, f"HTTP {s}: {j}")
+    s, j = call("DELETE", "/rest/v1/places?name=eq." + urllib.parse.quote(name), token=other, prefer="return=representation")
+    check("another student cannot remove it", s >= 400 or j == [], f"HTTP {s}: {j}")
 
 
 def emergency_cancel(rider, driver, other, ride):

@@ -13,8 +13,8 @@ import java.util.Locale
 /**
  * Turns a place a user typed ("Westlake", "Aeon Mall Ipoh", "KL Sentral") into map coordinates.
  *
- * The app's own places ([Places.all]) are known straight away, also when only part of the name is typed.
- * Anything else is looked up on OpenStreetMap: Photon first (it finds buildings from part of a name and
+ * The places the app knows ([Places.everything]: its own list, places from open map data and places students
+ * added) are found straight away, also when only part of the name is typed. Anything else is looked up on OpenStreetMap: Photon first (it finds buildings from part of a name and
  * ranks places near Kampar first), then Nominatim. A found place is remembered on the phone, so the same
  * name never needs the network again. Every lookup blocks, so call it off the main thread.
  */
@@ -29,27 +29,96 @@ object Geo {
 
     private fun key(name: String) = name.trim().lowercase(Locale.ROOT)
 
-    /** Loads the places remembered on this phone. Cheap after the first call. */
+    /**
+     * Loads the places remembered on this phone, the area list (assets/places.tsv) and the last copy of the places
+     * students added, then fetches a fresh copy of those in the background. Cheap after the first call.
+     */
     fun init(ctx: Context) {
-        if (loaded) return
-        synchronized(memory) {
-            if (loaded) return
-            val p = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!loaded) synchronized(memory) {
+            if (loaded) return@synchronized
+            val app = ctx.applicationContext
+            val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             for ((k, v) in p.all) {
                 val parts = (v as? String)?.split(",") ?: continue
                 val lat = parts.getOrNull(0)?.toDoubleOrNull() ?: continue
                 val lon = parts.getOrNull(1)?.toDoubleOrNull() ?: continue
                 memory[k] = Place(k, lat, lon)
             }
+            Places.area = readArea(app)
+            Places.shared = readPlaces(app.getSharedPreferences(SHARED, Context.MODE_PRIVATE).getString("list", null))
             loaded = true
+        }
+        refreshShared(ctx)
+    }
+
+    /** Places around Kampar from open map data, one per line: name, lat, lon (tab-separated). */
+    private fun readArea(ctx: Context): List<Place> = try {
+        ctx.assets.open("places.tsv").bufferedReader().useLines { lines ->
+            lines.filter { it.isNotBlank() && !it.startsWith("#") }.mapNotNull { line ->
+                val f = line.split("\t")
+                val lat = f.getOrNull(1)?.toDoubleOrNull()
+                val lon = f.getOrNull(2)?.toDoubleOrNull()
+                if (lat == null || lon == null) null else Place(f[0], lat, lon)
+            }.toList()
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    // ---------- places students add, shared online ----------
+
+    private const val SHARED = "geo_shared"
+    private const val REFRESH_MS = 10 * 60 * 1000L
+    @Volatile private var lastRefresh = 0L
+
+    private fun readPlaces(text: String?): List<Place> = try {
+        val a = JSONArray(text ?: "[]")
+        (0 until a.length()).map { a.getJSONObject(it) }.map { Place(it.getString("name"), it.getDouble("lat"), it.getDouble("lon")) }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    /** Fetches the places students added (at most every 10 minutes), in the background. */
+    fun refreshShared(ctx: Context) {
+        if (!Cloud.enabled || System.currentTimeMillis() - lastRefresh < REFRESH_MS) return
+        lastRefresh = System.currentTimeMillis()
+        val app = ctx.applicationContext
+        Thread {
+            try {
+                val rows = Cloud.places(app)
+                Places.shared = rows.map { Place(it.getString("name"), it.getDouble("lat"), it.getDouble("lon")) }
+                app.getSharedPreferences(SHARED, Context.MODE_PRIVATE).edit().putString("list", JSONArray(rows).toString()).apply()
+            } catch (e: Exception) {
+                lastRefresh = 0L   // offline, or the places table is not set up yet: try again next time
+            }
+        }.start()
+    }
+
+    /**
+     * Whether [name] should be offered to everyone: a real place the app does not know yet. Names that sound like
+     * someone's home ("my house", "rumah Ali") stay private.
+     */
+    fun worthSharing(name: String): Boolean {
+        val w = Places.words(name)
+        if (w.isEmpty() || name.trim().length < 3 || Places.listed(name) != null) return false
+        val personal = setOf("home", "house", "my", "rumah", "saya", "room", "bilik", "我家", "家")
+        return w.none { it in personal }
+    }
+
+    /** Shares a place with everyone. Blocks; call it off the main thread. True when it was added. */
+    fun share(ctx: Context, name: String, lat: Double, lon: Double): Boolean {
+        val clean = name.trim().replace(Regex("\\s+"), " ")
+        return try {
+            val added = Cloud.addPlace(ctx, clean, lat, lon)
+            if (added) Places.shared = Places.shared + Place(clean, lat, lon)
+            added
+        } catch (e: Exception) {
+            false
         }
     }
 
-    /** The app's own place with this name, ignoring case, or null. */
-    fun known(name: String): Place? {
-        val k = key(name)
-        return Places.all.firstOrNull { it.name.lowercase(Locale.ROOT) == k }
-    }
+    /** A place the app knows with this name (its own, open map data or added by students), ignoring case, or null. */
+    fun known(name: String): Place? = Places.listed(name)
 
     /** The spelling to save: the app's own name when it is one of ours ("westlake" -> "Westlake"), else as typed. */
     fun tidy(name: String): String = known(name)?.name ?: name.trim().replace(Regex("\\s+"), " ")
@@ -105,7 +174,8 @@ object Geo {
         if (t.length < 2) return emptyList()
         val out = ArrayList<Hit>()
         val nearby = ctx.getString(R.string.place_near_campus)
-        for (p in Places.matching(t)) out.add(Hit(p.name, nearby, p.lat, p.lon))
+        val byStudents = ctx.getString(R.string.place_by_students)
+        for (p in Places.matching(t)) out.add(Hit(p.name, if (Places.isShared(p)) byStudents else nearby, p.lat, p.lon))
         synchronized(memory) {
             for ((k, p) in memory) if (Places.fits(k, t)) out.add(Hit(tidyCase(k), ctx.getString(R.string.place_used_before), p.lat, p.lon))
         }

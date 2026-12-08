@@ -12,6 +12,7 @@ import my.edu.utar.uniride.data.Store
 import my.edu.utar.uniride.data.local.Db
 import my.edu.utar.uniride.data.local.Session
 import my.edu.utar.uniride.data.remote.Cloud
+import my.edu.utar.uniride.data.remote.Geo
 import my.edu.utar.uniride.logic.Feed
 import my.edu.utar.uniride.model.User
 import my.edu.utar.uniride.service.Reminders
@@ -40,6 +41,7 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Geo.init(this)   // known places, and the ones students added, for search and suggestions
         val guest = Session.isGuest(this)
         val user = if (guest) User(Session.GUEST, getString(R.string.guest_name), "")
                    else Db(this).getUser(Session.userId(this))

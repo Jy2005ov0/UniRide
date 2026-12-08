@@ -18,6 +18,7 @@ import my.edu.utar.uniride.R
 import my.edu.utar.uniride.data.Store
 import my.edu.utar.uniride.data.local.Db
 import my.edu.utar.uniride.data.local.Session
+import my.edu.utar.uniride.data.remote.Cloud
 import my.edu.utar.uniride.data.remote.Geo
 import my.edu.utar.uniride.data.remote.Osrm
 import my.edu.utar.uniride.data.remote.RouteResult
@@ -201,6 +202,7 @@ class PostFragment : Fragment(), Refreshable {
                 }
                 placeStatus.visibility = if (placeStatus.text.isEmpty()) View.GONE else View.VISIBLE
                 showMap(pickup != null || dropoff != null)
+                showShare()
                 postMap?.show(pickup, dropoff)
                 measure()
             }
@@ -215,6 +217,22 @@ class PostFragment : Fragment(), Refreshable {
         v.findViewById<View>(R.id.map_hint).visibility = if (on) View.VISIBLE else View.GONE
         if (!on) v.findViewById<View>(R.id.map_info).visibility = View.GONE
         placeStatus.visibility = if (placeStatus.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** Offers to share the typed places with everyone when the app does not know them yet (logged-in users only). */
+    private fun showShare() {
+        val box = view?.findViewById<View>(R.id.share_places) ?: return
+        val fresh = listOfNotNull(pickup, dropoff).any { Geo.worthSharing(it.name) }
+        box.visibility = if (fresh && Cloud.enabled && Cloud.userId(activity) != null) View.VISIBLE else View.GONE
+    }
+
+    /** After posting: shares the new places, at the spots their pins ended on, so they show up for every student. */
+    private fun shareNewPlaces(vararg spots: Place) {
+        val box = view?.findViewById<android.widget.CheckBox>(R.id.share_places) ?: return
+        if (box.visibility != View.VISIBLE || !box.isChecked) return
+        val app = activity.applicationContext
+        val fresh = spots.filter { Geo.worthSharing(it.name) }
+        Thread { for (p in fresh) Geo.share(app, p.name, p.lat, p.lon) }.start()
     }
 
     /** A pin was dragged: keep the typed name, use the new spot, and measure the road again. */
@@ -467,6 +485,7 @@ class PostFragment : Fragment(), Refreshable {
                     btnPost.isEnabled = true
                     btnPost.setText(R.string.post_request)
                     if (id <= 0) return@postRequest fail(R.string.err_cloud)
+                    shareNewPlaces(a, b)
                     Popup.banner(activity, R.string.request_posted)
                     (activity as MainActivity).select(2)
                 }
@@ -478,14 +497,12 @@ class PostFragment : Fragment(), Refreshable {
                 btnPost.isEnabled = true
                 btnPost.setText(R.string.post_ride)
                 if (id <= 0) return@postRide fail(R.string.err_cloud)
+                shareNewPlaces(a, b)
                 Db(activity).getRide(id)?.let { Reminders.schedule(activity, it) }
                 Reminders.askOnce(activity)
                 Popup.banner(activity, R.string.posted_ok)
                 (activity as MainActivity).select(2)
             }
         }
-    }
-
-    companion object {
     }
 }

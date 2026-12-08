@@ -297,6 +297,17 @@ object Cloud {
     fun location(ctx: Context, rideId: Long): JSONObject? =
         list(call("GET", "/rest/v1/ride_locations?select=*&ride_id=eq.$rideId", token = mustToken(ctx))).firstOrNull()
 
+    // ---------- places students add (supabase/add_shared_places.sql) ----------
+
+    /** Every place students have added: name, lat and lon. Readable without logging in. */
+    fun places(ctx: Context): List<JSONObject> =
+        list(call("GET", "/rest/v1/places?select=name,lat,lon&order=id", token = token(ctx)))
+
+    /** Shares a place with everyone. False when a place with that name is already there. */
+    fun addPlace(ctx: Context, name: String, lat: Double, lon: Double): Boolean =
+        call("POST", "/rest/v1/rpc/add_place", JSONObject().put("p_name", name).put("p_lat", lat).put("p_lon", lon),
+            mustToken(ctx)).trim() == "true"
+
     /** Saves the phone number, emergency contact and car on the user's profile. */
     fun saveInfo(ctx: Context, contact: Contact, car: Car) {
         val body = JSONObject().put("phone", contact.phone.trim()).put("em_name", contact.emName.trim())
