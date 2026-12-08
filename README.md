@@ -51,7 +51,9 @@ matches come up first. Filters let you narrow it down by time, price, seats, rat
 | <img src="docs/screenshots/07-ride-detail.png" width="230" alt="Ride detail with map"> | <img src="docs/screenshots/08-booked.png" width="230" alt="Seat booked"> |
 
 Open a ride to see the route on the map, the driver's car and plate, and the price per seat. Tap
-*Book seat*. You can cancel from the same page.
+*Book seat*. To see the whole map, swipe the details panel down or tap the bar at its top; swipe up to
+bring it back. You can cancel from the same page: pick why (an emergency, car trouble, plans changed or
+something else) and the driver sees it.
 
 ### 3. Offer a ride
 
@@ -61,7 +63,13 @@ Open a ride to see the route on the map, the driver's car and plate, and the pri
 
 On the Post tab, type your pick-up point and destination. The map drops a pin on each and draws the road
 between them. If a pin isn't quite right, press and hold it and drag it to the right spot. Pick the day,
-time and number of seats, then tap *Post ride*. Tap the price to see how it is worked out.
+time and number of seats, then tap *Post ride*. Tap the price to see how it is worked out. For a time
+that isn't in the quick list, tap *Other* and scroll the hour, minute (any minute, 00 to 59) and AM/PM
+wheels.
+
+If something comes up, such as an emergency, open your ride and tap *Cancel this ride*. Pick the reason
+and confirm: the ride leaves Find, and everyone booked on it sees it marked *Cancelled* with the reason in
+My Trips, on the ride page and under the bell.
 
 ### 4. No car? Ask for a ride
 
@@ -174,6 +182,8 @@ instead, for example to test without touching our data:
    If your project was made before the map pins were added, also run
    [`supabase/add_map_spots.sql`](supabase/add_map_spots.sql). If it was made before chat and live
    location were added, also run [`supabase/add_chat_and_location.sql`](supabase/add_chat_and_location.sql).
+   If it was made before rides could be cancelled with a reason, also run
+   [`supabase/add_emergency_cancel.sql`](supabase/add_emergency_cancel.sql).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 
@@ -189,7 +199,7 @@ The publishable key is fine to keep in the app. Never put the secret / service_r
 We use GitHub Actions to test the app on Android emulators. Results are on the Actions tab.
 
 - **Login smoke test** (every push): the welcome, sign-up and log-in screens on Android 8, 11 and 14.
-- **User journey test** (every push): goes through the whole app like a user would (sign up, book, cancel,
+- **User journey test** (every push): goes through the whole app like a user would (sign up, book, cancel with a reason, a driver cancelling a ride,
   post, requests, ride chat, sharing the driver's location, languages, log out and back in) on Android 8 and 14, then does 2,000 random taps to
   look for crashes.
 - **Code check** (every push): Android lint, and that updating from an older version keeps the data.
