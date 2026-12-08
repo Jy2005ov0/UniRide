@@ -519,11 +519,15 @@ class RideDetailActivity : BaseActivity() {
         line.outlinePaint.color = getColor(R.color.emerald)
         line.outlinePaint.strokeWidth = 12f
         map.overlays.add(line)
-        for (p in listOf(a, b)) {
+        // The same pins as on the Post map: green for the pick-up, dark for the destination,
+        // matching the dots next to the two places below the map.
+        for ((p, icon) in listOf(a to R.drawable.ic_pin, b to R.drawable.ic_pin_end)) {
             val m = Marker(map)
             m.position = GeoPoint(p.lat, p.lon)
             m.title = p.name
+            m.icon = getDrawable(icon)
             m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            m.setOnMarkerClickListener { _, _ -> true }  // no info bubble: the names are below the map
             map.overlays.add(m)
         }
         map.post {
