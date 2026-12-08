@@ -438,6 +438,12 @@
     <string name="live_notify_off">手机定位已关闭。请打开定位以分享你的位置。</string>
     <string name="live_finding">手机还没定位到你，乘客暂时看不到你。请在快捷设置中打开定位（GPS），并靠近窗口或到户外。</string>
     <string name="live_send_failed">无法发送你的位置。请检查网络连接，应用会继续尝试。</string>
+    <string name="start_trip">乘客已上车 · 开始行程</string>
+    <string name="start_trip_title">大家都上车了吗？</string>
+    <string name="start_trip_message">所有人的地图会从上车点切换为前往 %1$s 的路线。</string>
+    <string name="start_trip_yes">开始行程</string>
+    <string name="trip_on_way">正在前往 %1$s</string>
+    <string name="err_start_setup">在线数据库还没有开启开始行程功能。</string>
     <string name="live_stop">停止</string>
 
     <!-- Me tab -->

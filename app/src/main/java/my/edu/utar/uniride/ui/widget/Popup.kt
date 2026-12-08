@@ -368,10 +368,12 @@ object Popup {
      * Short confirmation banner that slides down from the top of the screen and leaves by itself.
      * Replaces the grey system Toast.
      */
-    fun banner(activity: Activity, text: Int) {
+    fun banner(activity: Activity, text: Int) = banner(activity, activity.getString(text))
+
+    fun banner(activity: Activity, text: String) {
         val root = activity.window.decorView as? ViewGroup ?: return
         val banner = LayoutInflater.from(activity).inflate(R.layout.popup_banner, root, false)
-        banner.findViewById<TextView>(R.id.banner_text).setText(text)
+        banner.findViewById<TextView>(R.id.banner_text).text = text
         val lp = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.TOP or Gravity.CENTER_HORIZONTAL

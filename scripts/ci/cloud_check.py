@@ -392,6 +392,19 @@ def chat_and_location(rider, rider_id, driver, driver_id, rid, other, riders_rid
     s, ok = call("POST", "/rest/v1/rpc/cancel_ride", {"p_ride": rid, "p_reason": "other"}, driver)
     check("the driver cannot cancel in the last 30 minutes either", s == 200 and ok is False, f"HTTP {s}: {ok}")
 
+    # Start trip: only the driver, once, and everyone on the ride sees it.
+    s, ok = call("POST", "/rest/v1/rpc/start_trip", {"p_ride": rid}, rider)
+    if check("a passenger cannot start the driver's trip", (s == 200 and ok is False) or (s >= 400 and "start_trip" not in str(ok)), f"HTTP {s}: {ok}"):
+        s, ok = call("POST", "/rest/v1/rpc/start_trip", {"p_ride": rid}, driver)
+        if not check("the driver starts the trip once the passengers are in", s == 200 and ok is True, f"HTTP {s}: {ok}"):
+            print("      -> run supabase/add_start_trip.sql in the Supabase SQL Editor")
+        s, ok = call("POST", "/rest/v1/rpc/start_trip", {"p_ride": rid}, driver)
+        check("a trip cannot be started twice", s == 200 and ok is False, f"HTTP {s}: {ok}")
+        s, j = call("GET", f"/rest/v1/rides?select=started_ms&id=eq.{rid}", token=rider)
+        check("the passenger sees that the trip started", s == 200 and j and j[0]["started_ms"], f"HTTP {s}: {j}")
+        s, ok = call("POST", "/rest/v1/rpc/start_trip", {"p_ride": other["id"]}, driver)
+        check("a trip days away cannot be started yet", s == 200 and ok is False, f"HTTP {s}: {ok}")
+
 
 def finish():
     clean_up()

@@ -11,6 +11,7 @@ drop function if exists public.book_seat(bigint);
 drop function if exists public.cancel_booking(bigint);
 drop function if exists public.cancel_booking(bigint, text);
 drop function if exists public.cancel_ride(bigint, text);
+drop function if exists public.start_trip(bigint);
 drop function if exists public.accept_request(bigint, int);
 drop function if exists public.on_ride(bigint);
 drop function if exists public.can_share(bigint);
@@ -50,6 +51,7 @@ create table public.rides (
   d_lat double precision, d_lon double precision,   -- exact drop-off spot (optional)
   cancel_reason text check (cancel_reason in ('emergency', 'car_trouble', 'plans_changed', 'other')),  -- set when the driver cancels
   cancelled_ms  bigint,
+  started_ms    bigint,                    -- when the driver confirmed the passengers were picked up (Start trip)
   created_at  timestamptz not null default now(),
   check (seats_left between 0 and seats_total)
 );
@@ -196,6 +198,20 @@ begin
   return true;
 end $$;
 
+-- The driver starts the trip once the passengers are in the car, from 30 minutes before the ride leaves
+-- until 4 hours after. False when it is not their ride, it was cancelled, it already started, or not that time.
+create function public.start_trip(p_ride bigint) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  update public.rides set started_ms = public.now_ms()
+   where id = p_ride and driver_id = me and cancel_reason is null and started_ms is null
+     and public.now_ms() between depart_ms - 30 * 60000 and depart_ms + 4 * 3600000;
+  return found;
+end $$;
+
 -- A driver accepts a request: makes a ride with p_seats seats and books the passenger into one.
 -- Returns the new ride id, or -1 taken or cancelled, -2 own request, -3 already left.
 create function public.accept_request(p_request bigint, p_seats int) returns bigint
@@ -223,8 +239,8 @@ begin
   return rid;
 end $$;
 
-revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.accept_request(bigint, int) from public, anon;
-grant execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.accept_request(bigint, int) to authenticated;
+revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.start_trip(bigint), public.accept_request(bigint, int) from public, anon;
+grant execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.start_trip(bigint), public.accept_request(bigint, int) to authenticated;
 
 -- Driver names and cars for everyone (no emails or phones), with their shared trips for the level badge.
 create view public.drivers as

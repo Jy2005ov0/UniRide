@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Base64
 import my.edu.utar.uniride.data.remote.CloudSnapshot
+import my.edu.utar.uniride.data.remote.Live
 import my.edu.utar.uniride.logic.DriverProfile
 import my.edu.utar.uniride.logic.FeedItem
 import my.edu.utar.uniride.logic.Places
@@ -27,7 +28,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 9
+private const val DB_VERSION = 10
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -133,6 +134,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             // ...and everyone's number of shared trips, as Supabase counts it, for the level badge.
             db.execSQL("ALTER TABLE users ADD COLUMN trips INTEGER NOT NULL DEFAULT 0")
         }
+        if (o < 10) {
+            // Version 10: when the driver confirmed that the passengers were picked up (Start trip).
+            db.execSQL("ALTER TABLE rides ADD COLUMN started_ms INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     /** The place stored in columns [at] and [at]+1, or null when the ride has no map spot. */
@@ -228,13 +233,14 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         bookingId = if (bookingIdCol >= 0) c.getLong(bookingIdCol) else 0L,
         pickup = spot(c, c.getString(3), 13),
         dropoff = spot(c, c.getString(4), 15),
-        cancelReason = if (c.isNull(17)) null else c.getString(17)
+        cancelReason = if (c.isNull(17)) null else c.getString(17),
+        startedMs = c.getLong(18)
     )
 
     private val rideCols =
         "r.id, r.driver_id, u.name, r.origin, r.dest, r.depart_ms, r.seats_total, r.seats_left, r.km, r.rate_cents, r.type, " +
             "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id), r.women_only, r.o_lat, r.o_lon, r.d_lat, r.d_lon, " +
-            "r.cancel_reason"
+            "r.cancel_reason, r.started_ms"
 
     fun postRide(
         driverId: Long, origin: String, dest: String, departMs: Long, seats: Int, km: Double,
@@ -374,6 +380,18 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             arrayOf(rideId.toString(), driverId.toString(), (System.currentTimeMillis() + Rules.CANCEL_CUTOFF_MS).toString())) == 1
     }
 
+    /**
+     * The driver confirms the passengers are in the car, from 30 minutes before the ride until 4 hours after.
+     * False when it is not their ride, was cancelled, already started, or it is not that time.
+     */
+    fun startTrip(rideId: Long, driverId: Long): Boolean {
+        val now = System.currentTimeMillis()
+        return writableDatabase.update("rides", ContentValues().apply { put("started_ms", now) },
+            "id = ? AND driver_id = ? AND cancel_reason IS NULL AND started_ms = 0 AND depart_ms <= ? AND depart_ms > ?",
+            arrayOf(rideId.toString(), driverId.toString(), (now + Live.SHARE_FROM_MS).toString(),
+                (now - Live.SHARE_UNTIL_MS).toString())) == 1
+    }
+
     fun myBookings(userId: Long): List<Ride> {
         val c = readableDatabase.rawQuery(
             "SELECT $rideCols, b.id FROM bookings b JOIN rides r ON r.id = b.ride_id " +
@@ -381,7 +399,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             arrayOf(userId.toString())
         )
         val out = ArrayList<Ride>()
-        c.use { while (it.moveToNext()) out.add(rideFrom(it, 18)) }
+        c.use { while (it.moveToNext()) out.add(rideFrom(it, 19)) }
         return out
     }
 
@@ -949,6 +967,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
     private fun ContentValues.putCancel(j: org.json.JSONObject) {
         if (j.has("cancel_reason") && !j.isNull("cancel_reason")) put("cancel_reason", j.getString("cancel_reason"))
         if (j.has("cancelled_ms") && !j.isNull("cancelled_ms")) put("cancelled_ms", j.getLong("cancelled_ms"))
+        if (j.has("started_ms") && !j.isNull("started_ms")) put("started_ms", j.getLong("started_ms"))
     }
 
     fun applyCloud(snap: CloudSnapshot) {

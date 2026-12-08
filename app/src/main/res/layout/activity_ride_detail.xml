@@ -190,6 +190,11 @@
                 android:drawableStart="@drawable/ic_location" android:drawableTint="@color/emerald"
                 android:paddingStart="20dp" android:paddingEnd="20dp"
                 android:text="@string/live_share" android:visibility="gone" />
+            <!-- The driver confirms everyone is in the car; then both maps show the whole route. -->
+            <Button android:id="@+id/btn_start_trip" style="@style/BtnPrimary" android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_check" android:drawableTint="#FFFFFF"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:text="@string/start_trip" android:visibility="gone" />
             <TextView android:id="@+id/live_status"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_location"

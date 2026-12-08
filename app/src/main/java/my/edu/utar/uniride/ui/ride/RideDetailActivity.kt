@@ -54,6 +54,10 @@ class RideDetailActivity : BaseActivity() {
     private var routePts: List<GeoPoint>? = null
     private var sheetDown = false
     private var car: Marker? = null
+    /** The route line and the destination pin, hidden until the trip starts (see [pickupPhase]). */
+    private var routeLine: Polyline? = null
+    private var endPin: Marker? = null
+    private var startPin: GeoPoint? = null
     /** The driver's last spot as the server stamped it, and when this phone first saw that stamp. */
     private var spotStamp = -1L
     private var spotSeenAt = 0L
@@ -136,7 +140,8 @@ class RideDetailActivity : BaseActivity() {
             visibility = View.VISIBLE
         }
 
-        for (id in listOf(R.id.btn_chat, R.id.btn_live)) Fx.pressable(findViewById(id))
+        for (id in listOf(R.id.btn_chat, R.id.btn_live, R.id.btn_start_trip)) Fx.pressable(findViewById(id))
+        findViewById<Button>(R.id.btn_start_trip).setOnClickListener { startTrip() }
         findViewById<Button>(R.id.btn_chat).setOnClickListener {
             startActivity(Intent(this, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_RIDE, ride.id))
         }
@@ -204,6 +209,11 @@ class RideDetailActivity : BaseActivity() {
         findViewById<View>(R.id.btn_chat).visibility = if (account && (booked || mine)) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btn_chat).setText(if (mine) R.string.chat_open_driver else R.string.chat_open)
         refreshLive(account && mine && !cancelled, account && booked && !cancelled)
+        // The driver confirms once that everyone is in the car; then both sides' maps show the whole route.
+        val riders = ride.seatsTotal - ride.seatsLeft
+        findViewById<View>(R.id.btn_start_trip).visibility =
+            if (account && mine && !cancelled && !ride.started && riders > 0 && Live.shareOpen(ride)) View.VISIBLE else View.GONE
+        applyPhase()
         // Report and block are about someone else, so not on your own ride, and not for guests.
         val other = if (account && !mine) View.VISIBLE else View.GONE
         findViewById<View>(R.id.action_report).visibility = other
@@ -299,9 +309,59 @@ class RideDetailActivity : BaseActivity() {
                 car = it
             }
             m.position = at
-            if (first) map.controller.animateTo(at)
+            if (first) { if (pickupPhase()) zoomToRoute() else map.controller.animateTo(at) }
             map.invalidate()
         }
+        // Riders find out that the driver has started the trip, and their map switches to the whole route.
+        if (!ride.started && ride.driverId != uid) Live.started(this, ride.id) { ms ->
+            if (isFinishing || isDestroyed || ms == null || ms <= 0L || ride.started) return@started
+            ride = ride.copy(startedMs = ms)
+            applyPhase()
+            Popup.banner(this, getString(R.string.trip_on_way, ride.dest))
+        }
+    }
+
+    /**
+     * Before the driver confirms the pick-up (from 30 minutes before the ride), the driver and the booked riders
+     * see only the pick-up pin and the driver's car; after it, the whole route with both pins.
+     */
+    private fun pickupPhase(): Boolean {
+        if (ride.cancelled || ride.started || !Live.shareOpen(ride) || Session.isGuest(this)) return false
+        return ride.driverId == uid || db.activeBookingId(ride.id, uid) != 0L
+    }
+
+    /** Shows or hides the route and destination pin for [pickupPhase]; the map only re-fits when that changes. */
+    private fun applyPhase(force: Boolean = false) {
+        val before = pickupPhase()
+        routeLine?.isEnabled = !before
+        endPin?.isEnabled = !before
+        map.invalidate()
+        if (force || before != shownPhase) { shownPhase = before; zoomToRoute() }
+    }
+    private var shownPhase: Boolean? = null
+
+    private fun startTrip() {
+        Popup.show(
+            this, icon = R.drawable.ic_check,
+            title = getString(R.string.start_trip_title),
+            message = getString(R.string.start_trip_message, ride.dest),
+            primary = R.string.start_trip_yes,
+            onPrimary = {
+                val button = findViewById<View>(R.id.btn_start_trip)
+                button.isEnabled = false
+                Store.startTrip(this, ride.id, uid) done@{ code ->
+                    if (isFinishing || isDestroyed) return@done
+                    button.isEnabled = true
+                    when (code) {
+                        0 -> { refreshRide(); Popup.banner(this, getString(R.string.trip_on_way, ride.dest)) }
+                        1 -> refreshRide()
+                        2 -> showError(R.string.err_start_setup)
+                        else -> showError(R.string.err_cloud)
+                    }
+                }
+            },
+            secondary = R.string.cancel
+        )
     }
 
     /** "just now", "40 s ago", "2 min ago". */
@@ -624,6 +684,7 @@ class RideDetailActivity : BaseActivity() {
     private fun drawRoute(a: Place, b: Place, res: RouteResult) {
         val pts = res.points.map { GeoPoint(it[0], it[1]) }
         val line = Polyline()
+        routeLine = line
         line.setPoints(pts)
         line.outlinePaint.color = getColor(R.color.emerald)
         line.outlinePaint.strokeWidth = 12f
@@ -638,12 +699,24 @@ class RideDetailActivity : BaseActivity() {
             m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
             m.setOnMarkerClickListener { _, _ -> true }  // no info bubble: the names are below the map
             map.overlays.add(m)
+            if (p === b) endPin = m else startPin = m.position
         }
         routePts = pts
-        zoomToRoute()
+        applyPhase(force = true)
     }
 
+    /** Fits the map to the route, or before the pick-up to the pick-up pin and the driver's car. */
     private fun zoomToRoute() {
+        val start = startPin
+        if (pickupPhase() && start != null) {
+            val near = listOfNotNull(start, car?.position)
+            map.post {
+                if (near.size > 1) map.zoomToBoundingBox(BoundingBox.fromGeoPoints(near), true, 120)
+                else { map.controller.setZoom(17.0); map.controller.setCenter(start) }
+                map.invalidate()
+            }
+            return
+        }
         val pts = routePts ?: return
         map.post {
             map.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts), true, 80)

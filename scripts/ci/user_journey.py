@@ -1153,6 +1153,12 @@ def chat_and_live():
         tap(id="btn_cancel_ride", wait=2)
         check("20 minutes before, the driver cannot cancel the ride", has_text("Too late to cancel"))
         tap(id="popup_primary", wait=1)
+        # Once everyone is in the car, the driver starts the trip and the map switches to the whole route.
+        check("before the pick-up, the driver has a Start trip button", find(dump(), id="btn_start_trip") is not None)
+        tap(id="btn_start_trip", wait=2)
+        check("Start trip asks if everyone is in the car", has_text("Is everyone in the car?"))
+        tap(id="popup_primary", wait=3)
+        check("after starting, the Start trip button is gone", find(dump(), id="btn_start_trip") is None)
         tap(id="btn_live", wait=3)
         check("Stop sharing stops it", read("btn_live") == "Share my live location", str(read("btn_live")))
         time.sleep(2)

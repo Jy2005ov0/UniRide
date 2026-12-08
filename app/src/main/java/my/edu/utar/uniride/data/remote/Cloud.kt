@@ -246,6 +246,15 @@ object Cloud {
     }
 
     /** The driver cancels the whole ride with a reason (cancel_ride). */
+    /** The driver confirms the passengers are in the car (supabase/add_start_trip.sql). */
+    fun startTrip(ctx: Context, rideId: Long): Boolean =
+        call("POST", "/rest/v1/rpc/start_trip", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toBoolean()
+
+    /** When the ride's trip started, 0 if not yet. */
+    fun startedMs(ctx: Context, rideId: Long): Long =
+        list(call("GET", "/rest/v1/rides?select=started_ms&id=eq.$rideId", token = mustToken(ctx))).firstOrNull()
+            ?.let { if (it.isNull("started_ms")) 0L else it.getLong("started_ms") } ?: 0L
+
     fun cancelRide(ctx: Context, rideId: Long, reason: String): Boolean =
         call("POST", "/rest/v1/rpc/cancel_ride", JSONObject().put("p_ride", rideId).put("p_reason", reason), mustToken(ctx))
             .trim().toBoolean()

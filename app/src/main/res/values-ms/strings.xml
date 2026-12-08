@@ -438,6 +438,12 @@
     <string name="live_notify_off">Lokasi dimatikan pada telefon ini. Hidupkan untuk berkongsi lokasi anda.</string>
     <string name="live_finding">Telefon anda belum menemui lokasi anda, jadi penumpang belum nampak anda. Hidupkan Lokasi (GPS) dalam tetapan pantas, dan bergerak dekat tingkap atau ke luar.</string>
     <string name="live_send_failed">Lokasi anda tidak dapat dihantar. Periksa sambungan internet anda; aplikasi akan terus mencuba.</string>
+    <string name="start_trip">Penumpang sudah naik · Mula perjalanan</string>
+    <string name="start_trip_title">Semua sudah dalam kereta?</string>
+    <string name="start_trip_message">Peta semua orang akan bertukar daripada tempat ambil kepada laluan ke %1$s.</string>
+    <string name="start_trip_yes">Mula perjalanan</string>
+    <string name="trip_on_way">Dalam perjalanan ke %1$s</string>
+    <string name="err_start_setup">Fungsi mula perjalanan belum dihidupkan dalam pangkalan data dalam talian.</string>
     <string name="live_stop">Berhenti</string>
 
     <!-- Me tab -->

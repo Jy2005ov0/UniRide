@@ -108,6 +108,11 @@ long ago it was updated. If the driver's phone cannot find where it is yet (loca
 GPS indoors) or cannot send it, the driver's ride page says so. Sharing stops when the driver taps *Stop*,
 logs out, or 4 hours after the ride leaves.
 
+Before the pick-up, the ride's map shows the driver and the booked riders only the pick-up pin and the
+driver's car, so riders can watch the car come to them. Once everyone is in, the driver taps *Passengers
+picked up · Start trip*, and everyone's map switches to the whole route with the pick-up and destination
+pins, with the car still moving along it.
+
 ### 6. After the ride
 
 | Rate the driver | My Trips | Impact |
@@ -237,7 +242,8 @@ instead, for example to test without touching our data:
    If it was made before rides could be cancelled with a reason, also run
    [`supabase/add_emergency_cancel.sql`](supabase/add_emergency_cancel.sql). If it was made before students
    could add places, also run [`supabase/add_shared_places.sql`](supabase/add_shared_places.sql). If it was
-   made before the 30-minute cancel rule, also run [`supabase/add_cancel_cutoff.sql`](supabase/add_cancel_cutoff.sql).
+   made before the 30-minute cancel rule, also run [`supabase/add_cancel_cutoff.sql`](supabase/add_cancel_cutoff.sql), and if
+   it was made before *Start trip*, [`supabase/add_start_trip.sql`](supabase/add_start_trip.sql).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 

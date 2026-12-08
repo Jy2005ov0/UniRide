@@ -73,7 +73,7 @@ pid = adb("shell", "pidof", PKG).strip()
 check("new app starts after the update", bool(pid))
 new = pull_db("new.db")
 v_new = new.execute("PRAGMA user_version").fetchone()[0]
-check("database upgraded to version 9", v_new == 9, str(v_new))
+check("database upgraded to version 10", v_new == 10, str(v_new))
 for t, n in before.items():
     keep = n - far.get(t, 0)
     check(f"{t} kept after the update ({keep} of {n})", count(new, t) >= keep, str(count(new, t)))
@@ -89,6 +89,7 @@ check("rides and requests got the map spot columns",
 check("chat and live location tables exist", {"messages", "ride_locations"} <= tables, str(tables))
 check("rides and bookings got the cancel reason columns",
       {"cancel_reason", "cancelled_ms"} <= cols(new, "rides") and {"cancel_reason", "cancelled_ms"} <= cols(new, "bookings"))
+check("rides got the trip start column", "started_ms" in cols(new, "rides"))
 low = new.execute("SELECT COUNT(*) FROM rides WHERE rate_cents < 100").fetchone()[0]
 check("old rides are repriced: every seat is at least RM1.00", low == 0, f"{low} rides below RM1.00")
 check("schema is sound", new.execute("PRAGMA integrity_check").fetchone()[0] == "ok")
