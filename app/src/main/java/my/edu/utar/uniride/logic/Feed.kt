@@ -14,7 +14,6 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import my.edu.utar.uniride.R
 import my.edu.utar.uniride.data.local.Db
@@ -22,6 +21,7 @@ import my.edu.utar.uniride.data.local.Session
 import my.edu.utar.uniride.service.Reminders
 import my.edu.utar.uniride.ui.ride.RideDetailActivity
 import my.edu.utar.uniride.ui.widget.Popup
+import my.edu.utar.uniride.ui.widget.SheetScrollView
 import my.edu.utar.uniride.util.Fx
 import my.edu.utar.uniride.util.dp
 
@@ -132,22 +132,21 @@ object Feed {
             tag = "feed_empty"
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = activity.dp(16) })
 
-        val scroll = ScrollView(activity).apply {
+        val scroll = SheetScrollView(activity).apply {
             setBackgroundResource(R.drawable.bg_sheet)
             addView(body)
             tag = "feed_sheet"
         }
+        Popup.dragToClose(activity, dialog, scroll)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(scroll)
         dialog.setOnDismissListener { onClosed() }
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            val maxH = (activity.resources.displayMetrics.heightPixels * 0.8).toInt()
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setGravity(Gravity.BOTTOM)
             setDimAmount(0.45f)
             addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            scroll.post { if (scroll.height > maxH) setLayout(ViewGroup.LayoutParams.MATCH_PARENT, maxH) }
         }
         dialog.show()
         scroll.translationY = activity.dp(300).toFloat()

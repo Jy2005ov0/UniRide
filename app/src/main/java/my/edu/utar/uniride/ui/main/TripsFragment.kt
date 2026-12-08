@@ -29,6 +29,7 @@ import my.edu.utar.uniride.util.dp
 class TripsFragment : Fragment(), Refreshable {
 
     private lateinit var list: ListView
+    private lateinit var requestsBox: LinearLayout
     private lateinit var empty: TextView
     private lateinit var segUp: TextView
     private lateinit var segPast: TextView
@@ -37,6 +38,14 @@ class TripsFragment : Fragment(), Refreshable {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
         val v = inflater.inflate(R.layout.fragment_trips, container, false)
         list = v.findViewById(R.id.list)
+        // The open requests scroll with the trips (as the list's header), so many of them never push
+        // the trips off the screen.
+        requestsBox = v.findViewById(R.id.requests_box)
+        (requestsBox.parent as ViewGroup).removeView(requestsBox)
+        requestsBox.layoutParams = android.widget.AbsListView.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        requestsBox.setPadding(requireContext().dp(20), requireContext().dp(4), requireContext().dp(20), 0)
+        list.addHeaderView(requestsBox, null, false)
         empty = v.findViewById(R.id.empty)
         segUp = v.findViewById(R.id.seg_up)
         segPast = v.findViewById(R.id.seg_past)
@@ -84,7 +93,8 @@ class TripsFragment : Fragment(), Refreshable {
 
     /** "Waiting for a driver" cards for the user's open ride requests, each with Cancel request. */
     private fun showRequests(items: List<RideRequest>) {
-        val box = view?.findViewById<LinearLayout>(R.id.requests_box) ?: return
+        if (!::requestsBox.isInitialized) return
+        val box = requestsBox
         box.removeAllViews()
         box.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
         val ctx = activity

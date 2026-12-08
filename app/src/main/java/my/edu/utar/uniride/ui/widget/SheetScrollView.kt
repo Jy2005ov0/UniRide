@@ -10,7 +10,7 @@ import kotlin.math.abs
 /**
  * A scrolling sheet that can also be dragged up and down as a whole. A downward drag when its content is
  * scrolled to the top, or any vertical drag while it is slid down, moves the sheet instead of scrolling it,
- * even when the finger starts on a button. It is never taller than [MAX_PART] of the space it sits in,
+ * even when the finger starts on a button. It is never taller than [maxPart] of the space it sits in,
  * so some of the map above it always shows.
  */
 class SheetScrollView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : ScrollView(ctx, attrs) {
@@ -21,11 +21,13 @@ class SheetScrollView @JvmOverloads constructor(ctx: Context, attrs: AttributeSe
     var onDrag: (dy: Float) -> Unit = {}
     /** The finger lifted after a drag of [dy] pixels. */
     var onRelease: (dy: Float) -> Unit = {}
+    /** The most of the space it sits in that it takes. */
+    var maxPart = 0.68f
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val mode = MeasureSpec.getMode(heightSpec)
         val spec = if (mode == MeasureSpec.UNSPECIFIED) heightSpec
-        else MeasureSpec.makeMeasureSpec((MeasureSpec.getSize(heightSpec) * MAX_PART).toInt(), MeasureSpec.AT_MOST)
+        else MeasureSpec.makeMeasureSpec((MeasureSpec.getSize(heightSpec) * maxPart).toInt(), MeasureSpec.AT_MOST)
         super.onMeasure(widthSpec, spec)
     }
 
@@ -59,9 +61,5 @@ class SheetScrollView @JvmOverloads constructor(ctx: Context, attrs: AttributeSe
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { dragging = false; onRelease(dy) }
         }
         return true
-    }
-
-    private companion object {
-        const val MAX_PART = 0.68f
     }
 }

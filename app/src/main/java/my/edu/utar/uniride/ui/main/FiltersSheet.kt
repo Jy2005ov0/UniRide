@@ -13,13 +13,14 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.Button
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import my.edu.utar.uniride.R
 import my.edu.utar.uniride.logic.Filters
 import my.edu.utar.uniride.logic.Rules
+import my.edu.utar.uniride.ui.widget.Popup
+import my.edu.utar.uniride.ui.widget.SheetScrollView
 import my.edu.utar.uniride.util.Fx
 import my.edu.utar.uniride.util.dp
 
@@ -43,10 +44,11 @@ class FiltersSheet(
 
     fun show() {
         build()
-        val scroll = ScrollView(activity).apply {
+        val scroll = SheetScrollView(activity).apply {
             setBackgroundResource(R.drawable.bg_sheet)
             addView(body)
         }
+        Popup.dragToClose(activity, dialog, scroll)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(scroll)
         dialog.window?.apply {
