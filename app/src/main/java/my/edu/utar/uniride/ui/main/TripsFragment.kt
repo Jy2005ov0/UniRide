@@ -44,7 +44,8 @@ class TripsFragment : Fragment(), Refreshable {
         (requestsBox.parent as ViewGroup).removeView(requestsBox)
         requestsBox.layoutParams = android.widget.AbsListView.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        requestsBox.setPadding(requireContext().dp(20), requireContext().dp(4), requireContext().dp(20), 0)
+        val c = inflater.context
+        requestsBox.setPadding(c.dp(20), c.dp(4), c.dp(20), 0)
         list.addHeaderView(requestsBox, null, false)
         empty = v.findViewById(R.id.empty)
         segUp = v.findViewById(R.id.seg_up)
