@@ -114,6 +114,7 @@
                         android:gravity="center_vertical">
                         <TextView android:id="@+id/driver"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:maxWidth="120dp" android:maxLines="1" android:ellipsize="end"
                             android:fontFamily="@font/jakarta_bold" android:textColor="@color/ink" android:textSize="15sp" />
                         <TextView
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -121,6 +122,10 @@
                             android:fontFamily="@font/jakarta_bold" android:paddingStart="7dp" android:paddingEnd="7dp"
                             android:paddingTop="2dp" android:paddingBottom="2dp"
                             android:text="@string/verified_short" android:textColor="@color/emerald_dark" android:textSize="11sp" />
+                        <!-- The driver's level: Bronze, Silver, Gold or Platinum (Levels.badge) -->
+                        <TextView android:id="@+id/driver_level"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp" />
                     </LinearLayout>
                     <TextView android:id="@+id/driver_rating"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"

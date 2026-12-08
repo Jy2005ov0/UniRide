@@ -148,6 +148,7 @@ class RideDetailActivity : BaseActivity() {
             R.drawable.bg_seat_on, R.drawable.bg_seat_off, wDp = 28, hDp = 8)
         val rating = Fx.stars(ride)
         val count = db.ridesBy(ride.driverId).let { resources.getQuantityString(R.plurals.rides_given, it, it) }
+        Levels.badge(findViewById(R.id.driver_level), Levels.of(db, ride.driverId))
         findViewById<TextView>(R.id.driver_rating).text =
             listOf(rating, count, getString(R.string.see_reviews)).filter { it.isNotEmpty() }.joinToString(" · ")
 

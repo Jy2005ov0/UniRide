@@ -142,7 +142,42 @@ class MeFragment : Fragment(), Refreshable {
             })
     }
 
-    /** Avatar, name, email and the verified badge (or "Browsing as a guest"). */
+    /** The four levels, which one the user is on and how many trips to the next. */
+    private fun showLevels(trips: Int) {
+        val a = activity
+        val box = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, a.dp(12), 0, 0)
+        }
+        val now = Level.of(trips)
+        for (level in Level.entries) {
+            val row = LinearLayout(a).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(a.dp(12), a.dp(8), a.dp(12), a.dp(8))
+                if (level == now) setBackgroundResource(R.drawable.bg_chip_off)
+            }
+            row.addView(TextView(a).apply { Levels.badge(this, level, big = true) },
+                LinearLayout.LayoutParams(a.dp(110), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(TextView(a).apply {
+                text = if (level.from == 0) getString(R.string.level_start)
+                       else resources.getQuantityString(R.plurals.level_from, level.from, level.from)
+                textSize = 13f
+                setTextColor(a.getColor(if (level == now) R.color.ink else R.color.text_secondary))
+                if (level == now) typeface = resources.getFont(R.font.jakarta_bold)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = a.dp(10) })
+            box.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = a.dp(4)
+            })
+        }
+        Popup.show(a, icon = R.drawable.ic_level,
+            title = getString(R.string.level_title, getString(now.title)),
+            message = resources.getQuantityString(R.plurals.level_trips, trips, trips) + " · " +
+                Levels.progressText(a, trips) + "\n\n" + Levels.howText(a),
+            primary = R.string.close, content = box)
+    }
+
+    /** Avatar, name, email, level badge and the verified badge (or "Browsing as a guest"). */
     private fun hero(user: User?): View {
         val a = activity
         val card = LinearLayout(a).apply {
@@ -162,14 +197,28 @@ class MeFragment : Fragment(), Refreshable {
         }
         card.addView(avatar, LinearLayout.LayoutParams(a.dp(60), a.dp(60)))
         val info = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        info.addView(TextView(a).apply {
+        // The name, with the level badge beside it.
+        val nameRow = LinearLayout(a).apply { gravity = Gravity.CENTER_VERTICAL }
+        nameRow.addView(TextView(a).apply {
             id = R.id.profile_name
             text = user?.name ?: getString(R.string.guest_profile)
             textSize = 19f
             typeface = resources.getFont(R.font.jakarta_extrabold)
             setTextColor(a.getColor(R.color.ink))
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxWidth = a.dp(160)   // leaves room for the badge beside a long name
         })
+        info.addView(nameRow)
         if (user != null) {
+            val db = Db(a)
+            val trips = Levels.trips(db, user.id)
+            nameRow.addView(TextView(a).apply {
+                id = R.id.me_level
+                Levels.badge(this, Level.of(trips), big = true)
+                Fx.pressable(this)
+                setOnClickListener { showLevels(trips) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = a.dp(8) })
             info.addView(TextView(a).apply {
                 id = R.id.profile_email
                 text = user.email

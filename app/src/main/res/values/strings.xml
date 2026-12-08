@@ -498,4 +498,27 @@
         <item quantity="one">Your passenger will be told it is cancelled (%2$s).</item>
         <item quantity="other">Your %1$d passengers will be told it is cancelled (%2$s).</item>
     </plurals>
+
+    <!-- level badge beside a name -->
+    <string name="level_bronze">Bronze</string>
+    <string name="level_silver">Silver</string>
+    <string name="level_gold">Gold</string>
+    <string name="level_platinum">Platinum</string>
+    <string name="level_desc">%1$s level</string>
+    <string name="level_title">You are %1$s</string>
+    <string name="level_top">You reached the top level</string>
+    <string name="level_start">Where everyone starts</string>
+    <string name="level_how">A trip counts once the ride has left: a ride you took, or a ride you drove with at least one passenger. Silver at %1$d trips, Gold at %2$d, Platinum at %3$d.</string>
+    <plurals name="level_next">
+        <item quantity="one">%1$d more trip to %2$s</item>
+        <item quantity="other">%1$d more trips to %2$s</item>
+    </plurals>
+    <plurals name="level_trips">
+        <item quantity="one">%1$d shared trip</item>
+        <item quantity="other">%1$d shared trips</item>
+    </plurals>
+    <plurals name="level_from">
+        <item quantity="one">From %1$d trip</item>
+        <item quantity="other">From %1$d trips</item>
+    </plurals>
 </resources>

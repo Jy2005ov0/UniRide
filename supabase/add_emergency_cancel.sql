@@ -1,4 +1,5 @@
--- UniRide: drivers and passengers can cancel with a reason (for example an emergency).
+-- UniRide: drivers and passengers can cancel with a reason (for example an emergency),
+-- and everyone's number of shared trips for the level badge (Bronze, Silver, Gold, Platinum).
 -- For a project set up before this change. Run once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- It is safe to run again. (schema.sql already includes all of this.)
 --
@@ -96,5 +97,18 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.rides where id = p_ride and driver_id = auth.uid() and cancel_reason is null
                  and public.now_ms() between depart_ms - 30 * 60000 and depart_ms + 4 * 3600000)
 $$;
+
+-- 7. Everyone's shared trips, for the level badge beside their name.
+create or replace view public.drivers as
+  select p.id, p.name, p.car_model, p.car_colour, p.car_plate,
+         -- Shared trips, for the level badge (Bronze, Silver 5, Gold 15, Platinum 30): rides they took and rides
+         -- they drove with at least one passenger, once the ride has left and was not cancelled.
+         ((select count(*) from public.rides r
+            where r.driver_id = p.id and r.cancel_reason is null and r.depart_ms < public.now_ms()
+              and exists (select 1 from public.bookings b where b.ride_id = r.id and b.status = 'BOOKED'))
+        + (select count(*) from public.bookings b join public.rides r on r.id = b.ride_id
+            where b.user_id = p.id and b.status = 'BOOKED' and r.cancel_reason is null and r.depart_ms < public.now_ms()))::int as trips
+    from public.profiles p;
+grant select on public.drivers to anon, authenticated;
 
 notify pgrst, 'reload schema';

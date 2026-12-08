@@ -269,6 +269,9 @@ def clean_up():
 
 def emergency_cancel(rider, driver, other, ride):
     """Cancelling with a reason (add_emergency_cancel.sql), on the test driver's own ride only."""
+    s, j = call("GET", "/rest/v1/drivers?select=id,trips")
+    check("driver list has each user's trip count for the level badge", s == 200 and all(isinstance(d.get("trips"), int) for d in j),
+          f"HTTP {s}: {str(j)[:200]}")
     s, j = call("GET", "/rest/v1/rides?select=cancel_reason&limit=1")
     if not check("rides have the cancel columns (add_emergency_cancel.sql)", s == 200, f"HTTP {s}: {str(j)[:200]}"):
         print("      -> run supabase/add_emergency_cancel.sql in the Supabase SQL Editor")

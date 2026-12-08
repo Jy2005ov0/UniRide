@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Level badge icon: a shield with a star cut out of it. Tinted per level in code. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M12,2 L20,5 L20,11 C20,16.2 16.6,20.2 12,22 C7.4,20.2 4,16.2 4,11 L4,5 Z
+            M12.00,6.60 L13.18,9.78 L16.57,9.92 L13.90,12.02 L14.82,15.28 L12.00,13.40 L9.18,15.28 L10.10,12.02 L7.43,9.92 L10.82,9.78 Z" />
+</vector>

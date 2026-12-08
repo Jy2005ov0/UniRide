@@ -21,4 +21,5 @@
     <item name="time_hour" type="id" />
     <item name="time_minute" type="id" />
     <item name="time_ampm" type="id" />
+    <item name="me_level" type="id" />
 </resources>

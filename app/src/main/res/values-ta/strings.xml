@@ -494,4 +494,27 @@
         <item quantity="one">உங்கள் பயணிக்கு ரத்து பற்றித் தெரிவிக்கப்படும் (%2$s).</item>
         <item quantity="other">உங்கள் %1$d பயணிகளுக்கு ரத்து பற்றித் தெரிவிக்கப்படும் (%2$s).</item>
     </plurals>
+
+    <!-- level badge beside a name -->
+    <string name="level_bronze">வெண்கலம்</string>
+    <string name="level_silver">வெள்ளி</string>
+    <string name="level_gold">தங்கம்</string>
+    <string name="level_platinum">பிளாட்டினம்</string>
+    <string name="level_desc">%1$s நிலை</string>
+    <string name="level_title">நீங்கள் %1$s நிலையில்</string>
+    <string name="level_top">நீங்கள் உச்ச நிலையை அடைந்தீர்கள்</string>
+    <string name="level_start">அனைவரும் இங்கிருந்து தொடங்குவார்கள்</string>
+    <string name="level_how">பயணம் புறப்பட்ட பிறகு கணக்கிடப்படும்: நீங்கள் சென்ற பயணம், அல்லது குறைந்தது ஒரு பயணியுடன் நீங்கள் ஓட்டிய பயணம். %1$d பயணங்களில் வெள்ளி, %2$d இல் தங்கம், %3$d இல் பிளாட்டினம்.</string>
+    <plurals name="level_next">
+        <item quantity="one">இன்னும் %1$d பயணத்தில் %2$s</item>
+        <item quantity="other">இன்னும் %1$d பயணங்களில் %2$s</item>
+    </plurals>
+    <plurals name="level_trips">
+        <item quantity="one">%1$d பகிர்ந்த பயணம்</item>
+        <item quantity="other">%1$d பகிர்ந்த பயணங்கள்</item>
+    </plurals>
+    <plurals name="level_from">
+        <item quantity="one">%1$d பயணத்திலிருந்து</item>
+        <item quantity="other">%1$d பயணங்களிலிருந்து</item>
+    </plurals>
 </resources>

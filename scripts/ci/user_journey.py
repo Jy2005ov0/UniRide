@@ -477,6 +477,7 @@ def journey():
     check("tapping a ride opens its details", top() == ".RideDetailActivity")
     before = seats_left()
     check("ride shows seats left", before is not None, str(get_text("seats")))
+    check("the driver's level badge is beside the name", find(dump(), id="driver_level") is not None)
     # The details sheet slides down to show the map, and back up.
     h0 = find(dump(), id="sheet_handle")
     if h0:
@@ -681,7 +682,18 @@ def journey():
     check("the avatar opens the Me tab", has_text("journey@1utar.my") and has_text("Verified UTAR student"))
     check("Me shows rides shared, rating and CO2 saved", has_text("Rides shared") and has_text("My rating") and has_text("CO₂ saved"))
     check("Me has the account section", has_text("MY ACCOUNT") and has_text("My reviews"))
+    # Everyone starts at Bronze; the badge sits beside the name and explains the levels.
+    lvl = find(dump(), id="me_level")
+    check("the level badge is beside the name", lvl is not None and lvl["text"] in ("Bronze", "Silver", "Gold", "Platinum"),
+          str(lvl and lvl["text"]))
     shot("j-me")
+    if lvl:
+        tap_xy(*centre(lvl))
+        time.sleep(2)
+        check("the badge shows all four levels", has_text("Bronze") and has_text("Silver") and has_text("Gold")
+              and has_text("Platinum") and has_text("From 30 trips"))
+        shot("j-levels")
+        tap(id="popup_primary", wait=1)
     check("Me lists the settings and Log out", seen_below("Ride reminders") and seen_below("How UniRide works") and seen_below("Log out"))
     tap(id="me_how", wait=3)
     shot("j-how")

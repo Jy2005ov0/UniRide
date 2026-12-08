@@ -481,4 +481,24 @@
     <plurals name="cancel_ride_riders">
         <item quantity="other">%1$d 位乘客会收到取消通知（%2$s）。</item>
     </plurals>
+
+    <!-- level badge beside a name -->
+    <string name="level_bronze">青铜</string>
+    <string name="level_silver">白银</string>
+    <string name="level_gold">黄金</string>
+    <string name="level_platinum">铂金</string>
+    <string name="level_desc">%1$s等级</string>
+    <string name="level_title">你的等级：%1$s</string>
+    <string name="level_top">你已达到最高等级</string>
+    <string name="level_start">所有人的起点</string>
+    <string name="level_how">行程出发后才计数：你搭乘的行程，或你驾驶且至少有一位乘客的行程。%1$d 趟升白银，%2$d 趟升黄金，%3$d 趟升铂金。</string>
+    <plurals name="level_next">
+        <item quantity="other">再 %1$d 趟升到%2$s</item>
+    </plurals>
+    <plurals name="level_trips">
+        <item quantity="other">已共享 %1$d 趟</item>
+    </plurals>
+    <plurals name="level_from">
+        <item quantity="other">%1$d 趟起</item>
+    </plurals>
 </resources>

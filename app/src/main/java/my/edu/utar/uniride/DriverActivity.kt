@@ -30,6 +30,7 @@ class DriverActivity : BaseActivity() {
 
         Fx.avatar(findViewById(R.id.avatar), name)
         findViewById<TextView>(R.id.name).text = name
+        Levels.badge(findViewById(R.id.level), Levels.of(db, id), big = true)
         val car = db.getCar(id)
         if (car.isSet) findViewById<TextView>(R.id.car).apply {
             text = car.describe()

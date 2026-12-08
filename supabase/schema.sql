@@ -111,10 +111,8 @@ create table public.requests (
 );
 create index on public.requests(status, depart_ms);
 
--- What everyone may see of other users: their name and car (never email, phone or emergency contact).
-create view public.drivers as
-  select id, name, car_model, car_colour, car_plate from public.profiles;
-grant select on public.drivers to anon, authenticated;
+-- What everyone may see of other users (name, car and trip count, never email, phone or emergency
+-- contact) is the view public.drivers, made below once the trip counting functions exist.
 
 -- ---------- sign-up ----------
 
@@ -227,6 +225,19 @@ end $$;
 
 revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.accept_request(bigint, int) from public, anon;
 grant execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.accept_request(bigint, int) to authenticated;
+
+-- Driver names and cars for everyone (no emails or phones), with their shared trips for the level badge.
+create view public.drivers as
+  select p.id, p.name, p.car_model, p.car_colour, p.car_plate,
+         -- Shared trips, for the level badge (Bronze, Silver 5, Gold 15, Platinum 30): rides they took and rides
+         -- they drove with at least one passenger, once the ride has left and was not cancelled.
+         ((select count(*) from public.rides r
+            where r.driver_id = p.id and r.cancel_reason is null and r.depart_ms < public.now_ms()
+              and exists (select 1 from public.bookings b where b.ride_id = r.id and b.status = 'BOOKED'))
+        + (select count(*) from public.bookings b join public.rides r on r.id = b.ride_id
+            where b.user_id = p.id and b.status = 'BOOKED' and r.cancel_reason is null and r.depart_ms < public.now_ms()))::int as trips
+    from public.profiles p;
+grant select on public.drivers to anon, authenticated;
 
 -- A user can delete their own account; everything they made goes with it (on delete cascade).
 create function public.delete_my_account() returns boolean

@@ -108,11 +108,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             )
         }
         if (o < 9) {
-            // Version 9: a driver can cancel a ride and a passenger a seat, saying why (e.g. an emergency).
+            // Version 9: a driver can cancel a ride and a passenger a seat, saying why (e.g. an emergency)...
             for (t in listOf("rides", "bookings")) {
                 db.execSQL("ALTER TABLE $t ADD COLUMN cancel_reason TEXT")
                 db.execSQL("ALTER TABLE $t ADD COLUMN cancelled_ms INTEGER NOT NULL DEFAULT 0")
             }
+            // ...and everyone's number of shared trips, as Supabase counts it, for the level badge.
+            db.execSQL("ALTER TABLE users ADD COLUMN trips INTEGER NOT NULL DEFAULT 0")
         }
     }
 
@@ -487,6 +489,29 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         } finally {
             db.endTransaction()
         }
+    }
+
+    /**
+     * Trips this user shared that this phone knows of: rides they took, and rides they drove with at least
+     * one passenger, once the ride has left and was not cancelled. Used for the level badge.
+     */
+    fun sharedTripCount(uid: Long): Int {
+        val now = System.currentTimeMillis().toString()
+        val id = uid.toString()
+        val c = readableDatabase.rawQuery(
+            "SELECT (SELECT COUNT(*) FROM rides r WHERE r.driver_id = ? AND r.cancel_reason IS NULL AND r.depart_ms < ? " +
+                "AND EXISTS (SELECT 1 FROM bookings b WHERE b.ride_id = r.id AND b.status = 'BOOKED')) + " +
+                "(SELECT COUNT(*) FROM bookings b JOIN rides r ON r.id = b.ride_id WHERE b.user_id = ? AND b.status = 'BOOKED' " +
+                "AND r.cancel_reason IS NULL AND r.depart_ms < ?)",
+            arrayOf(id, now, id, now)
+        )
+        return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
+    }
+
+    /** The trip count Supabase sent for this user (it can see everyone's bookings; this phone cannot). */
+    fun knownTrips(uid: Long): Int {
+        val c = readableDatabase.rawQuery("SELECT trips FROM users WHERE id = ?", arrayOf(uid.toString()))
+        return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
     }
 
     /** How many rides this driver has posted (not counting ones they cancelled). */
@@ -925,6 +950,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             for (d in snap.drivers) {
                 db.update("users", ContentValues().apply {
                     for (k in listOf("car_model", "car_colour", "car_plate")) put(k, d.optString(k))
+                    if (d.has("trips") && !d.isNull("trips")) put("trips", d.getInt("trips"))
                 }, "id = ?", arrayOf(uid(d.getString("id")).toString()))
             }
             for (t in listOf("requests", "bookings", "ratings", "reports", "blocks", "rides")) db.delete(t, null, null)

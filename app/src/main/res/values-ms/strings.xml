@@ -481,4 +481,24 @@
     <plurals name="cancel_ride_riders">
         <item quantity="other">%1$d penumpang anda akan dimaklumkan ia dibatalkan (%2$s).</item>
     </plurals>
+
+    <!-- level badge beside a name -->
+    <string name="level_bronze">Gangsa</string>
+    <string name="level_silver">Perak</string>
+    <string name="level_gold">Emas</string>
+    <string name="level_platinum">Platinum</string>
+    <string name="level_desc">Tahap %1$s</string>
+    <string name="level_title">Anda di tahap %1$s</string>
+    <string name="level_top">Anda sudah di tahap tertinggi</string>
+    <string name="level_start">Semua orang bermula di sini</string>
+    <string name="level_how">Perjalanan dikira selepas ia bertolak: perjalanan yang anda naiki, atau yang anda pandu dengan sekurang-kurangnya seorang penumpang. Perak pada %1$d perjalanan, Emas pada %2$d, Platinum pada %3$d.</string>
+    <plurals name="level_next">
+        <item quantity="other">%1$d perjalanan lagi ke %2$s</item>
+    </plurals>
+    <plurals name="level_trips">
+        <item quantity="other">%1$d perjalanan dikongsi</item>
+    </plurals>
+    <plurals name="level_from">
+        <item quantity="other">Dari %1$d perjalanan</item>
+    </plurals>
 </resources>
