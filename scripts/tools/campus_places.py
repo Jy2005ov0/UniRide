@@ -5,13 +5,16 @@ with their coordinates, and tries a few searches the way the app does. Used to f
 Run by .github/workflows/campus-places.yml (the map servers are reachable from GitHub, not from every computer).
 """
 import json
+import os
+import subprocess
 import sys
 import time
 import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "UniRide/1.3 (student carpool app; campus place list)"}
-LAT, LON, RADIUS = 4.3382, 101.1390, 4000
+LAT, LON = 4.3382, 101.1390
+RADIUS = int(os.environ.get("RADIUS", "4000"))   # metres around UTAR
 
 
 def get(url, data=None):
@@ -43,6 +46,33 @@ for server in ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/
 else:
     sys.exit(1)
 
+def overture():
+    """Named places from Overture Maps (open data from Meta, Microsoft, Amazon and others), in the same area."""
+    try:
+        rel = subprocess.run(["aws", "s3", "ls", "--no-sign-request", "--region", "us-west-2",
+                              "s3://overturemaps-us-west-2/release/"], capture_output=True, text=True, timeout=120).stdout
+        release = sorted(l.split()[-1].strip("/") for l in rel.splitlines() if l.strip().startswith("PRE"))[-1]
+        import duckdb
+        d = RADIUS / 111000
+        con = duckdb.connect()
+        con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+        q = f"""
+            SELECT names.primary AS name, ST_Y(geometry) AS lat, ST_X(geometry) AS lon,
+                   categories.primary AS kind, confidence
+            FROM read_parquet('s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*', hive_partitioning=1)
+            WHERE bbox.xmin BETWEEN {LON - d} AND {LON + d} AND bbox.ymin BETWEEN {LAT - d} AND {LAT + d}
+              AND names.primary IS NOT NULL"""
+        con.execute("INSTALL spatial; LOAD spatial;")
+        rows = con.execute(q).fetchall()
+    except Exception as e:
+        print("overture failed:", e, file=sys.stderr)
+        return
+    rows.sort(key=lambda r: r[0].lower())
+    print(f"=== {len(rows)} Overture places (release {release})")
+    for name, lat, lon, kind, conf in rows:
+        print(f"OVERTURE\t{name}\t{round(lat, 5)}\t{round(lon, 5)}\t{kind or ''}\t{round(conf or 0, 2)}")
+
+
 rows = []
 for el in res["elements"]:
     c = el.get("center") or el
@@ -55,6 +85,8 @@ rows.sort(key=lambda r: r[0].lower())
 print(f"=== {len(rows)} named places within {RADIUS} m of UTAR Kampar")
 for r in rows:
     print("PLACE\t" + "\t".join(str(x) for x in r))
+
+overture()
 
 print("=== searches")
 for q in ["UTAR Block B", "Block B UTAR Kampar", "Unisuites", "UniSuites Kampar", "Westlake Kampar", "Kampar Putra",

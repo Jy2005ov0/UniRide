@@ -4,11 +4,18 @@ name: Campus places (map data)
 # app's list of campus spots (Places.all) accurate. Run by hand only.
 on:
   workflow_dispatch:
+    inputs:
+      radius:
+        description: Metres around UTAR to list
+        default: "4000"
 
 jobs:
   places:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - run: pip install duckdb
       - run: python3 -u scripts/tools/campus_places.py
+        env:
+          RADIUS: ${{ inputs.radius }}
