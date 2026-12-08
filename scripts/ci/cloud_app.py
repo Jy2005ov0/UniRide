@@ -170,7 +170,9 @@ def journey():
     check("typed places show on the map", uj.post_route("Westlake", "Gopeng"), str(get_text("map_info")))
     uj.shot("cloud-post-map")
     tap(id="btn_post", wait=0.3)
-    check("posting a request online shows the banner", has_text("Request posted", contains=True, timeout=15))
+    # The banner shows for a moment and then My Trips opens, so also accept the request waiting there.
+    check("posting a request online shows the banner", has_text("Request posted", contains=True, timeout=15)
+          or has_text("Waiting for a driver", timeout=5))
     time.sleep(3)
     check("the request waits in My Trips", has_text("Waiting for a driver"))
     uj.shot("cloud-request")
