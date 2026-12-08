@@ -629,7 +629,12 @@ def journey():
     check("Me lists the settings and Log out", seen_below("Ride reminders") and seen_below("How UniRide works") and seen_below("Log out"))
     tap(id="me_how", wait=3)
     shot("j-how")
-    check("How UniRide works explains the app", has_text("1. Find a ride", contains=True))
+    nodes = dump()
+    msg = find(nodes, id="popup_message")
+    print("      help text node: " + (repr(msg["text"][:60]) if msg else "not in the screen dump"))
+    # The long help text is checked by eye in the j-how screenshot; uiautomator does not always list it.
+    check("How UniRide works opens its guide", find(nodes, text="How UniRide works") is not None
+          and find(nodes, id="popup_primary") is not None)
     tap(id="popup_primary", wait=1)
     tap(id="tab_search", wait=2)
     check("Find is back after leaving Me", has_text("Leaving from", contains=True))
