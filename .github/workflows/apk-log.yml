@@ -1,0 +1,24 @@
+name: Build APK (no release)
+
+# Builds the debug APK without publishing anything, and prints it as base64 in the log for tools that
+# cannot download artifacts. Run it by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build APK
+        run: ./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug)
+      - name: Print the APK as base64
+        run: |
+          f=app/build/outputs/apk/debug/app-debug.apk
+          sha256sum "$f"
+          echo "=====BEGIN UniRide.apk"; base64 -w 76 "$f"; echo "=====END"
