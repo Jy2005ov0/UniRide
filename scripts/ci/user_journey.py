@@ -707,7 +707,8 @@ def journey():
         check("driver sees SOS on their own ride", find(nodes, id="btn_sos") is not None)
         check("driver cannot report or block themselves",
               find(nodes, id="action_report") is None and find(nodes, id="action_block") is None)
-        check("the driver can chat with riders", read("btn_chat") == "Chat with riders", str(read("btn_chat")))
+        check("with nobody booked yet, the driver has no chat (nobody to talk to)", find(dump(), id="btn_chat") is None,
+              str(read("btn_chat")))
         check("the driver sees Share my live location", read("btn_live") == "Share my live location", str(read("btn_live")))
         check("a ride a day away says when sharing opens", has_text("from 30 minutes before", contains=True))
         tap(id="btn_live", wait=2)

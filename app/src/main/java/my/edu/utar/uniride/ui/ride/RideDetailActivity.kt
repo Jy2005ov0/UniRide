@@ -206,11 +206,13 @@ class RideDetailActivity : BaseActivity() {
         findViewById<View>(R.id.btn_sos).visibility = if (account && (booked || mine) && onTrip) View.VISIBLE else View.GONE
         findViewById<View>(R.id.btn_cancel_ride).visibility = if (account && mine && !left && !cancelled) View.VISIBLE else View.GONE
         // The ride's chat: the driver and the riders who booked.
-        findViewById<View>(R.id.btn_chat).visibility = if (account && (booked || mine)) View.VISIBLE else View.GONE
+        // The driver only gets the chat once someone has booked: before that there is nobody to talk to.
+        val riders = ride.seatsTotal - ride.seatsLeft
+        findViewById<View>(R.id.btn_chat).visibility =
+            if (account && (booked || (mine && riders > 0))) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btn_chat).setText(if (mine) R.string.chat_open_driver else R.string.chat_open)
         refreshLive(account && mine && !cancelled, account && booked && !cancelled)
         // The driver confirms once that everyone is in the car; then both sides' maps show the whole route.
-        val riders = ride.seatsTotal - ride.seatsLeft
         findViewById<View>(R.id.btn_start_trip).visibility =
             if (account && mine && !cancelled && !ride.started && riders > 0 && Live.shareOpen(ride)) View.VISIBLE else View.GONE
         applyPhase()

@@ -44,8 +44,11 @@ class ChatActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat)
         uid = Session.userId(this)
-        val r = Db(this).getRide(intent.getLongExtra(EXTRA_RIDE, -1))
-        if (r == null || Session.isGuest(this)) {
+        val db = Db(this)
+        val r = db.getRide(intent.getLongExtra(EXTRA_RIDE, -1))
+        // Only the driver of a ride someone has booked, or a passenger booked on it: never a chat with yourself.
+        val allowed = r != null && (db.activeBookingId(r.id, uid) != 0L || (r.driverId == uid && r.seatsTotal > r.seatsLeft))
+        if (r == null || Session.isGuest(this) || !allowed) {
             finish()
             return
         }
