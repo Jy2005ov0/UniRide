@@ -37,21 +37,31 @@ def clean_status_bar():
     demo("notifications -e visible false")
 
 
-def open_ride(label):
-    if uj.top() == ".RideDetailActivity":
+def home():
+    """Back to the main screen with the tabs, from a ride, a chat or a pop-up."""
+    for _ in range(5):
+        if uj.top() == ".MainActivity" and uj.find(uj.dump(), id="tab_trips") is not None:
+            return
         sh("input keyevent KEYCODE_BACK")
         time.sleep(2)
+
+
+def open_ride(label):
+    home()
     tap(id="tab_trips", wait=2)
     tap(text=label, wait=6)
+    print("opened", label, "->", uj.top(), flush=True)
 
 
 def login(email):
+    home()
     tap(id="tab_search", wait=2)
     tap(id="avatar", wait=2)
     tap(text="Log out", wait=3)
     type_into("email", email)
     type_into("password", "secret123")
     tap(id="btn_login", wait=4)
+    print("logged in as", email, "->", uj.top(), flush=True)
 
 
 def chat_and_live():
@@ -61,6 +71,7 @@ def chat_and_live():
     tap(id="btn_chat", wait=2)
     type_into("chat_input", "Hi Alex! White Myvi, I'll wait at the main gate")
     tap(id="chat_send", wait=3, scroll=False)
+    print("driver's message sent:", has_text("White Myvi", contains=True), flush=True)
     tap(id="back", wait=2, scroll=False)
     start = uj.ride_start(uj.get_text("date") or "", uj.get_text("time") or "")
     if start is None:
