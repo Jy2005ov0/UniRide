@@ -16,6 +16,7 @@ import my.edu.utar.uniride.data.remote.Geo
 import my.edu.utar.uniride.logic.Feed
 import my.edu.utar.uniride.model.User
 import my.edu.utar.uniride.service.CancelAlerts
+import my.edu.utar.uniride.service.Push
 import my.edu.utar.uniride.service.Reminders
 import my.edu.utar.uniride.ui.BaseActivity
 import my.edu.utar.uniride.ui.auth.LoginActivity
@@ -81,6 +82,7 @@ class MainActivity : BaseActivity() {
         if (!guest) {
             Reminders.rescheduleAll(this)
             CancelAlerts.start(this)
+            Push.register(this)
         }
 
         for (i in tabIds.indices) {

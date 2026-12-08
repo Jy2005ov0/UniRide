@@ -11,6 +11,7 @@ import my.edu.utar.uniride.model.Car
 import my.edu.utar.uniride.model.Contact
 import my.edu.utar.uniride.model.Place
 import my.edu.utar.uniride.service.LocationService
+import my.edu.utar.uniride.service.Push
 
 /**
  * Every change a screen makes goes through here. With Supabase set up ([Cloud.enabled]) the change is sent
@@ -44,6 +45,9 @@ object Store {
 
     /** Like [sync] but waits for it, for background work. False when Supabase could not be reached. */
     fun syncNow(ctx: Context): Boolean = !Cloud.enabled || attempt("sync") { pull(ctx.applicationContext) }
+
+    /** Pushes "the ride changed" to the other people on it. Without the notify-change function, they find out within 15 minutes. */
+    private fun tell(ctx: Context, rideId: Long) = attempt("push") { Cloud.notifyChange(ctx, rideId) }
 
     private fun attempt(what: String, work: () -> Unit): Boolean = try {
         work(); true
@@ -116,12 +120,13 @@ object Store {
         LocationService.stop(ctx)
         if (!Cloud.enabled) return
         val app = ctx.applicationContext
-        // Take the driver's spot off while still logged in (the service would be too late), then log out.
-        if (sharing > 0) Thread {
-            runCatching { Cloud.stopSharing(app, sharing) }
-            Cloud.signOut(app)
-        }.start()
-        else Cloud.signOut(app)
+        // With the old login: take the driver's spot off (the service would be too late) and stop push
+        // messages to this phone.
+        val pushToken = Push.token(app)
+        Cloud.signOut(app) { login ->
+            if (sharing > 0) runCatching { Cloud.stopSharing(login, sharing) }
+            if (pushToken != null) runCatching { Cloud.dropPushToken(login, pushToken) }
+        }
     }
 
     /** Deletes the account (online first when there is a database), then this phone's copy. False if it could not. */
@@ -169,6 +174,7 @@ object Store {
         bg({
             var code = OFFLINE
             attempt("cancel") { code = if (Cloud.cancel(app, rideId, reason)) 0 else 1 }
+            if (code == 0) tell(app, rideId)
             if (code != OFFLINE) attempt("sync") { pull(app) }
             code
         }, done)
@@ -191,6 +197,7 @@ object Store {
             } catch (e: Exception) {
                 Log.w("UniRide", "Supabase cancel ride failed", e)
             }
+            if (code == 0) tell(app, rideId)
             if (code != OFFLINE) attempt("sync") { pull(app) }
             code
         }, done)

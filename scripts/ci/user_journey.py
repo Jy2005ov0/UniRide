@@ -1219,6 +1219,11 @@ def chat_and_live():
             break
         time.sleep(2)
     check("the passenger gets a phone notification that the driver cancelled", alerted)
+    sh("cmd statusbar expand-notifications")
+    time.sleep(2)
+    shot("j-cancel-notification")
+    sh("cmd statusbar collapse")
+    time.sleep(1)
     tap(text="CANCELLED · Emergency", wait=4)
     check("the passenger's ride page says the driver cancelled it",
           seen_below("The driver cancelled this ride: Emergency", contains=True))

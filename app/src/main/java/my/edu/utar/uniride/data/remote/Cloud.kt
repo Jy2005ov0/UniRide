@@ -91,10 +91,17 @@ object Cloud {
             .apply()
     }
 
-    fun signOut(ctx: Context) {
+    /**
+     * Logs out on this phone at once. Online, [first] still runs with the old login (e.g. to take the driver's
+     * spot off), then the login is ended. The next user can log in straight away.
+     */
+    fun signOut(ctx: Context, first: (token: String) -> Unit = {}) {
         val token = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("access", null)
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
-        if (token != null) Thread { runCatching { call("POST", "/auth/v1/logout", JSONObject(), token) } }.start()
+        if (token != null) Thread {
+            runCatching { first(token) }
+            runCatching { call("POST", "/auth/v1/logout", JSONObject(), token) }
+        }.start()
     }
 
     enum class SignUp { SIGNED_IN, CHECK_EMAIL, EXISTS, BAD_EMAIL }
@@ -255,6 +262,23 @@ object Cloud {
         list(call("GET", "/rest/v1/rides?select=started_ms&id=eq.$rideId", token = mustToken(ctx))).firstOrNull()
             ?.let { if (it.isNull("started_ms")) 0L else it.getLong("started_ms") } ?: 0L
 
+    // ---------- push messages (supabase/add_push.sql and supabase/functions/notify-change) ----------
+
+    /** Saves this phone's push address for the logged-in user. */
+    fun savePushToken(ctx: Context, token: String) {
+        call("POST", "/rest/v1/rpc/save_push_token", JSONObject().put("p_token", token), mustToken(ctx))
+    }
+
+    /** Stops pushes to this phone for the user whose login is [login]. */
+    fun dropPushToken(login: String, token: String) {
+        call("POST", "/rest/v1/rpc/drop_push_token", JSONObject().put("p_token", token), login)
+    }
+
+    /** Asks the notify-change function to tell the other people on the ride that it changed. */
+    fun notifyChange(ctx: Context, rideId: Long) {
+        call("POST", "/functions/v1/notify-change", JSONObject().put("ride_id", rideId), mustToken(ctx))
+    }
+
     fun cancelRide(ctx: Context, rideId: Long, reason: String): Boolean =
         call("POST", "/rest/v1/rpc/cancel_ride", JSONObject().put("p_ride", rideId).put("p_reason", reason), mustToken(ctx))
             .trim().toBoolean()
@@ -298,8 +322,10 @@ object Cloud {
             JSONObject().put("ride_id", rideId).put("lat", lat).put("lon", lon), mustToken(ctx), "resolution=merge-duplicates,return=minimal")
     }
 
-    fun stopSharing(ctx: Context, rideId: Long) {
-        call("DELETE", "/rest/v1/ride_locations?ride_id=eq.$rideId", token = mustToken(ctx))
+    fun stopSharing(ctx: Context, rideId: Long) = stopSharing(mustToken(ctx), rideId)
+
+    fun stopSharing(token: String, rideId: Long) {
+        call("DELETE", "/rest/v1/ride_locations?ride_id=eq.$rideId", token = token)
     }
 
     /** The driver's last shared spot for the ride, or null when they are not sharing. */

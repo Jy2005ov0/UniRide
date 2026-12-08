@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "707070751358",
+    "project_id": "uniride-cc940",
+    "storage_bucket": "uniride-cc940.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:707070751358:android:8f3b725537efd6cc089e2f",
+        "android_client_info": {
+          "package_name": "my.edu.utar.uniride"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDbgUhhzAjkfvHZTvEbPAROGsqQMtERNw4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

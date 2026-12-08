@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Push messages (Firebase Cloud Messaging) need app/google-services.json from the Firebase console.
+// Without that file the app still builds; it just finds cancellations by checking every 15 minutes.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 android {
     namespace = "my.edu.utar.uniride"
     compileSdk = 34
@@ -40,6 +44,9 @@ android {
 }
 
 dependencies {
-    // OpenStreetMap map view (free, no API key). Everything else uses the Android framework only.
+    // OpenStreetMap map view (free, no API key). Firebase is only used for push messages.
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+    // Push messages, so a passenger hears about a cancelled ride within seconds.
+    implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
+    implementation("com.google.firebase:firebase-messaging")
 }

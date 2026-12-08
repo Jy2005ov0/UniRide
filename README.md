@@ -76,8 +76,11 @@ even on a phone set to another time zone.
 
 If something comes up, such as an emergency, open your ride and tap *Cancel this ride*. Pick the reason
 and confirm: the ride leaves Find, and everyone booked on it sees it marked *Cancelled* with the reason in
-My Trips, on the ride page and under the bell. This works up to 30 minutes before the ride leaves; after
-that, use the ride chat, or SOS in an emergency.
+My Trips, on the ride page and under the bell. They also get a phone notification, even with the app
+closed: within seconds through a push message, or at the latest at the app's next 15-minute check. A
+reminder is never shown for a cancelled ride, because the app checks online first. Drivers are told the same
+way when a passenger leaves. Cancelling works up to 30 minutes before the ride leaves; after that, use the
+ride chat, or SOS in an emergency.
 
 | Place suggestions | Why are you cancelling? |
 |:---:|:---:|
@@ -200,7 +203,7 @@ The app's Kotlin code is in `app/src/main/java/my/edu/utar/uniride/`, sorted int
 | `data/local/` | Storage on the phone: the SQLite database (`Db`), the logged-in user (`Session`) and the share-a-trip file provider |
 | `data/remote/` | Online services: Supabase (`Cloud`), live location (`Live`), road routes (`Osrm`) and place search (`Geo`) |
 | `logic/` | Rules with no screen of their own: prices (`Rules`), known places (`Places`), ride matching, the activity feed, reviews, rewards and levels |
-| `service/` | Work that runs in the background: live location sharing and ride reminders |
+| `service/` | Work that runs in the background: live location sharing, ride reminders, cancel alerts and push messages |
 | `ui/auth/` | Log in and sign up screens |
 | `ui/main/` | The main screen and its tabs: Find, Post, Trips, Impact and Me |
 | `ui/ride/` | Ride details, chat, driver profile and safety screens |
@@ -220,6 +223,12 @@ contact, and only the driver and booked riders can see a ride's chat and the dri
 Places that students add (a hostel or shop the map does not know, with the pin dragged to the right building)
 are shared in the same database, so they show up in everyone's suggestions. A student can only change or remove
 places they added themselves.
+
+Push messages use [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging). When someone
+cancels, the app calls the Supabase function [`notify-change`](supabase/functions/notify-change/index.ts), which
+sends a short "this ride changed" message to the other people on the ride. The message carries no details; the
+phone fetches the latest data from Supabase and shows the alert itself. Without Firebase (or on a phone
+without Google Play) the app still finds the change within about 15 minutes.
 
 ## Map data
 
@@ -244,7 +253,8 @@ instead, for example to test without touching our data:
    [`supabase/add_emergency_cancel.sql`](supabase/add_emergency_cancel.sql). If it was made before students
    could add places, also run [`supabase/add_shared_places.sql`](supabase/add_shared_places.sql). If it was
    made before the 30-minute cancel rule, also run [`supabase/add_cancel_cutoff.sql`](supabase/add_cancel_cutoff.sql), and if
-   it was made before *Start trip*, [`supabase/add_start_trip.sql`](supabase/add_start_trip.sql).
+   it was made before *Start trip*, [`supabase/add_start_trip.sql`](supabase/add_start_trip.sql). If it was
+   made before push messages, also run [`supabase/add_push.sql`](supabase/add_push.sql).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 
@@ -254,6 +264,13 @@ instead, for example to test without touching our data:
    ```
 
 The publishable key is fine to keep in the app. Never put the secret / service_role key in it.
+
+For push messages on your own project: create a Firebase project, add an Android app with the package name
+`my.edu.utar.uniride` and put its `google-services.json` in `app/` (that file is fine to keep in the app). In
+Supabase, under Edge Functions, create a function named `notify-change` with the code from
+[`supabase/functions/notify-change/index.ts`](supabase/functions/notify-change/index.ts), with *Verify JWT* off
+(the function checks the login itself). Then add the secret `FCM_SERVICE_ACCOUNT` with the whole private key
+file from Firebase (Project settings → Service accounts → Generate new private key). Never put that key in the app.
 
 ## Testing
 
