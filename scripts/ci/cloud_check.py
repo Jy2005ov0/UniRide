@@ -3,9 +3,9 @@
 Checks the real Supabase project (URL and key from gradle.properties) the way the app talks to it:
 accounts, booking, ride requests, ratings, reports, blocks and privacy rules.
 
-Run by .github/workflows/cloud-check.yml. Every run makes two test accounts
-(cloudtest-<run>-rider@1utar.my and -driver@1utar.my) and only books, reports and blocks rides
-those accounts posted, never a real student's. At the end both accounts delete themselves
+Run by .github/workflows/cloud-check.yml. Every run makes three test accounts
+(cloudtest-<run>-rider@1utar.my, -driver@ and -other@) and only books, reports and blocks rides
+those accounts posted, never a real student's. At the end the accounts delete themselves
 (delete_my_account), which removes everything they made, so no test data is left behind.
 """
 import json
@@ -105,7 +105,8 @@ def main():
     check("a non-UTAR email is refused", s >= 400, f"HTTP {s}: {str(j)[:200]}")
     rider, rider_id, rider_email = sign_up("rider", "Cloud Rider")
     driver, driver_id, driver_email = sign_up("driver", "Cloud Driver")
-    made.extend([rider_email, driver_email])
+    other, _, other_email = sign_up("other", "Cloud Other")   # a third student, on no ride
+    made.extend([rider_email, driver_email, other_email])
     if not rider or not driver:
         return finish()
     s, j = call("POST", "/auth/v1/token?grant_type=password", {"email": rider_email, "password": "secret123"})
@@ -148,8 +149,8 @@ def main():
     check("booking the same ride twice is refused", code == 2, f"HTTP {s}: {code}")
     s, j = call("GET", "/rest/v1/bookings?select=*", token=rider)
     check("I see my booking", s == 200 and any(b["ride_id"] == ride["id"] and b["status"] == "BOOKED" for b in j), f"{j}")
-    s, j = call("GET", "/rest/v1/bookings?select=*", token=driver)
-    check("another rider does not see my booking", s == 200 and not any(b["user_id"] == rider_id for b in j), f"{j}")
+    s, j = call("GET", "/rest/v1/bookings?select=*", token=other)
+    check("another student does not see my booking", s == 200 and not any(b["user_id"] == rider_id for b in j), f"{j}")
     s, ok = call("POST", "/rest/v1/rpc/cancel_booking", {"p_ride": ride["id"]}, rider)
     check("cancel the booking", s == 200 and ok is True, f"HTTP {s}: {ok}")
     s, j = call("GET", f"/rest/v1/rides?select=seats_left&id=eq.{ride['id']}")
