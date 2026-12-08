@@ -207,8 +207,14 @@ def journey():
     if live:
         see_live_ride(*live)
     tap(id="tab_trips", wait=3)
+    had = has_text("Cancel request", timeout=5)
     tap(text="Cancel request", wait=0.3)
-    check("cancelling the request online works", has_text("Request cancelled", timeout=15))
+    # The banner is short, so also accept the request being gone from My Trips.
+    gone = has_text("Request cancelled", timeout=15)
+    if not gone:
+        time.sleep(3)
+        gone = not has_text("Waiting for a driver", timeout=2)
+    check("cancelling the request online works", had and gone)
     log_out()
     check("log out returns to the welcome screen", top() == ".LoginActivity")
 
