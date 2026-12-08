@@ -186,6 +186,7 @@ class MeFragment : Fragment(), Refreshable {
                 text = value
                 textSize = 18f
                 maxLines = 1
+                gravity = Gravity.CENTER
                 typeface = resources.getFont(R.font.jakarta_extrabold)
                 setTextColor(a.getColor(R.color.ink))
             })

@@ -184,6 +184,7 @@ def main():
     if uj.top() == ".SafetyActivity":
         sh("input keyevent KEYCODE_BACK")
         time.sleep(2)
+    tap(id="tab_search", wait=2)   # the bell is in the Find header
     tap(id="bell", wait=2)
     shot("14-feed")
     sh("input keyevent KEYCODE_BACK")
