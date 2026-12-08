@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Collapsed ride-change notification: a small dark ticket with the headline, route and time. -->
+<!-- Collapsed ride-change notification: no card, in the app's own font, with the headline, route and time. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/notify_ticket"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingTop="6dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp">
 
     <TextView
         android:id="@+id/n_dot"
@@ -32,7 +29,7 @@
             android:maxLines="1"
             android:textColor="@color/notify_text"
             android:textSize="13.5sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jakarta_bold" />
 
         <TextView
             android:id="@+id/n_sub"
@@ -40,6 +37,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
+            android:fontFamily="@font/jakarta"
             android:textColor="@color/notify_muted"
             android:textSize="12sp" />
     </LinearLayout>
@@ -51,5 +49,5 @@
         android:layout_marginStart="8dp"
         android:textColor="@color/notify_time"
         android:textSize="14sp"
-        android:textStyle="bold" />
+        android:fontFamily="@font/jakarta_extrabold" />
 </LinearLayout>

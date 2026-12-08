@@ -16,8 +16,6 @@
     <color name="danger_line">#6B2B2B</color>
 
     <!-- Ride-change notification ticket (follows the phone's light or dark mode) -->
-    <color name="notify_bg">#0F1F1A</color>
-    <color name="notify_border">#0F1F1A</color>
     <color name="notify_text">#FFFFFF</color>
     <color name="notify_muted">#8FA39B</color>
     <color name="notify_time">#D4F26A</color>

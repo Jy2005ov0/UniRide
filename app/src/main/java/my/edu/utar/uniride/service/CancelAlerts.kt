@@ -83,7 +83,7 @@ object CancelAlerts {
     }
 
     /**
-     * Posts the alert as a UniRide ride ticket, like the ones in My Trips: a status tag (rose for a cancelled
+     * Posts the alert in the style of the My Trips ride tickets (no card, in the app's Jakarta font): a status tag (rose for a cancelled
      * ride, amber for a passenger who left), the route and the time it was leaving, who made the change, and
      * buttons to find another ride or open this one.
      */
@@ -101,7 +101,7 @@ object CancelAlerts {
         val id = 100_000 + item.rideId.toInt()
 
         // A small ticket in the list, and the full ride ticket when pulled down. Its colours come from
-        // values/ and values-night/, so it is cream in light mode and dark in dark mode.
+        // values/ and values-night/, so it is dark text in light mode and light text in dark mode.
         val small = RemoteViews(ctx.packageName, R.layout.notify_ticket_small).apply {
             setInt(R.id.n_dot, "setBackgroundResource", if (cancelled) R.drawable.notify_dot_rose else R.drawable.notify_dot_amber)
             setTextViewText(R.id.n_title, title)

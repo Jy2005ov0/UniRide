@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Expanded ride-change notification, drawn like the ride tickets in My Trips: status tag and day,
+<!-- Expanded ride-change notification, in the style of the My Trips tickets, without the card, in the app's font: status tag and day,
      the route with its stops and the time it was leaving, a tear line, and who made the change. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/notify_ticket"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,7 +26,7 @@
             android:paddingBottom="4dp"
             android:textColor="@color/notify_rose"
             android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jakarta_bold" />
 
         <TextView
             android:id="@+id/n_tag_left"
@@ -41,7 +41,7 @@
             android:paddingBottom="4dp"
             android:textColor="@color/notify_amber"
             android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jakarta_bold" />
 
         <TextView
             android:id="@+id/n_day"
@@ -53,7 +53,7 @@
             android:maxLines="1"
             android:textColor="@color/notify_muted"
             android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jakarta_bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -89,7 +89,7 @@
                     android:maxLines="1"
                     android:textColor="@color/notify_text"
                     android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/jakarta_extrabold" />
             </LinearLayout>
 
             <TextView
@@ -118,7 +118,7 @@
                     android:maxLines="1"
                     android:textColor="@color/notify_text"
                     android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/jakarta_extrabold" />
             </LinearLayout>
         </LinearLayout>
 
@@ -135,13 +135,14 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/notify_time"
                 android:textSize="22sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/jakarta_extrabold" />
 
             <TextView
                 android:id="@+id/n_was"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/notify_muted"
+                android:fontFamily="@font/jakarta"
+            android:textColor="@color/notify_muted"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
@@ -169,7 +170,7 @@
             android:gravity="center"
             android:textColor="@color/ink_fixed"
             android:textSize="11.5sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/jakarta_bold" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -186,14 +187,15 @@
                 android:maxLines="1"
                 android:textColor="@color/notify_text"
                 android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/jakarta_bold" />
 
             <TextView
                 android:id="@+id/n_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:maxLines="2"
-                android:textColor="@color/notify_muted"
+                android:fontFamily="@font/jakarta"
+            android:textColor="@color/notify_muted"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
