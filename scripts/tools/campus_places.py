@@ -56,13 +56,17 @@ def overture():
         d = RADIUS / 111000
         con = duckdb.connect()
         con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+        src = f"read_parquet('s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*', hive_partitioning=1)"
+        con.execute("INSTALL spatial; LOAD spatial;")
+        cols = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM {src}").fetchall()}
+        # The category column was renamed between releases.
+        kind = "basic_category" if "basic_category" in cols else "categories.primary" if "categories" in cols else "NULL"
         q = f"""
             SELECT names.primary AS name, ST_Y(geometry) AS lat, ST_X(geometry) AS lon,
-                   categories.primary AS kind, confidence
-            FROM read_parquet('s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*', hive_partitioning=1)
+                   {kind} AS kind, confidence
+            FROM {src}
             WHERE bbox.xmin BETWEEN {LON - d} AND {LON + d} AND bbox.ymin BETWEEN {LAT - d} AND {LAT + d}
               AND names.primary IS NOT NULL"""
-        con.execute("INSTALL spatial; LOAD spatial;")
         rows = con.execute(q).fetchall()
     except Exception as e:
         print("overture failed:", e, file=sys.stderr)
