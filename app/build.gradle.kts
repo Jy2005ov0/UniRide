@@ -15,8 +15,8 @@ android {
         applicationId = "my.edu.utar.uniride"
         minSdk = 26
         targetSdk = 34
-        versionCode = 16
-        versionName = "1.3.3"
+        versionCode = 17
+        versionName = "1.4.0"
 
         // Supabase project (set in gradle.properties). Left empty, the app keeps everything on the phone only.
         val supabaseUrl = (findProperty("uniride.supabaseUrl") as String?).orEmpty().trim().trimEnd('/')
