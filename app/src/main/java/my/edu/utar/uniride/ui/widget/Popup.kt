@@ -116,15 +116,15 @@ object Popup {
      * A sheet at the bottom of the screen ([dialog] holding [sheet]) that closes when it is dragged down by its
      * handle or, scrolled to the top, by its content; a short drag springs back. Tapping outside closes it too.
      */
-    fun dragToClose(activity: Activity, dialog: Dialog, sheet: SheetScrollView) {
+    fun dragToClose(activity: Activity, dialog: Dialog, sheet: SheetScrollView, moving: View = sheet) {
         sheet.maxPart = 0.85f
         sheet.isVerticalScrollBarEnabled = false
         dialog.setCanceledOnTouchOutside(true)
-        sheet.onDrag = { dy -> sheet.translationY = dy.coerceAtLeast(0f) }
+        sheet.onDrag = { dy -> moving.translationY = dy.coerceAtLeast(0f) }
         sheet.onRelease = { dy ->
-            if (dy > activity.dp(90)) sheet.animate().translationY(sheet.height.toFloat()).setDuration(180)
+            if (dy > activity.dp(90)) moving.animate().translationY(moving.height.toFloat()).setDuration(180)
                 .withEndAction { dialog.dismiss() }.start()
-            else sheet.animate().translationY(0f).setDuration(180).start()
+            else moving.animate().translationY(0f).setDuration(180).start()
         }
     }
 

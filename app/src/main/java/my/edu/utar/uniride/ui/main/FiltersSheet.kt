@@ -38,19 +38,27 @@ class FiltersSheet(
     private val dialog = Dialog(activity)
     private val body = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
+        setPadding(activity.dp(22), activity.dp(12), activity.dp(22), activity.dp(4))
+    }
+    // The "Show N rides" button stays at the bottom, below the options, so it is always on screen.
+    private val footer = LinearLayout(activity).apply {
         setPadding(activity.dp(22), activity.dp(12), activity.dp(22), activity.dp(22))
     }
     private lateinit var apply: Button
 
     fun show() {
         build()
-        val scroll = SheetScrollView(activity).apply {
+        val scroll = SheetScrollView(activity).apply { addView(body) }
+        val sheet = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_sheet)
-            addView(body)
+            addView(scroll)
+            addView(footer)
         }
-        Popup.dragToClose(activity, dialog, scroll)
+        Popup.dragToClose(activity, dialog, scroll, sheet)
+        scroll.maxPart = 0.72f   // leaves room for the button below
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(scroll)
+        dialog.setContentView(sheet)
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -59,8 +67,8 @@ class FiltersSheet(
             addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         }
         dialog.show()
-        scroll.translationY = activity.dp(300).toFloat()
-        scroll.animate().translationY(0f).setDuration(260).setInterpolator(DecelerateInterpolator()).start()
+        sheet.translationY = activity.dp(300).toFloat()
+        sheet.animate().translationY(0f).setDuration(260).setInterpolator(DecelerateInterpolator()).start()
     }
 
     private fun build() {
@@ -154,9 +162,8 @@ class FiltersSheet(
             dialog.dismiss()
             onApply(f)
         }
-        body.addView(apply, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(54)).apply {
-            topMargin = activity.dp(22)
-        })
+        footer.removeAllViews()
+        footer.addView(apply, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(54)))
         refreshCount()
     }
 
