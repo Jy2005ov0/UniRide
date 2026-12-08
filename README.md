@@ -61,7 +61,7 @@ Open a ride to see the route on the map, the driver's car and plate, and the pri
 
 On the Post tab, type your pick-up point and destination. The map drops a pin on each and draws the road
 between them. If a pin isn't quite right, press and hold it and drag it to the right spot. Pick the day,
-time and number of seats, then tap *Post ride*.
+time and number of seats, then tap *Post ride*. Tap the price to see how it is worked out.
 
 ### 4. No car? Ask for a ride
 
@@ -99,15 +99,15 @@ shows the CO₂ and money you've saved, plus a little tree that grows the more y
 
 ### Safety
 
-| Profile | Safety & my info | SOS |
+| Me tab | Safety & my info | SOS |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/12-profile.png" width="230" alt="Profile"> | <img src="docs/screenshots/13-safety.png" width="230" alt="Safety settings"> | <img src="docs/screenshots/11-sos.png" width="230" alt="SOS"> |
+| <img src="docs/screenshots/12-profile.png" width="230" alt="Me tab"> | <img src="docs/screenshots/13-safety.png" width="230" alt="Safety settings"> | <img src="docs/screenshots/11-sos.png" width="230" alt="SOS"> |
 
-Add your phone number and an emergency contact under *Safety & my info*. Only you can see these. On a
+The *Me* tab (or tap your initials) holds your profile, stats, car, reviews and settings. Add your phone number and an emergency contact under *Safety & my info*. Only you can see these. On a
 booked ride there's an SOS button to call or text your contact, or 999. You can also share the trip,
 report a driver or block them.
 
-The app also has dark mode and comes in English, 中文, Bahasa Melayu and தமிழ் (change it from your profile).
+The app also has dark mode and comes in English, 中文, Bahasa Melayu and தமிழ் (change it on the Me tab).
 
 ## How the price works
 
