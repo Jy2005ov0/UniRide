@@ -329,6 +329,35 @@ def launch(fresh=False):
 
 # ---------------------------------------------------------------- checks
 
+
+def wheel_value(wid):
+    """The number in the middle of a scroll wheel of the time picker."""
+    nodes = dump()
+    w = find(nodes, id=wid)
+    if not w:
+        return None
+    x1, y1, x2, y2 = w["bounds"]
+    for n in nodes:
+        if n["id"] == "android:id/numberpicker_input":
+            a, b, c, d = n["bounds"]
+            if x1 <= (a + c) // 2 <= x2 and y1 <= (b + d) // 2 <= y2:
+                return n["text"]
+    return None
+
+
+def turn_wheel(wid, want, tries=14):
+    """Taps just below the middle of the wheel (one step on) until want(value) is true."""
+    for _ in range(tries):
+        v = wheel_value(wid)
+        if v is None:
+            return False
+        if want(v):
+            return True
+        x1, y1, x2, y2 = find(dump(), id=wid)["bounds"]
+        tap_xy((x1 + x2) // 2, y1 + (y2 - y1) * 5 // 6)
+        time.sleep(0.6)
+    return want(wheel_value(wid) or "")
+
 def check(name, ok, detail=""):
     results.append(("PASS" if ok else "FAIL", name, detail))
     print(("PASS  " if ok else "FAIL  ") + name + (f"  ({detail})" if detail and not ok else ""))
@@ -566,13 +595,15 @@ def journey():
     if hour >= 2:
         tap(text="Other", wait=2)
         check("Other opens the time picker", has_text("Departure time"))
-        tap(text="1", wait=0.3)
-        tap(text=":00", wait=0.3)
-        nodes = dump()
-        am = [n for n in nodes if n["text"] in ("AM", "am", "上午", "PG", "முற்பகல்")]
-        if am:
-            tap_xy(*centre(am[0]))
-            time.sleep(0.3)
+        check("the time picker has hour, minute and AM/PM wheels",
+              all(wheel_value(w) is not None for w in ("time_hour", "time_minute", "time_ampm")))
+        check("the hour wheel turns to 1", turn_wheel("time_hour", lambda v: v == "1"))
+        # Any minute can be picked, not only :00, :15, :30 and :45.
+        check("the minute wheel stops on any minute", turn_wheel("time_minute", lambda v: v.isdigit() and int(v) % 15 != 0))
+        m = wheel_value("time_minute")
+        check("the big time follows the wheels", has_text(f"1:{m} ", contains=True) if m else False, str(m))
+        check("the AM/PM wheel turns to AM", turn_wheel("time_ampm", lambda v: v in ("AM", "am", "上午", "PG", "முற்பகல்")))
+        shot("j-time-wheels")
         tap(id="popup_primary")
         tap(id="btn_post", wait=2)
         if has_text("Pick a time in the future", timeout=2):

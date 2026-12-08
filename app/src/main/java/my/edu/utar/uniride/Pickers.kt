@@ -77,12 +77,15 @@ object Pickers {
         )
     }
 
-    /** Big time display, hour buttons 1-12, minutes in steps of 15 and AM/PM. Changes [cal] and calls [done]. */
+    /**
+     * Big time display above three scroll wheels, like the iPhone's: hour (1-12), minute (00-59, any
+     * minute) and AM/PM. The row in the middle is the chosen one; the display follows the wheels.
+     * Changes [cal] and calls [done].
+     */
     fun time(activity: Activity, cal: Calendar, done: () -> Unit) {
         val h24 = cal.get(Calendar.HOUR_OF_DAY)
-        var hour = if (h24 % 12 == 0) 12 else h24 % 12          // 1..12
-        var minute = (cal.get(Calendar.MINUTE) + 7) / 15 * 15 % 60  // nearest quarter
-        var pm = h24 >= 12
+        // AM and PM in the app's language (e.g. 上午 / 下午 in Chinese).
+        val ampm = java.text.DateFormatSymbols.getInstance(Locale.getDefault()).amPmStrings
 
         val box = vertical(activity)
         val display = TextView(activity).apply {
@@ -90,57 +93,46 @@ object Pickers {
             textSize = 42f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(activity.getColor(R.color.teal_dark))
-            setPadding(0, activity.dp(10), 0, activity.dp(2))
+            setPadding(0, activity.dp(10), 0, activity.dp(6))
         }
         box.addView(display, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        val hourCells = ArrayList<LinearLayout>()
-        val minuteCells = ArrayList<LinearLayout>()
-        val ampmCells = ArrayList<LinearLayout>()
-        val minutes = listOf(0, 15, 30, 45)
-        // AM and PM in the app's language (e.g. 上午 / 下午 in Chinese).
-        val ampm = java.text.DateFormatSymbols.getInstance(Locale.getDefault()).amPmStrings.toList()
+        val hour = wheel(activity, R.id.time_hour, R.string.hour, 1, 12, null, true).apply {
+            value = if (h24 % 12 == 0) 12 else h24 % 12
+        }
+        val minute = wheel(activity, R.id.time_minute, R.string.minute, 0, 59,
+            Array(60) { String.format(Locale.US, "%02d", it) }, true).apply { value = cal.get(Calendar.MINUTE) }
+        val pm = wheel(activity, R.id.time_ampm, R.string.time_title, 0, 1, ampm, false).apply {
+            value = if (h24 >= 12) 1 else 0
+        }
 
         fun refresh() {
-            display.text = String.format(Locale.US, "%d:%02d %s", hour, minute, ampm[if (pm) 1 else 0])
-            paintDays(activity, hourCells, hour - 1)
-            paintDays(activity, minuteCells, minutes.indexOf(minute))
-            paintDays(activity, ampmCells, if (pm) 1 else 0)
+            display.text = String.format(Locale.US, "%d:%02d %s", hour.value, minute.value, ampm[pm.value])
         }
-
-        box.addView(section(activity, R.string.hour))
-        for (row in 0 until 2) {
-            val line = LinearLayout(activity)
-            for (col in 0 until 6) {
-                val h = row * 6 + col + 1
-                val c = cell(activity, null, h.toString(), 44)
-                c.setOnClickListener { hour = h; refresh(); bounce(c) }
-                hourCells.add(c)
-                line.addView(c)
-            }
-            box.addView(line)
-        }
-
-        box.addView(section(activity, R.string.minute))
-        val mLine = LinearLayout(activity)
-        for (m in minutes) {
-            val c = cell(activity, null, String.format(Locale.US, ":%02d", m), 44)
-            c.setOnClickListener { minute = m; refresh(); bounce(c) }
-            minuteCells.add(c)
-            mLine.addView(c)
-        }
-        box.addView(mLine)
-
-        val pLine = LinearLayout(activity)
-        pLine.setPadding(0, activity.dp(10), 0, 0)
-        for ((i, text) in ampm.withIndex()) {
-            val c = cell(activity, null, text, 44)
-            c.setOnClickListener { pm = i == 1; refresh(); bounce(c) }
-            ampmCells.add(c)
-            pLine.addView(c)
-        }
-        box.addView(pLine)
+        for (w in listOf(hour, minute, pm)) w.setOnValueChangedListener { _, _, _ -> refresh() }
         refresh()
+
+        // The wheels sit on a light band that marks the chosen row.
+        val frame = android.widget.FrameLayout(activity)
+        val band = View(activity).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = activity.dp(12).toFloat()
+                setColor((activity.getColor(R.color.emerald) and 0x00FFFFFF) or 0x26000000)
+            }
+        }
+        frame.addView(band, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(48), Gravity.CENTER_VERTICAL))
+        val row = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
+        row.addView(hour, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(TextView(activity).apply {
+            text = ":"
+            textSize = 22f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(activity.getColor(R.color.text_primary))
+        })
+        row.addView(minute, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(pm, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        frame.addView(row, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
+        box.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         Popup.show(
             activity,
@@ -148,13 +140,31 @@ object Pickers {
             title = activity.getString(R.string.time_title),
             primary = R.string.done,
             onPrimary = {
-                cal.set(Calendar.HOUR_OF_DAY, hour % 12 + if (pm) 12 else 0)
-                cal.set(Calendar.MINUTE, minute)
+                cal.set(Calendar.HOUR_OF_DAY, hour.value % 12 + if (pm.value == 1) 12 else 0)
+                cal.set(Calendar.MINUTE, minute.value)
                 done()
             },
             secondary = R.string.cancel,
             content = box
         )
+    }
+
+    /** One scroll wheel from [min] to [max], showing [labels] instead of the numbers when given. */
+    private fun wheel(activity: Activity, id: Int, desc: Int, min: Int, max: Int,
+                      labels: Array<String>?, wraps: Boolean) = android.widget.NumberPicker(activity).apply {
+        this.id = id
+        contentDescription = activity.getString(desc)
+        minValue = min
+        maxValue = max
+        if (labels != null) displayedValues = labels
+        wrapSelectorWheel = wraps
+        // Scroll only: no keyboard pops up when the middle number is tapped.
+        descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            textSize = activity.dp(24).toFloat()
+            setTextColor(activity.getColor(R.color.text_primary))
+            selectionDividerHeight = 0
+        }
     }
 
     // ---------- building blocks ----------
@@ -167,11 +177,6 @@ object Pickers {
         this.text = text
         textSize = 13f
         setTextColor(activity.getColor(R.color.text_secondary))
-    }
-
-    private fun section(activity: Activity, text: Int) = label(activity, activity.getString(text)).apply {
-        setPadding(activity.dp(4), activity.dp(14), 0, activity.dp(6))
-        setTypeface(typeface, Typeface.BOLD)
     }
 
     /** Rounded cell with an optional small line on top (weekday) and a bigger main line. */

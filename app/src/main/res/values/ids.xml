@@ -18,4 +18,7 @@
     <item name="profile_remind" type="id" />
     <item name="profile_safety" type="id" />
     <item name="me_delete" type="id" />
+    <item name="time_hour" type="id" />
+    <item name="time_minute" type="id" />
+    <item name="time_ampm" type="id" />
 </resources>
