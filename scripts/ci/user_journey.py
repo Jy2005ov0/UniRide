@@ -231,14 +231,40 @@ def type_into(id, value):
         print(f"  typing into {id} did not stick ({got!r}), trying again")
 
 
+def suggestions_open():
+    """Whether a drop-down list (the place suggestions) is open. It is a separate pop-up window, which
+    uiautomator's screen dump leaves out, so ask the window manager."""
+    return "PopupWindow" in (sh("dumpsys window windows | grep PopupWindow") or "")
+
+
 def close_suggestions():
     """The Post page's place suggestions drop down over the next box: close them (Back only closes the list)."""
     for _ in range(4):
         time.sleep(1)
-        if find(dump(), id="place_name") is not None:
+        if suggestions_open():
             sh("input keyevent KEYCODE_BACK")
             time.sleep(0.5)
             return
+
+
+def pick_first_suggestion(id, typed):
+    """Types into a Post page box and picks the first suggestion with the arrow keys (the list is not in the dump)."""
+    tap(id=id, wait=0.5)
+    sh("input keyevent KEYCODE_MOVE_END")
+    for _ in range(40):
+        sh("input keyevent KEYCODE_DEL")
+    sh("input text " + typed.replace(" ", "%s"))
+    for _ in range(10):
+        time.sleep(1)
+        if suggestions_open():
+            break
+    opened = suggestions_open()
+    sh("input keyevent KEYCODE_DPAD_DOWN")
+    sh("input keyevent KEYCODE_ENTER")
+    time.sleep(1)
+    if suggestions_open():
+        sh("input keyevent KEYCODE_BACK")
+    return opened
 
 
 def post_route(frm, to):
@@ -595,17 +621,13 @@ def journey():
           find(dump(), id="post_from") is not None and find(dump(), id="post_to") is not None)
     check("no fare until both places are typed", get_text("estimate") == "RM –", str(get_text("estimate")))
     # Suggestions while typing: part of a name lists the exact buildings, and picking one fills the box.
-    tap(id="post_from", wait=0.5)
-    sh("input text Unisuites%sB")
-    check("typing part of a place suggests exact buildings", has_text("Unisuites Block B", timeout=10))
-    shot("j-post-suggest")
-    tap(text="Unisuites Block B", wait=1, scroll=False)
-    check("picking a suggestion fills the box", get_text("post_from") == "Unisuites Block B", str(get_text("post_from")))
+    check("typing part of a place opens suggestions", pick_first_suggestion("post_from", "Unisuites B"))
+    check("the best suggestion is the exact building and fills the box", get_text("post_from") == "Unisuites Block B",
+          str(get_text("post_from")))
     # The area list from open map data (assets/places.tsv) is suggested too.
-    type_into("post_to", "Danish")
-    sh("input text %sHou")
-    check("student hostels from open map data are suggested", has_text("Danish House Student Hostel", timeout=10))
-    sh("input keyevent KEYCODE_BACK")
+    pick_first_suggestion("post_to", "Danish Hou")
+    check("student hostels from open map data are suggested", get_text("post_to") == "Danish House Student Hostel",
+          str(get_text("post_to")))
     time.sleep(3)
     check("the pin tip shows under the map", seen_below("drag it to the right spot", contains=True))
     type_into("post_from", "Zzqxv Nowhere")

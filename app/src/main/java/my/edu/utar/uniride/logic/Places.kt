@@ -115,7 +115,8 @@ object Places {
     }
 
     /**
-     * Known places that fit [typed], best first: the exact name, then names that start with it, then the main
+     * Known places that fit [typed], best first: the exact name, then names with more of the typed words as whole
+     * words, then names that start with it, then the main
      * places, campus spots, places students added and the rest of the area, and shorter names before longer ones.
      */
     fun matching(typed: String): List<Place> {
@@ -127,8 +128,12 @@ object Places {
             in shared -> 2
             else -> 3
         }
+        val want = words(typed)
+        // Typed words that are whole words of the name: "unisuites b" is Block B, not Block A ("b" only starts "block").
+        fun whole(p: Place) = words(p.name).let { have -> want.count { it in have } }
         return everything().filter { fits(it.name, typed) }.distinctBy { words(it.name).joinToString(" ") }.sortedWith(compareBy(
             { words(it.name).joinToString(" ") != t },
+            { -whole(it) },
             { !words(it.name).joinToString(" ").startsWith(t) },
             { source(it) },
             { it.name.length }))
