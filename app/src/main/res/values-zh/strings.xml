@@ -392,7 +392,9 @@
     <string name="post_to_hint">目的地，例如 UTAR Kampar Campus</string>
     <string name="place_looking">正在地图上查找…</string>
     <string name="place_not_found">在地图上找不到“%1$s”。请检查拼写或加上城镇名，例如“Aeon Mall Ipoh”。需要网络连接。</string>
-    <string name="map_drag_hint">长按图钉，然后拖到准确位置。用两根手指移动或缩放地图，或点 + 和 −。</string>
+    <string name="place_near_campus">金宝一带</string>
+    <string name="place_used_before">之前在这部手机上搜过</string>
+    <string name="map_drag_hint">位置不够准确？长按图钉，然后拖到准确位置。用两根手指移动或缩放地图，或点 + 和 −。</string>
     <string name="zoom_in">放大</string>
     <string name="zoom_out">缩小</string>
     <string name="route_unknown">无法显示这些地点的地图</string>

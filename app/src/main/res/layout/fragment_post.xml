@@ -41,7 +41,8 @@
             <LinearLayout
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="8dp" android:orientation="vertical">
-                <EditText android:id="@+id/post_from"
+                <AutoCompleteTextView android:id="@+id/post_from" android:completionThreshold="2"
+                    android:dropDownWidth="match_parent" android:popupBackground="@drawable/bg_popup_small"
                     android:layout_width="match_parent" android:layout_height="50dp"
                     android:background="@android:color/transparent" android:fontFamily="@font/jakarta_bold"
                     android:hint="@string/post_from_hint" android:imeOptions="actionNext" android:importantForAutofill="no"
@@ -49,7 +50,8 @@
                     android:singleLine="true" android:textColor="@color/ink" android:textColorHint="@color/text_secondary"
                     android:textSize="15sp" />
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
-                <EditText android:id="@+id/post_to"
+                <AutoCompleteTextView android:id="@+id/post_to" android:completionThreshold="2"
+                    android:dropDownWidth="match_parent" android:popupBackground="@drawable/bg_popup_small"
                     android:layout_width="match_parent" android:layout_height="50dp"
                     android:background="@android:color/transparent" android:fontFamily="@font/jakarta_bold"
                     android:hint="@string/post_to_hint" android:imeOptions="actionDone" android:importantForAutofill="no"
@@ -95,6 +97,7 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp"
             android:text="@string/map_drag_hint" android:textColor="@color/text_secondary" android:textSize="12sp"
+            android:drawableStart="@drawable/ic_pin" android:drawablePadding="6dp" android:drawableTint="@color/text_secondary"
             android:visibility="gone" />
 
         <TextView style="@style/Label" android:layout_marginTop="18dp" android:layout_marginStart="4dp"

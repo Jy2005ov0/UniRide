@@ -11,7 +11,6 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
-import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -24,8 +23,8 @@ import java.util.Calendar
  */
 class PostFragment : Fragment(), Refreshable {
 
-    private lateinit var fromInput: EditText
-    private lateinit var toInput: EditText
+    private lateinit var fromInput: android.widget.AutoCompleteTextView
+    private lateinit var toInput: android.widget.AutoCompleteTextView
     private lateinit var placeStatus: TextView
     private var postMap: PostMap? = null
     private val main = Handler(Looper.getMainLooper())
@@ -94,6 +93,16 @@ class PostFragment : Fragment(), Refreshable {
         }
         fromInput.addTextChangedListener(typed)
         toInput.addTextChangedListener(typed)
+        // Suggestions while typing; a picked one keeps its exact spot on the map.
+        for (input in listOf(fromInput, toInput)) {
+            input.setAdapter(PlaceAdapter(activity))
+            input.setOnItemClickListener { parent, _, pos, _ ->
+                val hit = parent.getItemAtPosition(pos) as Geo.Hit
+                Geo.remember(activity, hit.name, hit.lat, hit.lon)
+                placesChanged()
+                if (input === fromInput) toInput.requestFocus()
+            }
+        }
 
         val minus = v.findViewById<ImageView>(R.id.btn_minus)
         val plus = v.findViewById<ImageView>(R.id.btn_plus)
@@ -182,11 +191,9 @@ class PostFragment : Fragment(), Refreshable {
     private fun showMap(on: Boolean) {
         val v = view ?: return
         val card = v.findViewById<View>(R.id.map_card)
-        // The "press and hold a pin" tip shows the first two times the map appears, then stays out of the way.
-        val prefs = activity.getSharedPreferences("uniride", android.content.Context.MODE_PRIVATE)
-        if (on && card.visibility != View.VISIBLE) prefs.edit().putInt(HINT_SEEN, prefs.getInt(HINT_SEEN, 0) + 1).apply()
         card.visibility = if (on) View.VISIBLE else View.GONE
-        v.findViewById<View>(R.id.map_hint).visibility = if (on && prefs.getInt(HINT_SEEN, 0) <= 2) View.VISIBLE else View.GONE
+        // The "press and hold a pin" tip always sits under the map.
+        v.findViewById<View>(R.id.map_hint).visibility = if (on) View.VISIBLE else View.GONE
         if (!on) v.findViewById<View>(R.id.map_info).visibility = View.GONE
         placeStatus.visibility = if (placeStatus.text.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
@@ -461,6 +468,5 @@ class PostFragment : Fragment(), Refreshable {
     }
 
     companion object {
-        private const val HINT_SEEN = "map_hint_seen"
     }
 }

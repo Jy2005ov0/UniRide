@@ -222,11 +222,23 @@ def type_into(id, value):
         sh("input text " + value.replace(" ", "%s"))
         hide_keyboard()
         time.sleep(0.5)
+        if id.startswith("post_"):
+            close_suggestions()
         got = get_text(id)
         # Password fields read back as dots, so compare the length there.
         if got == value or (got and len(got) == len(value) and set(got) <= {"•", "*"}):
             return
         print(f"  typing into {id} did not stick ({got!r}), trying again")
+
+
+def close_suggestions():
+    """The Post page's place suggestions drop down over the next box: close them (Back only closes the list)."""
+    for _ in range(4):
+        time.sleep(1)
+        if find(dump(), id="place_name") is not None:
+            sh("input keyevent KEYCODE_BACK")
+            time.sleep(0.5)
+            return
 
 
 def post_route(frm, to):
@@ -574,6 +586,15 @@ def journey():
     check("pick-up and destination are typed, not picked from a list",
           find(dump(), id="post_from") is not None and find(dump(), id="post_to") is not None)
     check("no fare until both places are typed", get_text("estimate") == "RM –", str(get_text("estimate")))
+    # Suggestions while typing: part of a name lists the exact buildings, and picking one fills the box.
+    tap(id="post_from", wait=0.5)
+    sh("input text Unisuites%sB")
+    check("typing part of a place suggests exact buildings", has_text("Unisuites Block B", timeout=10))
+    shot("j-post-suggest")
+    tap(text="Unisuites Block B", wait=1, scroll=False)
+    check("picking a suggestion fills the box", get_text("post_from") == "Unisuites Block B", str(get_text("post_from")))
+    time.sleep(3)
+    check("the pin tip shows under the map", seen_below("drag it to the right spot", contains=True))
     type_into("post_from", "Zzqxv Nowhere")
     type_into("post_to", "Westlake")
     check("a place that is not on the map says so", has_text("on the map", contains=True, timeout=15))

@@ -52,7 +52,9 @@ object Matcher {
         val t = text.trim().lowercase(Locale.ROOT)
         if (t.isEmpty()) return null
         Places.all.firstOrNull { it.name.lowercase(Locale.ROOT) == t }?.let { return it }
-        val hits = Places.all.filter { it.name.lowercase(Locale.ROOT).contains(t) }
+        // "west" means Westlake (a main place) even though Westlake Villas also contains it.
+        val hits = Places.main.filter { it.name.lowercase(Locale.ROOT).contains(t) }
+            .ifEmpty { Places.all.filter { it.name.lowercase(Locale.ROOT).contains(t) } }
         return hits.singleOrNull() ?: Geo.cached(text)
     }
 

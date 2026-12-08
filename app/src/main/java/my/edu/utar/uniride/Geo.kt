@@ -10,9 +10,10 @@ import java.util.Locale
 /**
  * Turns a place a user typed ("Westlake", "Aeon Mall Ipoh", "KL Sentral") into map coordinates.
  *
- * The app's own places ([Places.all]) are known straight away. Anything else is looked up once on
- * OpenStreetMap's Nominatim search (in Malaysia, nearest to Kampar first) and remembered on the phone,
- * so the same name never needs the network again. Every lookup blocks, so call it off the main thread.
+ * The app's own places ([Places.all]) are known straight away, also when only part of the name is typed.
+ * Anything else is looked up on OpenStreetMap: Photon first (it finds buildings from part of a name and
+ * ranks places near Kampar first), then Nominatim. A found place is remembered on the phone, so the same
+ * name never needs the network again. Every lookup blocks, so call it off the main thread.
  */
 object Geo {
     private const val PREFS = "geo"
@@ -54,16 +55,100 @@ object Geo {
         return Place(name, hit.lat, hit.lon)
     }
 
+    /** Remembers that [name] is at this spot, e.g. after the user picked it from the suggestions. */
+    fun remember(ctx: Context, name: String, lat: Double, lon: Double) {
+        init(ctx)
+        if (name.isBlank() || known(name) != null) return
+        synchronized(memory) { memory[key(name)] = Place(key(name), lat, lon) }
+        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(key(name), "$lat,$lon").apply()
+    }
+
     /** Coordinates for [name], looking it up online if needed. Null when nothing matches or there is no internet. */
     fun lookup(ctx: Context, name: String): Place? {
         init(ctx)
         if (name.isBlank()) return null
         cached(name)?.let { return it }
-        val found = search(name) ?: return null
-        synchronized(memory) { memory[key(name)] = found }
-        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(key(name), "${found.lat},${found.lon}").apply()
+        // Part of one of our names ("lib", "unisuites b") is enough.
+        Places.matching(name).firstOrNull()?.let { return Place(name.trim(), it.lat, it.lon) }
+        // Photon guesses freely, so keep only a place that shares a word with what was typed.
+        val typed = Places.words(name).filter { it.length >= 3 }
+        val sure = photon(name, 5).firstOrNull { h ->
+            val have = Places.words(h.name + " " + h.area)
+            typed.any { w -> have.any { it.startsWith(w) } }
+        }
+        val found = sure?.let { Place(name, it.lat, it.lon) } ?: search(name) ?: return null
+        remember(ctx, name, found.lat, found.lon)
         return Place(name.trim(), found.lat, found.lon)
+    }
+
+    /** One suggestion under the From / To box: a name, where it is ([area], may be empty) and its spot. */
+    data class Hit(val name: String, val area: String, val lat: Double, val lon: Double) {
+        override fun toString() = name
+    }
+
+    /**
+     * Places to suggest while [typed] is being typed: our own places that fit first, then places that this
+     * phone looked up before, then Photon's (when online). Blocks; call it off the main thread.
+     */
+    fun suggest(ctx: Context, typed: String, max: Int = 8): List<Hit> {
+        init(ctx)
+        val t = typed.trim()
+        if (t.length < 2) return emptyList()
+        val out = ArrayList<Hit>()
+        val nearby = ctx.getString(R.string.place_near_campus)
+        for (p in Places.matching(t)) out.add(Hit(p.name, nearby, p.lat, p.lon))
+        synchronized(memory) {
+            for ((k, p) in memory) if (Places.fits(k, t)) out.add(Hit(tidyCase(k), ctx.getString(R.string.place_used_before), p.lat, p.lon))
+        }
+        if (out.size < max) out.addAll(photon(t, max))
+        // One line per name, and no two pins on (almost) the same spot.
+        val seen = HashSet<String>()
+        val kept = ArrayList<Hit>()
+        for (h in out) {
+            if (!seen.add(key(h.name))) continue
+            if (kept.any { Places.haversineKm(Place("", it.lat, it.lon), Place("", h.lat, h.lon)) < 0.03 && key(it.name).contains(key(h.name)) }) continue
+            kept.add(h)
+            if (kept.size >= max) break
+        }
+        return kept
+    }
+
+    /** "kampar putra" -> "Kampar Putra", for names remembered in lower case. */
+    private fun tidyCase(k: String) = k.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.titlecase(Locale.ROOT) } }
+
+    /** Photon (OpenStreetMap search that matches part of a name), places in Malaysia, nearest to UTAR first. */
+    private fun photon(name: String, max: Int): List<Hit> {
+        val q = URLEncoder.encode(name.trim(), "UTF-8")
+        val url = "https://photon.komoot.io/api/?q=$q&limit=${max + 6}&lat=4.3385&lon=101.1387&lang=en"
+        val conn = try { URL(url).openConnection() as HttpURLConnection } catch (e: Exception) { return emptyList() }
+        conn.connectTimeout = 6000
+        conn.readTimeout = 6000
+        conn.setRequestProperty("User-Agent", "UniRide/1.3 (Android carpool app)")
+        return try {
+            if (conn.responseCode != 200) return emptyList()
+            val features = org.json.JSONObject(conn.inputStream.bufferedReader().use { it.readText() }).getJSONArray("features")
+            val out = ArrayList<Hit>()
+            for (i in 0 until features.length()) {
+                val f = features.getJSONObject(i)
+                val p = f.getJSONObject("properties")
+                if (p.optString("countrycode").uppercase(Locale.ROOT) != "MY") continue
+                val c = f.getJSONObject("geometry").getJSONArray("coordinates")
+                val title = p.optString("name").ifEmpty {
+                    listOf(p.optString("housenumber"), p.optString("street")).filter { it.isNotEmpty() }.joinToString(" ")
+                }
+                if (title.isEmpty()) continue
+                val area = listOf("street", "district", "city", "state").map { p.optString(it) }
+                    .filter { it.isNotEmpty() && it != title }.distinct().take(2).joinToString(", ")
+                out.add(Hit(title, area, c.getDouble(1), c.getDouble(0)))
+                if (out.size >= max) break
+            }
+            out
+        } catch (e: Exception) {
+            emptyList()
+        } finally {
+            conn.disconnect()
+        }
     }
 
     /** Nominatim search, limited to Malaysia and biased to the Kampar area. At most one call a second. */
@@ -80,7 +165,7 @@ object Geo {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
-        conn.setRequestProperty("User-Agent", "UniRide/1.1 (Android carpool app)")
+        conn.setRequestProperty("User-Agent", "UniRide/1.3 (Android carpool app)")
         conn.setRequestProperty("Accept-Language", "en")
         return try {
             if (conn.responseCode != 200) return null

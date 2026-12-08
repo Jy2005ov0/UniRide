@@ -392,7 +392,9 @@
     <string name="post_to_hint">Destinasi, cth. UTAR Kampar Campus</string>
     <string name="place_looking">Mencari di peta…</string>
     <string name="place_not_found">Tidak menemui “%1$s” di peta. Semak ejaan atau tambah nama bandar, cth. “Aeon Mall Ipoh”. Perlukan internet.</string>
-    <string name="map_drag_hint">Tekan lama pada pin, kemudian seret ke tempat yang tepat. Guna dua jari untuk gerak atau zum peta, atau tekan + dan −.</string>
+    <string name="place_near_campus">Sekitar Kampar</string>
+    <string name="place_used_before">Pernah dicari di telefon ini</string>
+    <string name="map_drag_hint">Bukan bangunan yang tepat? Tekan lama pada pin, kemudian seret ke tempat yang betul. Guna dua jari untuk gerak atau zum peta, atau tekan + dan −.</string>
     <string name="zoom_in">Zum masuk</string>
     <string name="zoom_out">Zum keluar</string>
     <string name="route_unknown">Peta tidak tersedia untuk tempat ini</string>

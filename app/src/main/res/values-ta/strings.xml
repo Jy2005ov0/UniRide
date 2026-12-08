@@ -404,7 +404,9 @@
     <string name="post_to_hint">சேருமிடம், எ.கா. UTAR Kampar Campus</string>
     <string name="place_looking">வரைபடத்தில் தேடுகிறது…</string>
     <string name="place_not_found">“%1$s” வரைபடத்தில் கிடைக்கவில்லை. எழுத்துப்பிழையைச் சரிபார்க்கவும் அல்லது நகரத்தைச் சேர்க்கவும், எ.கா. “Aeon Mall Ipoh”. இணையம் தேவை.</string>
-    <string name="map_drag_hint">குறியை அழுத்திப் பிடித்து சரியான இடத்துக்கு இழுக்கவும். வரைபடத்தை நகர்த்த அல்லது பெரிதாக்க இரு விரல்களைப் பயன்படுத்தவும், அல்லது + மற்றும் − அழுத்தவும்.</string>
+    <string name="place_near_campus">கம்பார் சுற்றுவட்டாரம்</string>
+    <string name="place_used_before">இந்தத் தொலைபேசியில் முன்பு தேடியது</string>
+    <string name="map_drag_hint">சரியான கட்டடம் இல்லையா? குறியை அழுத்திப் பிடித்து சரியான இடத்துக்கு இழுக்கவும். வரைபடத்தை நகர்த்த அல்லது பெரிதாக்க இரு விரல்களைப் பயன்படுத்தவும், அல்லது + மற்றும் − அழுத்தவும்.</string>
     <string name="zoom_in">பெரிதாக்கு</string>
     <string name="zoom_out">சிறிதாக்கு</string>
     <string name="route_unknown">இந்த இடங்களுக்கு வரைபடம் இல்லை</string>
