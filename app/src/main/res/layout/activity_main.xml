@@ -23,7 +23,9 @@
                     android:textColor="@color/text_secondary" android:textSize="14sp" />
                 <TextView
                     android:id="@+id/hello"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:autoSizeMaxTextSize="24sp" android:autoSizeMinTextSize="16sp"
+                    android:autoSizeTextType="uniform" android:ellipsize="end" android:maxLines="1"
                     android:fontFamily="@font/jakarta_extrabold" android:textColor="@color/ink" android:textSize="24sp" />
             </LinearLayout>
             <!-- the bell: ride reminders and recent activity -->

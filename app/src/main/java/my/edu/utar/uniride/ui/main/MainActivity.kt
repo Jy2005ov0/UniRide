@@ -61,7 +61,8 @@ class MainActivity : BaseActivity() {
                 else -> R.string.greet_evening
             }
         )
-        findViewById<TextView>(R.id.hello).text = user.name.split(" ").take(2).joinToString(" ") + " 👋"
+        // The whole name; a long one shrinks to fit on one line (see activity_main.xml).
+        findViewById<TextView>(R.id.hello).text = user.name.trim() + " 👋"
 
         val avatar = findViewById<TextView>(R.id.avatar)
         if (guest) avatar.setText(R.string.initial_guest) else {
