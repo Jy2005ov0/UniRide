@@ -96,9 +96,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             )
         }
         if (o < 8) {
-            // Version 8: the new price (RM2.00 a seat plus the shared distance cost) for rides already saved.
+            // Version 8: the new price (RM1.00 a seat plus the shared distance cost) for rides already saved.
             db.execSQL(
-                "UPDATE rides SET rate_cents = CAST(ROUND((200 + km * 60.0 / (seats_total + 1)) / 10.0) * 10 AS INTEGER)"
+                "UPDATE rides SET rate_cents = CAST(ROUND((100 + km * 60.0 / (seats_total + 1)) / 10.0) * 10 AS INTEGER)"
             )
         }
     }

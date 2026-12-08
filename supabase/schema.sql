@@ -189,7 +189,7 @@ begin
   if exists (select 1 from public.blocks where user_id = q.rider_id and driver_id = me) then return -1; end if;
   insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type,
                             o_lat, o_lon, d_lat, d_lon)
-  values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, (round((200 + q.km * 60 / (n + 1)) / 10) * 10)::int,
+  values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, (round((100 + q.km * 60 / (n + 1)) / 10) * 10)::int,
           case when q.km <= 30 then 'COMMUTE' else 'LONG' end, q.o_lat, q.o_lon, q.d_lat, q.d_lon)
   returning id into rid;
   insert into public.bookings (ride_id, user_id, created_ms, status) values (rid, q.rider_id, public.now_ms(), 'BOOKED');
@@ -346,9 +346,9 @@ insert into public.profiles (id, email, name, car_model, car_colour, car_plate) 
   ('00000000-0000-0000-0000-00000000a002', 'meiling@demo.uniride',  'Mei Ling', 'Honda City',   'Silver', 'WVB 3307'),
   ('00000000-0000-0000-0000-00000000a003', 'karthik@demo.uniride',  'Karthik',  'Proton Saga',  'Red',    'PKA 1295');
 
--- Rate per seat = RM2.00 + km x RM0.60 / (seats + 1), rounded to 10 sen, as in the app.
+-- Rate per seat = RM1.00 + km x RM0.60 / (seats + 1), rounded to 10 sen, as in the app.
 insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type, women_only)
-select d::uuid, o, t, public.now_ms() + h * 3600000, s, s, km, (round((200 + km * 60 / (s + 1)) / 10) * 10)::int,
+select d::uuid, o, t, public.now_ms() + h * 3600000, s, s, km, (round((100 + km * 60 / (s + 1)) / 10) * 10)::int,
        case when km <= 30 then 'COMMUTE' else 'LONG' end, w
 from (values
   ('00000000-0000-0000-0000-00000000a001', 'Westlake',             'UTAR Kampar Campus',   20, 3, 4.2,   false),

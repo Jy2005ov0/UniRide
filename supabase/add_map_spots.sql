@@ -25,7 +25,7 @@ begin
   if exists (select 1 from public.blocks where user_id = q.rider_id and driver_id = me) then return -1; end if;
   insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type,
                             o_lat, o_lon, d_lat, d_lon)
-  values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, (round((200 + q.km * 60 / (n + 1)) / 10) * 10)::int,
+  values (me, q.origin, q.dest, q.depart_ms, n, n - 1, q.km, (round((100 + q.km * 60 / (n + 1)) / 10) * 10)::int,
           case when q.km <= 30 then 'COMMUTE' else 'LONG' end, q.o_lat, q.o_lon, q.d_lat, q.d_lon)
   returning id into rid;
   insert into public.bookings (ride_id, user_id, created_ms, status) values (rid, q.rider_id, public.now_ms(), 'BOOKED');

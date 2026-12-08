@@ -76,8 +76,8 @@ check("reports, blocks and requests tables exist", {"reports", "blocks", "reques
 check("rides and requests got the map spot columns",
       {"o_lat", "o_lon", "d_lat", "d_lon"} <= cols(new, "rides") and {"o_lat", "o_lon", "d_lat", "d_lon"} <= cols(new, "requests"))
 check("chat and live location tables exist", {"messages", "ride_locations"} <= tables, str(tables))
-low = new.execute("SELECT COUNT(*) FROM rides WHERE rate_cents < 200").fetchone()[0]
-check("old rides are repriced: every seat is at least RM2.00", low == 0, f"{low} rides below RM2.00")
+low = new.execute("SELECT COUNT(*) FROM rides WHERE rate_cents < 100").fetchone()[0]
+check("old rides are repriced: every seat is at least RM1.00", low == 0, f"{low} rides below RM1.00")
 check("schema is sound", new.execute("PRAGMA integrity_check").fetchone()[0] == "ok")
 
 log = adb("logcat", "-d", "-b", "crash", "-b", "main", timeout=120)
