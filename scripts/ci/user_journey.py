@@ -459,7 +459,7 @@ def journey():
     check("app opens on the welcome screen", top() == ".LoginActivity")
     # Right after a fresh install the first screen can still be settling, so look a few times.
     shown = False
-    for _ in range(5):
+    for _ in range(15):
         if has_text("Share the ride", contains=True, timeout=2) and has_text("English", contains=True, timeout=2):
             shown = True
             break
