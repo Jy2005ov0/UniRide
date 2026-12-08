@@ -577,8 +577,6 @@ class RideDetailActivity : BaseActivity() {
         }
         sheet.onRelease = { dy -> slide(if (kotlin.math.abs(dy) > dp(40)) dy > 0 else sheetDown) }
     }
-        }
-    }
 
     /** Hands over to Google Maps, which shows live traffic for the same trip. */
     private fun navigate() {
