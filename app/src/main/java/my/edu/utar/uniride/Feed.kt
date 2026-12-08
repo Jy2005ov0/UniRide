@@ -34,6 +34,8 @@ data class FeedItem(
         const val MY_BOOKING = 2
         const val RIDER_JOINED = 3   // someone booked a seat on the user's ride
         const val RATED_ME = 4
+        const val RIDE_CANCELLED = 5 // the driver cancelled a ride the user booked ([comment] = reason key)
+        const val RIDER_LEFT = 6     // a passenger cancelled their seat on the user's ride ([comment] = reason key)
     }
 }
 
@@ -51,7 +53,7 @@ object Feed {
         for (r in Reminders.upcoming(db, uid, now).filter { it.departMs - now < DAY }.sortedBy { it.departMs })
             out.add(FeedItem(FeedItem.LEAVING_SOON, r.departMs, r.driverName, r.id, r.origin, r.dest))
         for (r in db.myBookings(uid).filter { it.departMs < now && now - it.departMs < 14 * DAY && db.myRating(it.id, uid) == 0 }
-            .sortedByDescending { it.departMs })
+            .filter { !it.cancelled }.sortedByDescending { it.departMs })
             out.add(FeedItem(FeedItem.TO_RATE, r.departMs, r.driverName, r.id, r.origin, r.dest))
         return out
     }
@@ -160,6 +162,10 @@ object Feed {
             FeedItem.TO_RATE -> ctx.getString(R.string.feed_to_rate, first) to route
             FeedItem.MY_BOOKING -> ctx.getString(R.string.feed_my_booking, first) to "$route · ${Reviews.ago(ctx, item.timeMs, now)}"
             FeedItem.RIDER_JOINED -> ctx.getString(R.string.feed_rider_joined, first) to "$route · ${Reviews.ago(ctx, item.timeMs, now)}"
+            FeedItem.RIDE_CANCELLED -> ctx.getString(R.string.feed_ride_cancelled, first) to
+                "${Rules.cancelText(ctx, item.comment)} · $route · ${Reviews.ago(ctx, item.timeMs, now)}"
+            FeedItem.RIDER_LEFT -> ctx.getString(R.string.feed_rider_left, first) to
+                "${Rules.cancelText(ctx, item.comment)} · $route · ${Reviews.ago(ctx, item.timeMs, now)}"
             else -> ctx.getString(R.string.feed_rated_me, first, "★".repeat(item.stars.coerceIn(0, 5))) to
                 (if (item.comment.isNotBlank()) ctx.getString(R.string.quoted, item.comment) + " · " else "") + Reviews.ago(ctx, item.timeMs, now)
         }
@@ -172,6 +178,7 @@ object Feed {
             FeedItem.TO_RATE -> R.drawable.ic_star to R.color.amber
             FeedItem.MY_BOOKING -> R.drawable.ic_check to R.color.emerald
             FeedItem.RIDER_JOINED -> R.drawable.ic_person to R.color.emerald
+            FeedItem.RIDE_CANCELLED, FeedItem.RIDER_LEFT -> R.drawable.ic_block to R.color.rose
             else -> R.drawable.ic_star to R.color.amber
         }
         val row = LinearLayout(activity).apply {

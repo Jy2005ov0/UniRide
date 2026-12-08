@@ -9,6 +9,8 @@ drop table if exists public.ride_locations, public.messages, public.requests, pu
 drop function if exists public.handle_new_user() cascade;
 drop function if exists public.book_seat(bigint);
 drop function if exists public.cancel_booking(bigint);
+drop function if exists public.cancel_booking(bigint, text);
+drop function if exists public.cancel_ride(bigint, text);
 drop function if exists public.accept_request(bigint, int);
 drop function if exists public.on_ride(bigint);
 drop function if exists public.can_share(bigint);
@@ -46,6 +48,8 @@ create table public.rides (
   women_only  boolean not null default false,
   o_lat double precision, o_lon double precision,   -- exact pick-up spot dragged on the map (optional)
   d_lat double precision, d_lon double precision,   -- exact drop-off spot (optional)
+  cancel_reason text check (cancel_reason in ('emergency', 'car_trouble', 'plans_changed', 'other')),  -- set when the driver cancels
+  cancelled_ms  bigint,
   created_at  timestamptz not null default now(),
   check (seats_left between 0 and seats_total)
 );
@@ -55,7 +59,9 @@ create table public.bookings (
   ride_id    bigint not null references public.rides(id) on delete cascade,
   user_id    uuid not null references public.profiles(id) on delete cascade,
   created_ms bigint not null,
-  status     text not null check (status in ('BOOKED', 'CANCELLED'))
+  status     text not null check (status in ('BOOKED', 'CANCELLED')),
+  cancel_reason text check (cancel_reason in ('emergency', 'car_trouble', 'plans_changed', 'other')),  -- why the passenger cancelled
+  cancelled_ms  bigint
 );
 create index on public.bookings(ride_id);
 create index on public.bookings(user_id);
@@ -134,7 +140,8 @@ create function public.now_ms() returns bigint language sql stable as $$
   select (extract(epoch from now()) * 1000)::bigint
 $$;
 
--- Returns 0 booked, 1 full, 2 already booked, 3 own ride, 4 not found, 5 driver blocked, 6 already left.
+-- Returns 0 booked, 1 full, 2 already booked, 3 own ride, 4 not found, 5 driver blocked, 6 already left,
+-- 7 cancelled by the driver.
 create function public.book_seat(p_ride bigint) returns int
 language plpgsql security definer set search_path = public as $$
 declare
@@ -145,6 +152,7 @@ begin
   select * into r from public.rides where id = p_ride for update;
   if not found then return 4; end if;
   if r.driver_id = me then return 3; end if;
+  if r.cancel_reason is not null then return 7; end if;
   if r.depart_ms <= public.now_ms() then return 6; end if;
   if exists (select 1 from public.bookings where ride_id = p_ride and user_id = me and status = 'BOOKED') then return 2; end if;
   if exists (select 1 from public.blocks where user_id = me and driver_id = r.driver_id) then return 5; end if;
@@ -155,7 +163,8 @@ begin
 end $$;
 
 -- Returns true when a booking was cancelled. A ride that has left cannot be cancelled.
-create function public.cancel_booking(p_ride bigint) returns boolean
+-- The passenger says why: emergency, car_trouble, plans_changed or other.
+create function public.cancel_booking(p_ride bigint, p_reason text default 'other') returns boolean
 language plpgsql security definer set search_path = public as $$
 declare
   me  uuid := auth.uid();
@@ -166,8 +175,26 @@ begin
   if not found then return false; end if;
   select id into bid from public.bookings where ride_id = p_ride and user_id = me and status = 'BOOKED' limit 1;
   if bid is null then return false; end if;
-  update public.bookings set status = 'CANCELLED' where id = bid;
+  update public.bookings set status = 'CANCELLED', cancelled_ms = public.now_ms(),
+         cancel_reason = case when p_reason in ('emergency', 'car_trouble', 'plans_changed', 'other') then p_reason else 'other' end
+   where id = bid;
   update public.rides set seats_left = seats_left + 1 where id = p_ride;
+  return true;
+end $$;
+
+-- The driver cancels the whole ride before it leaves (for example an emergency). The passengers'
+-- bookings stay, so they see "Cancelled by the driver" and the reason.
+create function public.cancel_ride(p_ride bigint, p_reason text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  update public.rides set cancelled_ms = public.now_ms(),
+         cancel_reason = case when p_reason in ('emergency', 'car_trouble', 'plans_changed', 'other') then p_reason else 'other' end
+   where id = p_ride and driver_id = me and cancel_reason is null and depart_ms > public.now_ms();
+  if not found then return false; end if;
+  delete from public.ride_locations where ride_id = p_ride;
   return true;
 end $$;
 
@@ -198,8 +225,8 @@ begin
   return rid;
 end $$;
 
-revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) from public, anon;
-grant execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) to authenticated;
+revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.accept_request(bigint, int) from public, anon;
+grant execute on function public.book_seat(bigint), public.cancel_booking(bigint, text), public.cancel_ride(bigint, text), public.accept_request(bigint, int) to authenticated;
 
 -- A user can delete their own account; everything they made goes with it (on delete cascade).
 create function public.delete_my_account() returns boolean
@@ -243,7 +270,7 @@ create policy "own profile: update" on public.profiles for update to authenticat
 -- Rides: everyone (guests too) can browse; you post rides as yourself. Seats change only through book_seat.
 create policy "rides: browse" on public.rides for select to anon, authenticated using (true);
 create policy "rides: post"   on public.rides for insert to authenticated
-  with check (driver_id = auth.uid() and seats_left = seats_total);
+  with check (driver_id = auth.uid() and seats_left = seats_total and cancel_reason is null);
 
 -- Bookings: your own, and the bookings on rides you drive. Made only through book_seat / cancel_booking.
 create policy "bookings: mine or my rides" on public.bookings for select to authenticated
@@ -253,7 +280,7 @@ create policy "bookings: mine or my rides" on public.bookings for select to auth
 create policy "ratings: read" on public.ratings for select to anon, authenticated using (true);
 create policy "ratings: rate" on public.ratings for insert to authenticated
   with check (rater_id = auth.uid()
-    and exists (select 1 from public.rides r where r.id = ride_id and r.driver_id = ratings.driver_id)
+    and exists (select 1 from public.rides r where r.id = ride_id and r.driver_id = ratings.driver_id and r.cancel_reason is null)
     and exists (select 1 from public.bookings b where b.ride_id = ratings.ride_id and b.user_id = auth.uid() and b.status = 'BOOKED'));
 create policy "ratings: change mine" on public.ratings for update to authenticated
   using (rater_id = auth.uid()) with check (rater_id = auth.uid());
@@ -323,7 +350,7 @@ $$;
 -- until 4 hours after.
 create or replace function public.can_share(p_ride bigint) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.rides where id = p_ride and driver_id = auth.uid()
+  select exists (select 1 from public.rides where id = p_ride and driver_id = auth.uid() and cancel_reason is null
                  and public.now_ms() between depart_ms - 30 * 60000 and depart_ms + 4 * 3600000)
 $$;
 

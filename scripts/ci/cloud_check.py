@@ -239,6 +239,8 @@ def main():
                     driver, "resolution=merge-duplicates")
         check("location cannot be shared 4 hours after the ride left", s >= 400, f"HTTP {s}: {j}")
 
+    emergency_cancel(rider, driver, other, ride)
+
     s, j = call("POST", "/auth/v1/logout", {}, rider)
     check("log out", s in (200, 204), f"HTTP {s}: {j}")
     finish()
@@ -263,6 +265,40 @@ def clean_up():
         check("the deleted account can no longer log in", s >= 400, f"HTTP {s}")
         s, j = call("GET", f"/rest/v1/rides?select=id&driver_id=eq.{uid}")
         check("its rides are gone", s == 200 and j == [], f"HTTP {s}: {j}")
+
+
+def emergency_cancel(rider, driver, other, ride):
+    """Cancelling with a reason (add_emergency_cancel.sql), on the test driver's own ride only."""
+    s, j = call("GET", "/rest/v1/rides?select=cancel_reason&limit=1")
+    if not check("rides have the cancel columns (add_emergency_cancel.sql)", s == 200, f"HTTP {s}: {str(j)[:200]}"):
+        print("      -> run supabase/add_emergency_cancel.sql in the Supabase SQL Editor")
+        return
+    call("POST", "/rest/v1/rpc/book_seat", {"p_ride": ride["id"]}, rider)
+    s, ok = call("POST", "/rest/v1/rpc/cancel_booking", {"p_ride": ride["id"], "p_reason": "emergency"}, rider)
+    check("a passenger cancels their seat with a reason", s == 200 and ok is True, f"HTTP {s}: {ok}")
+    s, j = call("GET", f"/rest/v1/bookings?select=status,cancel_reason,cancelled_ms&ride_id=eq.{ride['id']}&order=id.desc", token=driver)
+    check("the driver sees why the seat was cancelled", s == 200 and j and j[0]["cancel_reason"] == "emergency"
+          and j[0]["cancelled_ms"], f"HTTP {s}: {j}")
+    s, code = call("POST", "/rest/v1/rpc/book_seat", {"p_ride": ride["id"]}, rider)
+    check("the passenger books again", s == 200 and code == 0, f"HTTP {s}: {code}")
+    s, ok = call("POST", "/rest/v1/rpc/cancel_ride", {"p_ride": ride["id"], "p_reason": "car_trouble"}, rider)
+    check("a passenger cannot cancel the driver's ride", s >= 400 or ok is False, f"HTTP {s}: {ok}")
+    s, ok = call("POST", "/rest/v1/rpc/cancel_ride", {"p_ride": ride["id"], "p_reason": "car_trouble"}, other)
+    check("another student cannot cancel it either", s >= 400 or ok is False, f"HTTP {s}: {ok}")
+    s, ok = call("POST", "/rest/v1/rpc/cancel_ride", {"p_ride": ride["id"], "p_reason": "car_trouble"}, driver)
+    check("the driver cancels the ride with a reason", s == 200 and ok is True, f"HTTP {s}: {ok}")
+    s, j = call("GET", f"/rest/v1/rides?select=cancel_reason,cancelled_ms&id=eq.{ride['id']}")
+    check("everyone sees the ride is cancelled and why", s == 200 and j and j[0]["cancel_reason"] == "car_trouble", f"HTTP {s}: {j}")
+    s, j = call("GET", "/rest/v1/bookings?select=ride_id,status&status=eq.BOOKED", token=rider)
+    check("the passenger keeps the booking, so the app can tell them", s == 200 and any(b["ride_id"] == ride["id"] for b in j), f"{j}")
+    s, code = call("POST", "/rest/v1/rpc/book_seat", {"p_ride": ride["id"]}, other)
+    check("a cancelled ride cannot be booked", s == 200 and code == 7, f"HTTP {s}: {code}")
+    s, ok = call("POST", "/rest/v1/rpc/cancel_ride", {"p_ride": ride["id"], "p_reason": "other"}, driver)
+    check("a ride cannot be cancelled twice", s == 200 and ok is False, f"HTTP {s}: {ok}")
+    s, j = call("POST", "/rest/v1/rides", {"driver_id": ride["driver_id"], "origin": "Cloud check", "dest": "UTAR Kampar Campus",
+                "depart_ms": now_ms() + 86400_000, "seats_total": 1, "seats_left": 1, "km": 2.0, "rate_cents": 130,
+                "type": "COMMUTE", "cancel_reason": "other"}, driver)
+    check("a ride cannot be posted as already cancelled", s >= 400, f"HTTP {s}: {j}")
 
 
 s_tables = False

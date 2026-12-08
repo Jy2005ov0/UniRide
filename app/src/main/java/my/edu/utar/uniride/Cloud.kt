@@ -227,8 +227,22 @@ object Cloud {
     fun deleteAccount(ctx: Context): Boolean =
         call("POST", "/rest/v1/rpc/delete_my_account", JSONObject(), mustToken(ctx)).trim().toBoolean()
 
-    fun cancel(ctx: Context, rideId: Long): Boolean =
-        call("POST", "/rest/v1/rpc/cancel_booking", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toBoolean()
+    /** Cancels the user's seat with a reason. A project without add_emergency_cancel.sql takes no reason. */
+    fun cancel(ctx: Context, rideId: Long, reason: String): Boolean {
+        val token = mustToken(ctx)
+        return try {
+            call("POST", "/rest/v1/rpc/cancel_booking", JSONObject().put("p_ride", rideId).put("p_reason", reason), token)
+                .trim().toBoolean()
+        } catch (e: Failure) {
+            if (!e.says("cancel_booking", "p_reason")) throw e
+            call("POST", "/rest/v1/rpc/cancel_booking", JSONObject().put("p_ride", rideId), token).trim().toBoolean()
+        }
+    }
+
+    /** The driver cancels the whole ride with a reason (cancel_ride). */
+    fun cancelRide(ctx: Context, rideId: Long, reason: String): Boolean =
+        call("POST", "/rest/v1/rpc/cancel_ride", JSONObject().put("p_ride", rideId).put("p_reason", reason), mustToken(ctx))
+            .trim().toBoolean()
 
     fun rate(ctx: Context, rideId: Long, driver: String, stars: Int, tags: Collection<String>, comment: String) {
         val body = JSONObject().put("ride_id", rideId).put("rater_id", userId(ctx)).put("driver_id", driver).put("stars", stars)

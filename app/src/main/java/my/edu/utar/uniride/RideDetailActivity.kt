@@ -117,6 +117,9 @@ class RideDetailActivity : BaseActivity() {
         }
         findViewById<Button>(R.id.btn_live).setOnClickListener { onLiveClicked() }
 
+        Fx.pressable(findViewById(R.id.btn_cancel_ride))
+        findViewById<Button>(R.id.btn_cancel_ride).setOnClickListener { cancelRide() }
+
         val sos = findViewById<Button>(R.id.btn_sos)
         Fx.pressable(sos)
         sos.setOnClickListener { sos() }
@@ -157,18 +160,24 @@ class RideDetailActivity : BaseActivity() {
         val blocked = !mine && db.isBlocked(uid, ride.driverId)
         // Once the ride has left it can no longer be booked or cancelled.
         val left = ride.departMs <= System.currentTimeMillis()
-        btnBook.visibility = if (mine || left || (blocked && !booked)) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.btn_rate).visibility = if (booked) View.VISIBLE else View.GONE
+        val cancelled = ride.cancelled
+        btnBook.visibility = if (mine || left || cancelled || (blocked && !booked)) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.btn_rate).visibility = if (booked && !cancelled) View.VISIBLE else View.GONE
+        val note = findViewById<TextView>(R.id.cancelled_note)
+        if (cancelled) show(note, getString(if (mine) R.string.cancelled_you else R.string.cancelled_by_driver,
+            Rules.cancelText(this, ride.cancelReason)))
+        else note.visibility = View.GONE
 
         // SOS for the people on this trip: riders who booked it and the driver.
         val account = !Session.isGuest(this)
         // It stays during the trip (up to 12 hours after it leaves).
-        val onTrip = System.currentTimeMillis() < ride.departMs + 12 * 3_600_000L
+        val onTrip = System.currentTimeMillis() < ride.departMs + 12 * 3_600_000L && !cancelled
         findViewById<View>(R.id.btn_sos).visibility = if (account && (booked || mine) && onTrip) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.btn_cancel_ride).visibility = if (account && mine && !left && !cancelled) View.VISIBLE else View.GONE
         // The ride's chat: the driver and the riders who booked.
         findViewById<View>(R.id.btn_chat).visibility = if (account && (booked || mine)) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btn_chat).setText(if (mine) R.string.chat_open_driver else R.string.chat_open)
-        refreshLive(account && mine, account && booked)
+        refreshLive(account && mine && !cancelled, account && booked && !cancelled)
         // Report and block are about someone else, so not on your own ride, and not for guests.
         val other = if (account && !mine) View.VISIBLE else View.GONE
         findViewById<View>(R.id.action_report).visibility = other
@@ -177,7 +186,9 @@ class RideDetailActivity : BaseActivity() {
         findViewById<TextView>(R.id.action_report).setText(if (db.hasReported(ride.id, uid)) R.string.reported else R.string.report)
 
         val error = findViewById<TextView>(R.id.error)
-        if (left && !mine && !booked) {
+        if (cancelled) {
+            error.visibility = View.GONE
+        } else if (left && !mine && !booked) {
             error.setText(R.string.err_departed)
             error.visibility = View.VISIBLE
         } else if (blocked && !booked) {
@@ -362,6 +373,51 @@ class RideDetailActivity : BaseActivity() {
             getString(R.string.report_message), items, close = R.string.cancel)
     }
 
+    /** A pop-up listing the reasons to cancel (emergency first); [then] gets the chosen reason's key. */
+    private fun askReason(title: String, message: String, then: (String) -> Unit) {
+        val icons = mapOf("emergency" to R.drawable.ic_warning, "car_trouble" to R.drawable.ic_flag,
+            "plans_changed" to R.drawable.ic_calendar, "other" to R.drawable.ic_person)
+        val items = Rules.CANCEL_REASONS.map { key ->
+            Popup.Choice(Rules.cancelText(this, key), icons.getValue(key), "reason_$key",
+                danger = key == "emergency") { then(key) }
+        }
+        Popup.choices(this, R.drawable.ic_block, title, message, items, close = R.string.keep_it)
+    }
+
+    /** The driver cancels the whole ride: picks a reason, confirms, and every passenger is told. */
+    private fun cancelRide() {
+        askReason(getString(R.string.cancel_ride_title), getString(R.string.cancel_ride_reason)) { reason ->
+            val riders = ride.seatsTotal - ride.seatsLeft
+            Popup.show(
+                this, icon = R.drawable.ic_block,
+                title = getString(R.string.cancel_ride_title),
+                message = if (riders > 0) resources.getQuantityString(R.plurals.cancel_ride_riders, riders, riders,
+                    Rules.cancelText(this, reason)) else getString(R.string.cancel_ride_nobody),
+                primary = R.string.cancel_ride_yes,
+                onPrimary = {
+                    val button = findViewById<View>(R.id.btn_cancel_ride)
+                    button.isEnabled = false
+                    Store.cancelRide(this, ride.id, uid, reason) done@{ code ->
+                        if (isFinishing || isDestroyed) return@done
+                        button.isEnabled = true
+                        when (code) {
+                            0 -> {
+                                if (LocationService.sharing == ride.id) LocationService.stop(this)
+                                Reminders.cancel(this, ride.id)
+                                refreshRide()
+                                Popup.banner(this, R.string.ride_cancelled_ok)
+                            }
+                            1 -> { refreshRide(); showError(R.string.err_departed) }
+                            2 -> showError(R.string.err_cancel_setup)
+                            else -> showError(R.string.err_cloud)
+                        }
+                    }
+                },
+                secondary = R.string.keep_it
+            )
+        }
+    }
+
     private fun toggleBlock() {
         if (db.isBlocked(uid, ride.driverId)) {
             Store.unblock(this, uid, ride.driverId) { ok ->
@@ -409,18 +465,21 @@ class RideDetailActivity : BaseActivity() {
         if (!Session.requireAccount(this)) return
         findViewById<View>(R.id.error).visibility = View.GONE
         if (db.activeBookingId(ride.id, uid) != 0L) {
-            busy(true)
-            Store.cancel(this, ride.id, uid) { code ->
-                if (isFinishing || isDestroyed) return@cancel
-                busy(false)
-                when (code) {
-                    0 -> {
-                        Reminders.cancel(this, ride.id)
-                        refreshRide()
-                        Popup.banner(this, R.string.cancelled_ok)
+            // The passenger says why first (an emergency, plans changed...), so the driver knows.
+            askReason(getString(R.string.cancel_seat_title), getString(R.string.cancel_seat_message, ride.driverName)) { reason ->
+                busy(true)
+                Store.cancel(this, ride.id, uid, reason) { code ->
+                    if (isFinishing || isDestroyed) return@cancel
+                    busy(false)
+                    when (code) {
+                        0 -> {
+                            Reminders.cancel(this, ride.id)
+                            refreshRide()
+                            Popup.banner(this, R.string.cancelled_ok)
+                        }
+                        Store.OFFLINE -> showError(R.string.err_cloud)
+                        else -> { refreshRide(); showError(R.string.err_departed) }
                     }
-                    Store.OFFLINE -> showError(R.string.err_cloud)
-                    else -> { refreshRide(); showError(R.string.err_departed) }
                 }
             }
             return
@@ -468,6 +527,7 @@ class RideDetailActivity : BaseActivity() {
             3 -> showError(R.string.err_own)
             5 -> showError(R.string.err_blocked)
             6 -> { showError(R.string.err_departed); refreshRide() }
+            7 -> refreshRide()   // the driver cancelled it meanwhile: the note says so
             Store.OFFLINE -> showError(R.string.err_cloud)
             else -> finish()
         }

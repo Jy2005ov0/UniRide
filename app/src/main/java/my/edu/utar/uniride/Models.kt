@@ -42,8 +42,11 @@ data class Ride(
     val womenOnly: Boolean = false,
     val bookingId: Long = 0L,
     val pickup: Place? = null,   // exact spots chosen on the map, when the driver set them
-    val dropoff: Place? = null
-)
+    val dropoff: Place? = null,
+    val cancelReason: String? = null   // set when the driver cancelled the ride (a key of Rules.CANCEL_REASONS)
+) {
+    val cancelled get() = cancelReason != null
+}
 
 /** The user's own phone number and emergency contact (all optional). */
 data class Contact(val phone: String = "", val emName: String = "", val emPhone: String = "") {
@@ -76,6 +79,18 @@ object Rules {
     const val CO2_PER_KM = 0.17
     /** UniRide is for trips around the Kampar campus: a ride or request can be at most this long. */
     const val MAX_KM = 30.0
+
+    /** Why a driver or passenger cancels, saved as these keys; shown with [cancelText]. */
+    val CANCEL_REASONS = listOf("emergency", "car_trouble", "plans_changed", "other")
+
+    fun cancelText(ctx: android.content.Context, key: String?): String = ctx.getString(
+        when (key) {
+            "emergency" -> R.string.reason_emergency
+            "car_trouble" -> R.string.reason_car
+            "plans_changed" -> R.string.reason_plans
+            else -> R.string.reason_other
+        }
+    )
     val DOMAINS = listOf("@1utar.my", "@utar.edu.my")
 
     /** A phone number: 8 to 15 digits, allowing spaces, dashes and a leading +. */

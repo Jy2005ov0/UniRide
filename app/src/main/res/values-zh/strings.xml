@@ -457,4 +457,28 @@
     <string name="fare_how">价格怎么算？</string>
     <string name="fare_how_text">每个座位的价格 = RM1.00 + 道路距离 × RM0.60 ÷（提供的座位数 + 1），因为司机也分担费用。价格取整到最接近的 10 仙。\n\n例如：10 公里、3 个座位，就是 1.00 + 10 × 0.60 ÷ 4 = 每位乘客 RM2.50。行程最远 30 公里。</string>
     <string name="sheet_toggle">显示或隐藏行程详情</string>
+
+    <!-- cancelling a ride or a seat, with a reason -->
+    <string name="reason_emergency">紧急情况</string>
+    <string name="reason_car">车子出问题</string>
+    <string name="reason_plans">计划有变</string>
+    <string name="reason_other">其他原因</string>
+    <string name="tag_cancelled">已取消 · %1$s</string>
+    <string name="cancelled_by_driver">司机已取消这趟行程：%1$s。请另找一趟行程。</string>
+    <string name="cancelled_you">你已取消这趟行程：%1$s。乘客已收到通知。</string>
+    <string name="cancel_seat_title">取消你的座位？</string>
+    <string name="cancel_seat_message">告诉%1$s原因，让对方知道发生了什么。</string>
+    <string name="keep_it">保留</string>
+    <string name="cancel_ride">取消这趟行程</string>
+    <string name="cancel_ride_title">取消这趟行程？</string>
+    <string name="cancel_ride_reason">为什么要取消？乘客会看到原因。</string>
+    <string name="cancel_ride_nobody">还没有人预订。这趟行程会从“查找”中移除。</string>
+    <string name="cancel_ride_yes">是的，取消行程</string>
+    <string name="ride_cancelled_ok">行程已取消，乘客已收到通知。</string>
+    <string name="err_cancel_setup">在线数据库还没有开启取消行程功能。</string>
+    <string name="feed_ride_cancelled">%1$s 取消了你的行程</string>
+    <string name="feed_rider_left">%1$s 取消了座位</string>
+    <plurals name="cancel_ride_riders">
+        <item quantity="other">%1$d 位乘客会收到取消通知（%2$s）。</item>
+    </plurals>
 </resources>

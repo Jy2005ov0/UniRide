@@ -469,4 +469,29 @@
     <string name="fare_how">விலை எப்படிக் கணக்கிடப்படுகிறது?</string>
     <string name="fare_how_text">ஒரு இருக்கையின் விலை = RM1.00 + சாலைத் தூரம் × RM0.60 ÷ (வழங்கிய இருக்கைகள் + 1), ஏனெனில் ஓட்டுநரும் செலவைப் பகிர்கிறார். விலை அருகிலுள்ள 10 சென்னுக்கு முழுமையாக்கப்படும்.\n\nஉதாரணமாக, 3 இருக்கைகளுடன் 10 கி.மீ = 1.00 + 10 × 0.60 ÷ 4 = ஒரு பயணிக்கு RM2.50. பயணம் அதிகபட்சம் 30 கி.மீ.</string>
     <string name="sheet_toggle">பயண விவரங்களைக் காட்டு அல்லது மறை</string>
+
+    <!-- cancelling a ride or a seat, with a reason -->
+    <string name="reason_emergency">அவசரநிலை</string>
+    <string name="reason_car">கார் பழுது</string>
+    <string name="reason_plans">திட்டம் மாறியது</string>
+    <string name="reason_other">வேறு காரணம்</string>
+    <string name="tag_cancelled">ரத்து செய்யப்பட்டது · %1$s</string>
+    <string name="cancelled_by_driver">ஓட்டுநர் இந்தப் பயணத்தை ரத்து செய்தார்: %1$s. வேறு பயணத்தைத் தேடுங்கள்.</string>
+    <string name="cancelled_you">நீங்கள் இந்தப் பயணத்தை ரத்து செய்தீர்கள்: %1$s. பயணிகளுக்குத் தெரிவிக்கப்பட்டது.</string>
+    <string name="cancel_seat_title">உங்கள் இருக்கையை ரத்து செய்யவா?</string>
+    <string name="cancel_seat_message">%1$s அவர்களுக்குக் காரணத்தைச் சொல்லுங்கள்.</string>
+    <string name="keep_it">வைத்திரு</string>
+    <string name="cancel_ride">இந்தப் பயணத்தை ரத்து செய்</string>
+    <string name="cancel_ride_title">இந்தப் பயணத்தை ரத்து செய்யவா?</string>
+    <string name="cancel_ride_reason">ஏன் ரத்து செய்கிறீர்கள்? பயணிகள் காரணத்தைப் பார்ப்பார்கள்.</string>
+    <string name="cancel_ride_nobody">இன்னும் யாரும் முன்பதிவு செய்யவில்லை. இந்தப் பயணம் தேடலில் இருந்து நீக்கப்படும்.</string>
+    <string name="cancel_ride_yes">ஆம், பயணத்தை ரத்து செய்</string>
+    <string name="ride_cancelled_ok">பயணம் ரத்து செய்யப்பட்டது. பயணிகளுக்குத் தெரிவிக்கப்பட்டது.</string>
+    <string name="err_cancel_setup">ஆன்லைன் தரவுத்தளத்தில் பயண ரத்து இன்னும் இயக்கப்படவில்லை.</string>
+    <string name="feed_ride_cancelled">%1$s உங்கள் பயணத்தை ரத்து செய்தார்</string>
+    <string name="feed_rider_left">%1$s இருக்கையை ரத்து செய்தார்</string>
+    <plurals name="cancel_ride_riders">
+        <item quantity="one">உங்கள் பயணிக்கு ரத்து பற்றித் தெரிவிக்கப்படும் (%2$s).</item>
+        <item quantity="other">உங்கள் %1$d பயணிகளுக்கு ரத்து பற்றித் தெரிவிக்கப்படும் (%2$s).</item>
+    </plurals>
 </resources>

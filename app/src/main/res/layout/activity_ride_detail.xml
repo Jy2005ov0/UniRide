@@ -163,6 +163,13 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Shown when the driver cancelled this ride, with the reason. -->
+            <TextView android:id="@+id/cancelled_note"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:background="@drawable/bg_tag_rose"
+                android:fontFamily="@font/jakarta_bold" android:padding="12dp"
+                android:textColor="@color/rose" android:textSize="14sp" android:visibility="gone" />
+
             <TextView android:id="@+id/error"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:textColor="@color/danger" android:textSize="13sp"
@@ -189,6 +196,9 @@
                 android:background="@drawable/bg_btn_danger" android:drawableStart="@drawable/ic_warning"
                 android:drawableTint="#FFFFFF" android:paddingStart="20dp" android:paddingEnd="20dp"
                 android:text="@string/sos" android:visibility="gone" />
+            <!-- The driver can cancel the whole ride before it leaves, e.g. in an emergency. -->
+            <Button android:id="@+id/btn_cancel_ride" style="@style/BtnOutline" android:layout_marginTop="10dp"
+                android:text="@string/cancel_ride" android:textColor="@color/rose" android:visibility="gone" />
 
             <!-- share, report and block -->
             <LinearLayout

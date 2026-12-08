@@ -457,4 +457,28 @@
     <string name="fare_how">Bagaimana harga dikira?</string>
     <string name="fare_how_text">Setiap tempat duduk berharga RM1.00, ditambah jarak jalan × RM0.60 dibahagi dengan tempat duduk yang ditawarkan tambah satu, kerana pemandu turut berkongsi kos. Harga dibundarkan kepada 10 sen yang terdekat.\n\nContohnya, 10 km dengan 3 tempat duduk ialah 1.00 + 10 × 0.60 ÷ 4 = RM2.50 seorang penumpang. Perjalanan boleh sehingga 30 km.</string>
     <string name="sheet_toggle">Tunjuk atau sembunyi butiran perjalanan</string>
+
+    <!-- cancelling a ride or a seat, with a reason -->
+    <string name="reason_emergency">Kecemasan</string>
+    <string name="reason_car">Masalah kereta</string>
+    <string name="reason_plans">Rancangan berubah</string>
+    <string name="reason_other">Sebab lain</string>
+    <string name="tag_cancelled">DIBATALKAN · %1$s</string>
+    <string name="cancelled_by_driver">Pemandu membatalkan perjalanan ini: %1$s. Sila cari perjalanan lain.</string>
+    <string name="cancelled_you">Anda membatalkan perjalanan ini: %1$s. Penumpang anda telah dimaklumkan.</string>
+    <string name="cancel_seat_title">Batalkan tempat duduk anda?</string>
+    <string name="cancel_seat_message">Beritahu %1$s sebabnya, supaya mereka tahu.</string>
+    <string name="keep_it">Kekalkan</string>
+    <string name="cancel_ride">Batalkan perjalanan ini</string>
+    <string name="cancel_ride_title">Batalkan perjalanan ini?</string>
+    <string name="cancel_ride_reason">Kenapa anda membatalkan? Penumpang akan nampak sebabnya.</string>
+    <string name="cancel_ride_nobody">Belum ada yang menempah. Perjalanan ini akan dikeluarkan dari Cari.</string>
+    <string name="cancel_ride_yes">Ya, batalkan perjalanan</string>
+    <string name="ride_cancelled_ok">Perjalanan dibatalkan. Penumpang anda telah dimaklumkan.</string>
+    <string name="err_cancel_setup">Pembatalan perjalanan belum dihidupkan dalam pangkalan data dalam talian.</string>
+    <string name="feed_ride_cancelled">%1$s membatalkan perjalanan anda</string>
+    <string name="feed_rider_left">%1$s membatalkan tempat duduknya</string>
+    <plurals name="cancel_ride_riders">
+        <item quantity="other">%1$d penumpang anda akan dimaklumkan ia dibatalkan (%2$s).</item>
+    </plurals>
 </resources>

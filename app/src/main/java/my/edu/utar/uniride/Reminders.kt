@@ -72,7 +72,7 @@ object Reminders {
 
     /** The upcoming rides the user is on: seats they booked and rides they drive. */
     fun upcoming(db: Db, uid: Long, now: Long = System.currentTimeMillis()): List<Ride> =
-        (db.myBookings(uid) + db.myPosts(uid)).filter { it.departMs > now }.distinctBy { it.id }
+        (db.myBookings(uid) + db.myPosts(uid)).filter { it.departMs > now && !it.cancelled }.distinctBy { it.id }
 
     /** Sets every reminder again, e.g. after log-in, a reboot or a new lead time. */
     fun rescheduleAll(ctx: Context) {

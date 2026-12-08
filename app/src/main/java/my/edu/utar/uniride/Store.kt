@@ -16,7 +16,7 @@ object Store {
     private val main = Handler(Looper.getMainLooper())
 
     /** Code for "could not reach Supabase" in [book] and [cancel] results. */
-    const val OFFLINE = 7
+    const val OFFLINE = 99
 
     private fun <T> bg(work: () -> T, done: (T) -> Unit) {
         Thread {
@@ -144,13 +144,35 @@ object Store {
         }, done)
     }
 
-    /** 0 cancelled, 1 not possible (the ride has left), or [OFFLINE]. */
-    fun cancel(ctx: Context, rideId: Long, uid: Long, done: (Int) -> Unit) {
-        if (!Cloud.enabled) { done(if (Db(ctx).cancel(rideId, uid)) 0 else 1); return }
+    /** A passenger cancels their seat, saying why. 0 cancelled, 1 not possible (the ride has left), or [OFFLINE]. */
+    fun cancel(ctx: Context, rideId: Long, uid: Long, reason: String, done: (Int) -> Unit) {
+        if (!Cloud.enabled) { done(if (Db(ctx).cancel(rideId, uid, reason)) 0 else 1); return }
         val app = ctx.applicationContext
         bg({
             var code = OFFLINE
-            attempt("cancel") { code = if (Cloud.cancel(app, rideId)) 0 else 1 }
+            attempt("cancel") { code = if (Cloud.cancel(app, rideId, reason)) 0 else 1 }
+            if (code != OFFLINE) attempt("sync") { pull(app) }
+            code
+        }, done)
+    }
+
+    /**
+     * The driver cancels the whole ride, saying why. 0 cancelled, 1 not possible (it has left or was
+     * already cancelled), 2 the online database has no cancel_ride yet (add_emergency_cancel.sql), or [OFFLINE].
+     */
+    fun cancelRide(ctx: Context, rideId: Long, uid: Long, reason: String, done: (Int) -> Unit) {
+        if (!Cloud.enabled) { done(if (Db(ctx).cancelRide(rideId, uid, reason)) 0 else 1); return }
+        val app = ctx.applicationContext
+        bg({
+            var code = OFFLINE
+            try {
+                code = if (Cloud.cancelRide(app, rideId, reason)) 0 else 1
+            } catch (e: Cloud.Failure) {
+                Log.w("UniRide", "Supabase cancel ride failed", e)
+                if (e.says("cancel_ride")) code = 2
+            } catch (e: Exception) {
+                Log.w("UniRide", "Supabase cancel ride failed", e)
+            }
             if (code != OFFLINE) attempt("sync") { pull(app) }
             code
         }, done)

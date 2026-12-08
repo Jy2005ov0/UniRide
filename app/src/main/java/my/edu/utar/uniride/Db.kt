@@ -10,7 +10,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 8
+private const val DB_VERSION = 9
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -107,6 +107,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 "UPDATE rides SET rate_cents = CAST(ROUND((100 + km * 60.0 / (seats_total + 1)) / 10.0) * 10 AS INTEGER)"
             )
         }
+        if (o < 9) {
+            // Version 9: a driver can cancel a ride and a passenger a seat, saying why (e.g. an emergency).
+            for (t in listOf("rides", "bookings")) {
+                db.execSQL("ALTER TABLE $t ADD COLUMN cancel_reason TEXT")
+                db.execSQL("ALTER TABLE $t ADD COLUMN cancelled_ms INTEGER NOT NULL DEFAULT 0")
+            }
+        }
     }
 
     /** The place stored in columns [at] and [at]+1, or null when the ride has no map spot. */
@@ -201,12 +208,14 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         womenOnly = c.getInt(12) == 1,
         bookingId = if (bookingIdCol >= 0) c.getLong(bookingIdCol) else 0L,
         pickup = spot(c, c.getString(3), 13),
-        dropoff = spot(c, c.getString(4), 15)
+        dropoff = spot(c, c.getString(4), 15),
+        cancelReason = if (c.isNull(17)) null else c.getString(17)
     )
 
     private val rideCols =
         "r.id, r.driver_id, u.name, r.origin, r.dest, r.depart_ms, r.seats_total, r.seats_left, r.km, r.rate_cents, r.type, " +
-            "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id), r.women_only, r.o_lat, r.o_lon, r.d_lat, r.d_lon"
+            "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id), r.women_only, r.o_lat, r.o_lon, r.d_lat, r.d_lon, " +
+            "r.cancel_reason"
 
     fun postRide(
         driverId: Long, origin: String, dest: String, departMs: Long, seats: Int, km: Double,
@@ -234,7 +243,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
     fun searchRides(from: String?, to: String?, type: String?, userId: Long): List<Ride> {
         // Rides from drivers this user blocked are left out.
         val where = StringBuilder(
-            "r.depart_ms > ? AND r.driver_id != ? AND r.driver_id NOT IN (SELECT driver_id FROM blocks WHERE user_id = ?)"
+            "r.depart_ms > ? AND r.cancel_reason IS NULL AND r.driver_id != ? AND r.driver_id NOT IN (SELECT driver_id FROM blocks WHERE user_id = ?)"
         )
         val args = arrayListOf(System.currentTimeMillis().toString(), userId.toString(), userId.toString())
         if (from != null) { where.append(" AND r.origin = ?"); args.add(from) }
@@ -277,7 +286,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         return c.use { if (it.moveToFirst()) it.getLong(0) else 0L }
     }
 
-    /** 0 = booked, 1 = full, 2 = already booked, 3 = own ride, 4 = not found, 5 = driver blocked, 6 = already left. */
+    /**
+     * 0 = booked, 1 = full, 2 = already booked, 3 = own ride, 4 = not found, 5 = driver blocked, 6 = already left,
+     * 7 = cancelled by the driver.
+     */
     fun book(rideId: Long, userId: Long): Int {
         val db = writableDatabase
         db.beginTransaction()
@@ -286,6 +298,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             val code = when {
                 ride == null -> 4
                 ride.driverId == userId -> 3
+                ride.cancelled -> 7
                 ride.departMs <= System.currentTimeMillis() -> 6
                 activeBookingId(rideId, userId) != 0L -> 2
                 isBlocked(userId, ride.driverId) -> 5
@@ -309,7 +322,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         }
     }
 
-    fun cancel(rideId: Long, userId: Long): Boolean {
+    /** A passenger cancels their seat; [reason] is a key of [Rules.CANCEL_REASONS]. */
+    fun cancel(rideId: Long, userId: Long, reason: String = "other"): Boolean {
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -317,13 +331,27 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             if (bid == 0L) return false
             // A ride that has left cannot be cancelled: the seat was used.
             if ((getRide(rideId)?.departMs ?: 0L) <= System.currentTimeMillis()) return false
-            db.execSQL("UPDATE bookings SET status = 'CANCELLED' WHERE id = ?", arrayOf<Any>(bid))
+            db.execSQL("UPDATE bookings SET status = 'CANCELLED', cancel_reason = ?, cancelled_ms = ? WHERE id = ?",
+                arrayOf<Any>(reason, System.currentTimeMillis(), bid))
             db.execSQL("UPDATE rides SET seats_left = seats_left + 1 WHERE id = ?", arrayOf<Any>(rideId))
             db.setTransactionSuccessful()
             return true
         } finally {
             db.endTransaction()
         }
+    }
+
+    /**
+     * The driver cancels the whole ride before it leaves. Passengers keep their bookings, so My trips and
+     * the bell tell them it was cancelled and why. False when it is not their ride, has left or was cancelled already.
+     */
+    fun cancelRide(rideId: Long, driverId: Long, reason: String): Boolean {
+        val cv = ContentValues().apply {
+            put("cancel_reason", reason)
+            put("cancelled_ms", System.currentTimeMillis())
+        }
+        return writableDatabase.update("rides", cv, "id = ? AND driver_id = ? AND cancel_reason IS NULL AND depart_ms > ?",
+            arrayOf(rideId.toString(), driverId.toString(), System.currentTimeMillis().toString())) == 1
     }
 
     fun myBookings(userId: Long): List<Ride> {
@@ -333,7 +361,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             arrayOf(userId.toString())
         )
         val out = ArrayList<Ride>()
-        c.use { while (it.moveToNext()) out.add(rideFrom(it, 17)) }
+        c.use { while (it.moveToNext()) out.add(rideFrom(it, 18)) }
         return out
     }
 
@@ -343,8 +371,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
      */
     fun sharedTrips(userId: Long): List<SharedTrip> {
         val out = ArrayList<SharedTrip>()
-        for (r in myBookings(userId)) out.add(SharedTrip(r, asDriver = false, riders = 1))
-        for (r in myPosts(userId)) {
+        for (r in myBookings(userId).filter { !it.cancelled }) out.add(SharedTrip(r, asDriver = false, riders = 1))
+        for (r in myPosts(userId).filter { !it.cancelled }) {
             val riders = r.seatsTotal - r.seatsLeft
             if (riders > 0) out.add(SharedTrip(r, asDriver = true, riders = riders))
         }
@@ -461,9 +489,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         }
     }
 
-    /** How many rides this driver has posted. */
+    /** How many rides this driver has posted (not counting ones they cancelled). */
     fun ridesBy(driverId: Long): Int {
-        val c = readableDatabase.rawQuery("SELECT COUNT(*) FROM rides WHERE driver_id = ?", arrayOf(driverId.toString()))
+        val c = readableDatabase.rawQuery("SELECT COUNT(*) FROM rides WHERE driver_id = ? AND cancel_reason IS NULL", arrayOf(driverId.toString()))
         return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
     }
 
@@ -550,6 +578,18 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             "SELECT g.created_ms, u.name, r.id, r.origin, r.dest, g.stars, g.comment FROM ratings g JOIN rides r ON r.id = g.ride_id " +
                 "JOIN users u ON u.id = g.rater_id WHERE g.driver_id = ? AND g.created_ms > 0 ORDER BY g.created_ms DESC LIMIT $limit", id
         ).use { while (it.moveToNext()) out.add(FeedItem(FeedItem.RATED_ME, it.getLong(0), it.getString(1), it.getLong(2), it.getString(3), it.getString(4), it.getInt(5), it.getString(6))) }
+        // The driver cancelled a ride this user booked (the reason goes in comment).
+        readableDatabase.rawQuery(
+            "SELECT r.cancelled_ms, u.name, r.id, r.origin, r.dest, r.cancel_reason FROM bookings b JOIN rides r ON r.id = b.ride_id " +
+                "JOIN users u ON u.id = r.driver_id WHERE b.user_id = ? AND b.status = 'BOOKED' AND r.cancel_reason IS NOT NULL " +
+                "ORDER BY r.cancelled_ms DESC LIMIT $limit", id
+        ).use { while (it.moveToNext()) out.add(FeedItem(FeedItem.RIDE_CANCELLED, it.getLong(0), it.getString(1), it.getLong(2), it.getString(3), it.getString(4), comment = it.getString(5))) }
+        // A passenger cancelled their seat on this user's ride.
+        readableDatabase.rawQuery(
+            "SELECT b.cancelled_ms, u.name, r.id, r.origin, r.dest, b.cancel_reason FROM bookings b JOIN rides r ON r.id = b.ride_id " +
+                "JOIN users u ON u.id = b.user_id WHERE r.driver_id = ? AND b.status = 'CANCELLED' AND b.cancelled_ms > 0 " +
+                "ORDER BY b.cancelled_ms DESC LIMIT $limit", id
+        ).use { while (it.moveToNext()) out.add(FeedItem(FeedItem.RIDER_LEFT, it.getLong(0), it.getString(1), it.getLong(2), it.getString(3), it.getString(4), comment = it.getString(5) ?: "other")) }
         return out.sortedByDescending { it.timeMs }.take(limit)
     }
 
@@ -862,6 +902,12 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         for (col in listOf("o_lat", "o_lon", "d_lat", "d_lon")) if (j.has(col) && !j.isNull(col)) put(col, j.getDouble(col))
     }
 
+    /** Copies why and when a ride or booking was cancelled, when Supabase has those columns. */
+    private fun ContentValues.putCancel(j: org.json.JSONObject) {
+        if (j.has("cancel_reason") && !j.isNull("cancel_reason")) put("cancel_reason", j.getString("cancel_reason"))
+        if (j.has("cancelled_ms") && !j.isNull("cancelled_ms")) put("cancelled_ms", j.getLong("cancelled_ms"))
+    }
+
     fun applyCloud(snap: CloudSnapshot) {
         val db = writableDatabase
         db.beginTransaction()
@@ -890,10 +936,12 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 put("rate_cents", r.getInt("rate_cents")); put("type", r.getString("type"))
                 put("women_only", if (r.optBoolean("women_only")) 1 else 0)
                 putCloudSpots(r)
+                putCancel(r)
             })
             for (b in snap.bookings) db.insert("bookings", null, ContentValues().apply {
                 put("id", b.getLong("id")); put("ride_id", b.getLong("ride_id")); put("user_id", uid(b.getString("user_id")))
                 put("created_ms", b.getLong("created_ms")); put("status", b.getString("status"))
+                putCancel(b)
             })
             for (g in snap.ratings) db.insert("ratings", null, ContentValues().apply {
                 put("id", g.getLong("id")); put("ride_id", g.getLong("ride_id")); put("rater_id", uid(g.getString("rater_id")))

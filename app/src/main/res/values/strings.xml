@@ -473,4 +473,29 @@
     <string name="fare_how">How is this worked out?</string>
     <string name="fare_how_text">Each seat costs RM1.00, plus the road distance × RM0.60 divided by the seats offered plus one, because the driver shares the cost too. The price is rounded to the nearest 10 sen.\n\nFor example, 10 km with 3 seats is 1.00 + 10 × 0.60 ÷ 4 = RM2.50 per passenger. Trips can be up to 30 km.</string>
     <string name="sheet_toggle">Show or hide the ride details</string>
+
+    <!-- cancelling a ride or a seat, with a reason -->
+    <string name="reason_emergency">Emergency</string>
+    <string name="reason_car">Car trouble</string>
+    <string name="reason_plans">Plans changed</string>
+    <string name="reason_other">Something else</string>
+    <string name="tag_cancelled">CANCELLED · %1$s</string>
+    <string name="cancelled_by_driver">The driver cancelled this ride: %1$s. Please find another ride.</string>
+    <string name="cancelled_you">You cancelled this ride: %1$s. Your passengers were told.</string>
+    <string name="cancel_seat_title">Cancel your seat?</string>
+    <string name="cancel_seat_message">Tell %1$s why, so they know what happened.</string>
+    <string name="keep_it">Keep it</string>
+    <string name="cancel_ride">Cancel this ride</string>
+    <string name="cancel_ride_title">Cancel this ride?</string>
+    <string name="cancel_ride_reason">Why are you cancelling? Your passengers will see the reason.</string>
+    <string name="cancel_ride_nobody">Nobody has booked yet. The ride will be taken off Find.</string>
+    <string name="cancel_ride_yes">Yes, cancel the ride</string>
+    <string name="ride_cancelled_ok">Ride cancelled. Your passengers were told.</string>
+    <string name="err_cancel_setup">Cancelling rides is not switched on in the online database yet.</string>
+    <string name="feed_ride_cancelled">%1$s cancelled your ride</string>
+    <string name="feed_rider_left">%1$s cancelled their seat</string>
+    <plurals name="cancel_ride_riders">
+        <item quantity="one">Your passenger will be told it is cancelled (%2$s).</item>
+        <item quantity="other">Your %1$d passengers will be told it is cancelled (%2$s).</item>
+    </plurals>
 </resources>

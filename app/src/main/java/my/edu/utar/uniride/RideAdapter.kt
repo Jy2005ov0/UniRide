@@ -106,6 +106,12 @@ class TripAdapter(
         tag.setText(if (driving) R.string.tag_driving else R.string.tag_booked)
         tag.setBackgroundResource(if (driving) R.drawable.bg_tag_lime else R.drawable.bg_tag_mint)
         tag.setTextColor(if (driving) ctx.getColor(R.color.ink_fixed) else ctx.getColor(R.color.emerald_dark))
+        if (r.cancelled) {
+            // Cancelled by the driver: say so on the ticket, with the reason.
+            tag.text = ctx.getString(R.string.tag_cancelled, Rules.cancelText(ctx, r.cancelReason))
+            tag.setBackgroundResource(R.drawable.bg_tag_rose)
+            tag.setTextColor(ctx.getColor(R.color.rose))
+        }
 
         v.findViewById<TextView>(R.id.route).apply {
             text = r.origin + " → " + r.dest
