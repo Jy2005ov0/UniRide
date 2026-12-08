@@ -12,6 +12,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.view.View
 import android.widget.RemoteViews
 import my.edu.utar.uniride.R
 import my.edu.utar.uniride.data.Store
@@ -82,7 +83,7 @@ object CancelAlerts {
     }
 
     /**
-     * Posts the alert as a dark UniRide ride ticket, like the ones in My Trips: a status tag (rose for a cancelled
+     * Posts the alert as a UniRide ride ticket, like the ones in My Trips: a status tag (rose for a cancelled
      * ride, amber for a passenger who left), the route and the time it was leaving, who made the change, and
      * buttons to find another ride or open this one.
      */
@@ -99,7 +100,8 @@ object CancelAlerts {
         val tag = ctx.getString(if (cancelled) R.string.notify_tag_cancelled else R.string.notify_tag_left, reason.uppercase(loc))
         val id = 100_000 + item.rideId.toInt()
 
-        // A small dark ticket in the list, and the full ride ticket when pulled down.
+        // A small ticket in the list, and the full ride ticket when pulled down. Its colours come from
+        // values/ and values-night/, so it is cream in light mode and dark in dark mode.
         val small = RemoteViews(ctx.packageName, R.layout.notify_ticket_small).apply {
             setInt(R.id.n_dot, "setBackgroundResource", if (cancelled) R.drawable.notify_dot_rose else R.drawable.notify_dot_amber)
             setTextViewText(R.id.n_title, title)
@@ -107,9 +109,11 @@ object CancelAlerts {
             setTextViewText(R.id.n_time, time)
         }
         val big = RemoteViews(ctx.packageName, R.layout.notify_ticket_big).apply {
-            setTextViewText(R.id.n_tag, "●  $tag")
-            setInt(R.id.n_tag, "setBackgroundResource", if (cancelled) R.drawable.notify_tag_rose else R.drawable.notify_tag_amber)
-            setTextColor(R.id.n_tag, if (cancelled) 0xFFFF6B97.toInt() else 0xFFFFB547.toInt())
+            // Two tags with their own colours (rose or amber), so both follow the phone's light or dark mode.
+            val shown = if (cancelled) R.id.n_tag else R.id.n_tag_left
+            setTextViewText(shown, "●  $tag")
+            setViewVisibility(R.id.n_tag, if (cancelled) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.n_tag_left, if (cancelled) View.GONE else View.VISIBLE)
             setTextViewText(R.id.n_day, Rules.localDate("EEEdMMM", ride.departMs).uppercase(loc))
             setTextViewText(R.id.n_from, item.origin)
             setTextViewText(R.id.n_to, item.dest)

@@ -1,5 +1,6 @@
-<!-- The dark ride ticket behind ride-change notifications (fixed colours: it looks the same in light and dark mode). -->
+<!-- The ride ticket behind ride-change notifications: cream in light mode, dark in dark mode. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#0F1F1A" />
+    <solid android:color="@color/notify_bg" />
+    <stroke android:width="1dp" android:color="@color/notify_border" />
     <corners android:radius="16dp" />
 </shape>

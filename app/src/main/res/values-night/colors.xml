@@ -14,4 +14,19 @@
     <color name="rose_light">#3B1828</color>
     <color name="danger_light">#3A1A1A</color>
     <color name="danger_line">#6B2B2B</color>
+
+    <!-- Ride-change notification ticket (follows the phone's light or dark mode) -->
+    <color name="notify_bg">#0F1F1A</color>
+    <color name="notify_border">#0F1F1A</color>
+    <color name="notify_text">#FFFFFF</color>
+    <color name="notify_muted">#8FA39B</color>
+    <color name="notify_time">#D4F26A</color>
+    <color name="notify_line">#33493F</color>
+    <color name="notify_start">#D4F26A</color>
+    <color name="notify_rose_bg">#3D1E2C</color>
+    <color name="notify_rose">#FF6B97</color>
+    <color name="notify_amber_bg">#3A2F14</color>
+    <color name="notify_amber">#FFB547</color>
+    <color name="notify_dot_cancel">#FF6B97</color>
+    <color name="notify_avatar">#D4F26A</color>
 </resources>

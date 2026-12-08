@@ -24,7 +24,22 @@
             android:paddingTop="4dp"
             android:paddingEnd="9dp"
             android:paddingBottom="4dp"
-            android:textColor="#FF6B97"
+            android:textColor="@color/notify_rose"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/n_tag_left"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:background="@drawable/notify_tag_amber"
+            android:letterSpacing="0.06"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:textColor="@color/notify_amber"
             android:textSize="10.5sp"
             android:textStyle="bold" />
 
@@ -36,7 +51,7 @@
             android:gravity="end"
             android:letterSpacing="0.08"
             android:maxLines="1"
-            android:textColor="#8FA39B"
+            android:textColor="@color/notify_muted"
             android:textSize="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -72,7 +87,7 @@
                     android:layout_marginStart="10dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/notify_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -101,7 +116,7 @@
                     android:layout_marginStart="10dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/notify_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -118,7 +133,7 @@
                 android:id="@+id/n_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#D4F26A"
+                android:textColor="@color/notify_time"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -126,7 +141,7 @@
                 android:id="@+id/n_was"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#8FA39B"
+                android:textColor="@color/notify_muted"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
@@ -152,7 +167,7 @@
             android:layout_height="30dp"
             android:background="@drawable/notify_avatar"
             android:gravity="center"
-            android:textColor="#0F1F1A"
+            android:textColor="@color/ink_fixed"
             android:textSize="11.5sp"
             android:textStyle="bold" />
 
@@ -169,7 +184,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/notify_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -178,7 +193,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:maxLines="2"
-                android:textColor="#8FA39B"
+                android:textColor="@color/notify_muted"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>

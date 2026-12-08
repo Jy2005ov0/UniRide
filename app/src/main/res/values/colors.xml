@@ -37,4 +37,19 @@
     <color name="surface_ink">#0F1F1A</color>
     <!-- text and icons on ink surfaces (chips that are on, the tab bar) -->
     <color name="on_ink">#FFFFFF</color>
+
+    <!-- Ride-change notification ticket (follows the phone's light or dark mode) -->
+    <color name="notify_bg">#F4F3EC</color>
+    <color name="notify_border">#E3E5DC</color>
+    <color name="notify_text">#0F1F1A</color>
+    <color name="notify_muted">#6B7A73</color>
+    <color name="notify_time">#0B7A53</color>
+    <color name="notify_line">#C9D3CF</color>
+    <color name="notify_start">#12A06E</color>
+    <color name="notify_rose_bg">#FCE4EC</color>
+    <color name="notify_rose">#B0285A</color>
+    <color name="notify_amber_bg">#FFF1DA</color>
+    <color name="notify_amber">#9A5B00</color>
+    <color name="notify_dot_cancel">#D64545</color>
+    <color name="notify_avatar">#D4F26A</color>
 </resources>
