@@ -70,6 +70,13 @@ class PostFragment : Fragment(), Refreshable {
         seatsLabel = v.findViewById(R.id.seats_label)
         seatCountView = v.findViewById(R.id.seat_count)
         fareTitle = v.findViewById(R.id.fare_title)
+        v.findViewById<View>(R.id.fare_card).apply {
+            Fx.pressable(this)
+            setOnClickListener {
+                Popup.show(activity, icon = R.drawable.ic_trips, title = getString(R.string.fare_how),
+                    message = getString(R.string.fare_how_text), primary = R.string.close)
+            }
+        }
         estimate = v.findViewById(R.id.estimate)
         error = v.findViewById(R.id.error)
         btnPost = v.findViewById(R.id.btn_post)
@@ -118,9 +125,10 @@ class PostFragment : Fragment(), Refreshable {
         }
         v.findViewById<TextView>(R.id.post_heading).setText(if (asking) R.string.request_heading else R.string.post_title)
         val driverOnly = if (asking) View.GONE else View.VISIBLE
-        for (id in listOf(R.id.seats_card, R.id.women_card, R.id.car_line)) v.findViewById<View>(id).visibility = driverOnly
+        v.findViewById<View>(R.id.seats_card).visibility = driverOnly
         v.findViewById<View>(R.id.request_note).visibility = if (asking) View.VISIBLE else View.GONE
         btnPost.setText(if (asking) R.string.post_request else R.string.post_ride)
+        showCar()
         error.visibility = View.GONE
         updateFare()
     }
@@ -143,12 +151,13 @@ class PostFragment : Fragment(), Refreshable {
         val from = fromInput.text.toString().trim()
         val to = toInput.text.toString().trim()
         if (from.isEmpty() && to.isEmpty()) {
-            placeStatus.setText(R.string.place_type_both)
+            placeStatus.text = ""
             showMap(false)
             return
         }
         val ticket = lookups
         placeStatus.setText(R.string.place_looking)
+        placeStatus.visibility = View.VISIBLE
         val app = activity.applicationContext
         Thread {
             val a = if (from.isEmpty()) null else Geo.lookup(app, from)
@@ -160,7 +169,6 @@ class PostFragment : Fragment(), Refreshable {
                 placeStatus.text = when {
                     from.isNotEmpty() && a == null -> getString(R.string.place_not_found, from)
                     to.isNotEmpty() && b == null -> getString(R.string.place_not_found, to)
-                    from.isEmpty() || to.isEmpty() -> getString(R.string.place_type_both)
                     else -> ""
                 }
                 placeStatus.visibility = if (placeStatus.text.isEmpty()) View.GONE else View.VISIBLE
@@ -173,12 +181,14 @@ class PostFragment : Fragment(), Refreshable {
 
     private fun showMap(on: Boolean) {
         val v = view ?: return
-        v.findViewById<View>(R.id.map_card).visibility = if (on) View.VISIBLE else View.GONE
-        v.findViewById<View>(R.id.map_hint).visibility = if (on) View.VISIBLE else View.GONE
-        if (!on) {
-            v.findViewById<View>(R.id.map_info).visibility = View.GONE
-            placeStatus.visibility = View.VISIBLE
-        }
+        val card = v.findViewById<View>(R.id.map_card)
+        // The "press and hold a pin" tip shows the first two times the map appears, then stays out of the way.
+        val prefs = activity.getSharedPreferences("uniride", android.content.Context.MODE_PRIVATE)
+        if (on && card.visibility != View.VISIBLE) prefs.edit().putInt(HINT_SEEN, prefs.getInt(HINT_SEEN, 0) + 1).apply()
+        card.visibility = if (on) View.VISIBLE else View.GONE
+        v.findViewById<View>(R.id.map_hint).visibility = if (on && prefs.getInt(HINT_SEEN, 0) <= 2) View.VISIBLE else View.GONE
+        if (!on) v.findViewById<View>(R.id.map_info).visibility = View.GONE
+        placeStatus.visibility = if (placeStatus.text.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 
     /** A pin was dragged: keep the typed name, use the new spot, and measure the road again. */
@@ -354,7 +364,9 @@ class PostFragment : Fragment(), Refreshable {
         val line = view?.findViewById<TextView>(R.id.car_line) ?: return
         val uid = Session.userId(activity)
         val car = if (Session.isGuest(activity)) Car() else Db(activity).getCar(uid)
-        line.text = if (car.isSet) getString(R.string.riders_look_for, car.describe()) else getString(R.string.add_car)
+        // Only a nudge when the car is missing: once it is saved, the ride page shows it to riders.
+        line.setText(R.string.add_car)
+        line.visibility = if (asking || car.isSet) View.GONE else View.VISIBLE
         Fx.pressable(line)
         line.setOnClickListener {
             if (Session.requireAccount(activity)) startActivity(android.content.Intent(activity, SafetyActivity::class.java))
@@ -435,5 +447,9 @@ class PostFragment : Fragment(), Refreshable {
                 (activity as MainActivity).select(2)
             }
         }
+    }
+
+    companion object {
+        private const val HINT_SEEN = "map_hint_seen"
     }
 }

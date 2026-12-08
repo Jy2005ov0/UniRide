@@ -622,12 +622,19 @@ def journey():
     step("7. Profile")
     tap(id="tab_search", wait=2)
     tap(id="avatar", wait=2)
-    check("avatar opens My profile", has_text("My profile") and has_text("journey@1utar.my"))
-    tap(id="popup_secondary")
-    check("Close shuts the profile", not has_text("My profile", timeout=1))
+    check("the avatar opens the Me tab", has_text("journey@1utar.my") and has_text("Verified UTAR student"))
+    check("Me shows rides shared, rating and CO2 saved", has_text("Rides shared") and has_text("My rating") and has_text("CO₂ saved"))
+    check("Me has the account section", has_text("MY ACCOUNT") and has_text("My reviews"))
+    shot("j-me")
+    check("Me lists the settings and Log out", seen_below("Ride reminders") and seen_below("How UniRide works") and seen_below("Log out"))
+    tap(id="me_how", wait=2)
+    check("How UniRide works explains the app", has_text("RM0.50", contains=True))
+    tap(id="popup_primary", wait=1)
+    tap(id="tab_search", wait=2)
+    check("Find is back after leaving Me", has_text("Leaving from", contains=True))
 
     step("7b. Safety: my info, SOS, share, report, block, women-only")
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_safety", wait=3)
     check("profile opens Safety & my info", top() == ".SafetyActivity")
     shot("j-safety")
@@ -649,7 +656,7 @@ def journey():
     check("valid details are saved", has_text("Saved", timeout=3))
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_safety", wait=3)
     check("saved details are kept", get_text("em_name") == "Mum" and get_text("em_phone") == "0198765432",
           f"{get_text('em_name')} {get_text('em_phone')}")
@@ -703,7 +710,7 @@ def journey():
     time.sleep(2)
     times = [n["text"] for n in dump() if n["id"] == "time"]
     check("blocked driver's rides are hidden from Find", times and all(driver not in t for t in times), str(times[:4]))
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_safety", wait=3)
     check("Safety lists the blocked driver and the report",
           seen_below("Reports sent: 1") and seen_below(driver))
@@ -730,7 +737,7 @@ def journey():
     time.sleep(2)
 
     step("7c. Reminders, activity feed and dark mode")
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     check("profile has Appearance and Ride reminders", has_text("Appearance") and has_text("Ride reminders"))
     check("reminders start at 30 min", has_text("30 min before"))
     tap(id="profile_remind", wait=2)
@@ -739,9 +746,8 @@ def journey():
     tap(text="15 min before", wait=0.3)
     check("choosing a reminder time shows Saved", has_text("Saved", timeout=3))
     time.sleep(2)
-    tap(id="avatar", wait=2)
-    check("the profile shows the new reminder time", has_text("15 min before"))
-    tap(id="popup_secondary", wait=1)
+    check("Me shows the new reminder time", has_text("15 min before"))
+    tap(id="tab_search", wait=2)
     alarms = sh("dumpsys alarm", timeout=60)
     check("a reminder alarm is set for the booked ride", PKG in alarms)
 
@@ -755,10 +761,11 @@ def journey():
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
 
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_theme", wait=2)
     check("Appearance offers phone, light and dark", has_text("Follow phone") and has_text("Light") and has_text("Dark"))
     tap(text="Dark", wait=4)
+    tap(id="tab_search", wait=2)
     w, h = screen()
     check("Dark makes the Find screen dark", is_dark(pixel(6, h // 3)) and has_text("Find"))
     shot("j-dark-find")
@@ -772,19 +779,19 @@ def journey():
     tap(id="tab_search", wait=2)
     launch()
     check("dark mode is kept after closing the app", is_dark(pixel(6, h // 3)))
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     shot("j-dark-profile")
     tap(id="profile_theme", wait=2)
     tap(text="Light", wait=4)
     check("Light brings the light screens back", not is_dark(pixel(6, h // 3)))
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_theme", wait=2)
     tap(text="Follow phone", wait=4)
 
     step("8. Language")
     for name, find_word, trips_title in [("Bahasa Melayu", "Cari", "Perjalanan saya"), ("தமிழ்", "தேடு", "என் பயணங்கள்"),
                                         ("中文 (简体)", "找车", "我的行程")]:
-        tap(id="avatar", wait=2)
+        tap(id="tab_me", wait=2)
         tap(id="profile_lang", wait=2)
         tap(text=name, wait=4)
         check(f"{name}: Find tab is translated", has_text(find_word))
@@ -793,13 +800,13 @@ def journey():
         tap(id="tab_search", wait=2)
     launch()
     check("language is kept after closing the app", has_text("找车"))
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_lang", wait=2)
     tap(text="English", wait=4)
     check("back to English", has_text("Find"))
 
     step("9. Log out and log in")
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     check("Log out returns to the welcome screen", top() == ".LoginActivity")
     launch()
@@ -840,7 +847,7 @@ def journey():
     tap(id="tab_search", wait=2)
     tap(id="chip_requests", wait=2)
     check("your own request is not offered to you", has_text("No one is asking for a ride", contains=True))
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
 
     # A second student, as the driver.
@@ -864,7 +871,7 @@ def journey():
     tap(id="tab_search", wait=2)
     tap(id="chip_requests", wait=2)
     check("an accepted request leaves the list", has_text("No one is asking for a ride", contains=True))
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     type_into("email", "journey@1utar.my")
     type_into("password", "secret123")
@@ -876,7 +883,7 @@ def journey():
 
     step("10. Guest mode")
     tap(id="tab_search", wait=2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     tap(id="btn_guest", wait=3)
     check("guest opens the app", top() == ".MainActivity")
@@ -895,7 +902,7 @@ def journey():
 
 def switch_user(email):
     tap(id="tab_search", wait=2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     type_into("email", email)
     type_into("password", "secret123")
@@ -1058,10 +1065,10 @@ def ui_tour():
     for code, name in [("en", "English"), ("ms", "Bahasa Melayu"), ("ta", "தமிழ்"), ("zh", "中文 (简体)")]:
         if code != "en":
             tap(id="tab_search", wait=2)
-            tap(id="avatar", wait=2)
+            tap(id="tab_me", wait=2)
             tap(id="profile_lang", wait=2)
             tap(text=name, wait=4)
-        for tab in ["tab_search", "tab_post", "tab_trips", "tab_impact"]:
+        for tab in ["tab_search", "tab_post", "tab_trips", "tab_impact", "tab_me"]:
             tap(id=tab, wait=3)
             ui_audit(f"{code}/{tab}")
             shot(f"ui-{code}-{tab.replace('tab_', '')}")
@@ -1071,10 +1078,10 @@ def ui_tour():
         shot(f"ui-{code}-ride")
         sh("input keyevent KEYCODE_BACK")
         time.sleep(2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_lang", wait=2)
     tap(text="English", wait=4)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     ui_audit("en/login")
 

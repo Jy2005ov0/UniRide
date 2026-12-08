@@ -28,7 +28,6 @@
     <string name="empty_rides">No rides match. Try changing the filters.</string>
     <string name="empty_trips">No trips yet. Book or post a ride first.</string>
     <string name="post_title">Offer a ride</string>
-    <string name="rate_formula">Rate = km x RM0.50 / (seats + 1)</string>
     <string name="post_ride">Post ride</string>
     <string name="posting">Calculating route…</string>
     <string name="same_place">Pick two different places</string>
@@ -50,7 +49,6 @@
     <string name="rate_driver">Rate the driver</string>
     <string name="rate_title">Rate %1$s</string>
     <string name="rated_ok">Thanks for rating</string>
-    <string name="profile_title">My profile</string>
     <string name="verified">Verified UTAR student</string>
     <string name="close">Close</string>
     <string name="guest_btn">Continue as guest</string>
@@ -91,11 +89,9 @@
     <string name="greet_evening">Good evening,</string>
     <string name="leaving_in">LEAVING IN %1$s</string>
     <string name="swap">Swap from and to</string>
-    <string name="label_day">Day</string>
     <string name="tomorrow">Tmrw</string>
     <string name="more">More</string>
     <string name="other_time">Other</string>
-    <string name="label_time">Leave at</string>
     <string name="seats_title">Seats offered</string>
     <plurals name="seats_sub">
         <item quantity="one">You + %1$d rider share the cost</item>
@@ -198,7 +194,6 @@
     <string name="err_blocked">You blocked this driver. Unblock them to book a seat.</string>
     <string name="women_only">Women only</string>
     <string name="women_only_post">Women passengers only</string>
-    <string name="women_only_post_sub">Only women passengers will be asked to book this ride.</string>
     <string name="women_title">Women passengers only</string>
     <string name="women_message">This driver offers seats to women passengers only. Please confirm that you are a woman passenger.</string>
     <string name="i_confirm">I confirm</string>
@@ -250,7 +245,6 @@
     <string name="err_plate">Enter a plate like AKN 4821</string>
     <string name="err_car_model">Add your car\'s model too</string>
     <string name="look_for">Look for: %1$s</string>
-    <string name="riders_look_for">Riders will look for: %1$s</string>
     <string name="add_car">Add your car so riders know what to look for</string>
     <plurals name="show_rides">
         <item quantity="one">Show %d ride</item>
@@ -411,7 +405,6 @@
     </plurals>
     <string name="post_from_hint">Pick-up point, e.g. Westlake</string>
     <string name="post_to_hint">Destination, e.g. UTAR Kampar Campus</string>
-    <string name="place_type_both">Type where you start and where you are going. A map with both pins appears.</string>
     <string name="place_looking">Finding it on the map…</string>
     <string name="place_not_found">Couldn\'t find “%1$s” on the map. Check the spelling or add the town, e.g. “Aeon Mall Ipoh”. This needs internet.</string>
     <string name="map_drag_hint">Press and hold a pin, then drag it to the exact spot. Use two fingers to move or zoom the map, or tap + and −.</string>
@@ -456,4 +449,25 @@
     <string name="live_notify_title">Sharing your live location</string>
     <string name="live_notify_text">With the riders on %1$s → %2$s</string>
     <string name="live_stop">Stop</string>
+
+    <!-- Me tab -->
+    <string name="tab_me">Me</string>
+    <string name="me_rides">Rides shared</string>
+    <string name="me_rating">My rating</string>
+    <string name="me_co2">CO₂ saved</string>
+    <string name="me_account">My account</string>
+    <string name="me_settings">Settings</string>
+    <string name="me_help">Help</string>
+    <string name="me_safety_sub">Phone, emergency contact, blocked drivers</string>
+    <string name="me_car">My car</string>
+    <string name="me_not_added">Not added</string>
+    <string name="me_reviews">My reviews</string>
+    <string name="me_no_reviews">No ratings yet</string>
+    <string name="me_how">How UniRide works</string>
+    <string name="me_guest_text">Log in with your UTAR account to book, post and keep your trips.</string>
+    <string name="me_how_text">1. Find a ride on the Find tab and book a seat. You can cancel it from the ride page.\n\n2. Driving? Post your ride on the Post tab. No car? Switch to \"I need a ride\" and any driver can accept it.\n\n3. The price per seat is the road distance × RM0.50, shared between the driver and the seats offered.\n\n4. On the day, chat with the driver and, from 30 minutes before, see their car on the map.\n\n5. After the ride, rate the driver. The Impact tab shows the CO₂ you have saved.</string>
+    <string name="me_version" translatable="false">UniRide %s</string>
+    <string name="label_when">When</string>
+    <string name="fare_how">How is this worked out?</string>
+    <string name="fare_how_text">The price per seat is the road distance × RM0.50, divided by the seats offered plus one, because the driver shares the cost too.\n\nFor example, 40 km with 3 seats is 40 × 0.50 ÷ 4 = RM5.00 per passenger.</string>
 </resources>

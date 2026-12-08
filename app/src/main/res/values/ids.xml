@@ -6,4 +6,15 @@
     <item name="filter_peak" type="id" />
     <item name="filter_women" type="id" />
     <item name="filter_price" type="id" />
+    <item name="me_scroll" type="id" />
+    <item name="me_car" type="id" />
+    <item name="me_reviews" type="id" />
+    <item name="me_how" type="id" />
+    <item name="me_logout" type="id" />
+    <item name="profile_name" type="id" />
+    <item name="profile_email" type="id" />
+    <item name="profile_lang" type="id" />
+    <item name="profile_theme" type="id" />
+    <item name="profile_remind" type="id" />
+    <item name="profile_safety" type="id" />
 </resources>

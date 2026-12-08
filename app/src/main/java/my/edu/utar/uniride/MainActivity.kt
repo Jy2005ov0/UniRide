@@ -14,14 +14,14 @@ interface Refreshable {
     fun refresh()
 }
 
-/** Hosts the four tabs as Fragments, with the greeting header and the floating tab bar. */
+/** Hosts the five tabs as Fragments, with the greeting header and the floating tab bar. */
 class MainActivity : BaseActivity() {
 
     private var current = -1
 
-    private val tabIds = intArrayOf(R.id.tab_search, R.id.tab_post, R.id.tab_trips, R.id.tab_impact)
-    private val iconIds = intArrayOf(R.id.ic_search, R.id.ic_post, R.id.ic_trips, R.id.ic_impact)
-    private val textIds = intArrayOf(R.id.tx_search, R.id.tx_post, R.id.tx_trips, R.id.tx_impact)
+    private val tabIds = intArrayOf(R.id.tab_search, R.id.tab_post, R.id.tab_trips, R.id.tab_impact, R.id.tab_me)
+    private val iconIds = intArrayOf(R.id.ic_search, R.id.ic_post, R.id.ic_trips, R.id.ic_impact, R.id.ic_me)
+    private val textIds = intArrayOf(R.id.tx_search, R.id.tx_post, R.id.tx_trips, R.id.tx_impact, R.id.tx_me)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,31 +52,7 @@ class MainActivity : BaseActivity() {
             avatar.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.lime))
         }
         Fx.pressable(avatar)
-        avatar.setOnClickListener {
-            Popup.profile(this, user, guest,
-                onLanguage = { Popup.language(this) { code -> Lang.set(this, code) } },
-                onSafety = { startActivity(Intent(this, SafetyActivity::class.java)) },
-                onTheme = {
-                    Popup.pick(this, R.drawable.ic_moon, R.string.appearance, null,
-                        resources.getStringArray(R.array.theme_names).toList(), Theme.mode(this), "theme") { m -> Theme.set(this, m) }
-                },
-                onReminders = {
-                    val opts = Reminders.LEADS.map { Popup.leadText(this, it) }
-                    Popup.pick(this, R.drawable.ic_bell, R.string.reminders, R.string.reminders_sub, opts,
-                        Reminders.LEADS.indexOf(Reminders.leadMinutes(this)).coerceAtLeast(0), "remind") { i ->
-                        Reminders.setLead(this, Reminders.LEADS[i])
-                        if (Reminders.LEADS[i] > 0) Reminders.askOnce(this)
-                        Popup.banner(this, R.string.saved_ok)
-                    }
-                },
-                onLogout = {
-                    for (r in Reminders.upcoming(Db(this), Session.userId(this))) Reminders.cancel(this, r.id)
-                    Store.logout(this)
-                    Session.clear(this)
-                    startActivity(Intent(this, LoginActivity::class.java))
-                    finish()
-                })
-        }
+        avatar.setOnClickListener { select(TAB_ME) }
 
         val bell = findViewById<View>(R.id.bell)
         Fx.pressable(bell)
@@ -110,6 +86,33 @@ class MainActivity : BaseActivity() {
 
     private var lastSync = 0L
 
+    // ---------- settings, used by the Me tab ----------
+
+    fun chooseLanguage() = Popup.language(this) { code -> Lang.set(this, code) }
+
+    fun chooseTheme() = Popup.pick(this, R.drawable.ic_moon, R.string.appearance, null,
+        resources.getStringArray(R.array.theme_names).toList(), Theme.mode(this), "theme") { m -> Theme.set(this, m) }
+
+    fun chooseReminders(done: () -> Unit) {
+        val opts = Reminders.LEADS.map { Popup.leadText(this, it) }
+        Popup.pick(this, R.drawable.ic_bell, R.string.reminders, R.string.reminders_sub, opts,
+            Reminders.LEADS.indexOf(Reminders.leadMinutes(this)).coerceAtLeast(0), "remind") { i ->
+            Reminders.setLead(this, Reminders.LEADS[i])
+            if (Reminders.LEADS[i] > 0) Reminders.askOnce(this)
+            Popup.banner(this, R.string.saved_ok)
+            done()
+        }
+    }
+
+    /** Logs out (or, for a guest, goes to the log-in screen). */
+    fun logOut() {
+        if (!Session.isGuest(this)) for (r in Reminders.upcoming(Db(this), Session.userId(this))) Reminders.cancel(this, r.id)
+        Store.logout(this)
+        Session.clear(this)
+        startActivity(Intent(this, LoginActivity::class.java))
+        finish()
+    }
+
     /** The red number on the bell. */
     private fun updateBell() {
         val badge = findViewById<TextView>(R.id.bell_badge) ?: return
@@ -123,6 +126,10 @@ class MainActivity : BaseActivity() {
         outState.putInt("tab", current)
     }
 
+    companion object {
+        const val TAB_ME = 4
+    }
+
     fun select(i: Int) {
         if (i == current) return
         current = i
@@ -130,7 +137,8 @@ class MainActivity : BaseActivity() {
             0 -> SearchFragment()
             1 -> PostFragment()
             2 -> TripsFragment()
-            else -> ImpactFragment()
+            3 -> ImpactFragment()
+            else -> MeFragment()
         }
         fragmentManager.beginTransaction().replace(R.id.container, f).commit()
 

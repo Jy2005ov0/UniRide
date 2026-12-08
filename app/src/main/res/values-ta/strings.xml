@@ -29,7 +29,6 @@
     <string name="empty_rides">பொருந்தும் பயணங்கள் இல்லை. வடிகட்டிகளை மாற்றிப் பாருங்கள்.</string>
     <string name="empty_trips">இன்னும் பயணங்கள் இல்லை. முதலில் ஒன்றை முன்பதிவு செய்யுங்கள் அல்லது பதிவிடுங்கள்.</string>
     <string name="post_title">பயணம் வழங்கு</string>
-    <string name="rate_formula">கட்டணம் = கி.மீ x RM0.50 / (இருக்கைகள் + 1)</string>
     <string name="post_ride">பயணத்தைப் பதிவிடு</string>
     <string name="posting">வழியைக் கணக்கிடுகிறது…</string>
     <string name="same_place">இரண்டு வெவ்வேறு இடங்களைத் தேர்ந்தெடுக்கவும்</string>
@@ -51,7 +50,6 @@
     <string name="rate_driver">ஓட்டுநரை மதிப்பிடு</string>
     <string name="rate_title">%1$s ஐ மதிப்பிடு</string>
     <string name="rated_ok">மதிப்பீட்டிற்கு நன்றி</string>
-    <string name="profile_title">என் சுயவிவரம்</string>
     <string name="verified">சரிபார்க்கப்பட்ட UTAR மாணவர்</string>
     <string name="close">மூடு</string>
     <string name="guest_btn">விருந்தினராகத் தொடர்</string>
@@ -92,11 +90,9 @@
     <string name="greet_evening">மாலை வணக்கம்,</string>
     <string name="leaving_in">%1$s இல் புறப்படும்</string>
     <string name="swap">இருந்து, வரை மாற்று</string>
-    <string name="label_day">நாள்</string>
     <string name="tomorrow">நாளை</string>
     <string name="more">மேலும்</string>
     <string name="other_time">வேறு</string>
-    <string name="label_time">புறப்படும் நேரம்</string>
     <string name="seats_title">வழங்கும் இருக்கைகள்</string>
     <plurals name="seats_sub">
         <item quantity="one">நீங்கள் + %1$d பயணிகள் செலவைப் பகிர்கிறீர்கள்</item>
@@ -197,7 +193,6 @@
     <string name="err_blocked">இந்த ஓட்டுநரை நீங்கள் தடுத்துள்ளீர்கள். இருக்கையை முன்பதிவு செய்ய தடையை நீக்கவும்.</string>
     <string name="women_only">பெண்கள் மட்டும்</string>
     <string name="women_only_post">பெண் பயணிகள் மட்டும்</string>
-    <string name="women_only_post_sub">பெண் பயணிகள் மட்டுமே இந்தப் பயணத்தை முன்பதிவு செய்யக் கேட்கப்படுவர்.</string>
     <string name="women_title">பெண் பயணிகள் மட்டும்</string>
     <string name="women_message">இந்த ஓட்டுநர் பெண் பயணிகளுக்கு மட்டுமே இருக்கைகளை வழங்குகிறார். நீங்கள் பெண் பயணி என்பதை உறுதிசெய்யவும்.</string>
     <string name="i_confirm">உறுதிசெய்கிறேன்</string>
@@ -249,7 +244,6 @@
     <string name="err_plate">AKN 4821 போன்ற பதிவெண்ணை உள்ளிடவும்</string>
     <string name="err_car_model">காரின் மாடலையும் சேர்க்கவும்</string>
     <string name="look_for">தேடவும்: %1$s</string>
-    <string name="riders_look_for">பயணிகள் தேடுவது: %1$s</string>
     <string name="add_car">எந்தக் காரைத் தேட வேண்டும் எனப் பயணிகள் அறிய உங்கள் காரைச் சேர்க்கவும்</string>
     <plurals name="show_rides">
         <item quantity="one">%d பயணத்தைக் காட்டு</item>
@@ -410,7 +404,6 @@
     </plurals>
     <string name="post_from_hint">ஏறும் இடம், எ.கா. Westlake</string>
     <string name="post_to_hint">சேருமிடம், எ.கா. UTAR Kampar Campus</string>
-    <string name="place_type_both">புறப்படும் இடத்தையும் சேருமிடத்தையும் தட்டச்சு செய்யுங்கள். இரண்டு குறிகளுடன் வரைபடம் தோன்றும்.</string>
     <string name="place_looking">வரைபடத்தில் தேடுகிறது…</string>
     <string name="place_not_found">“%1$s” வரைபடத்தில் கிடைக்கவில்லை. எழுத்துப்பிழையைச் சரிபார்க்கவும் அல்லது நகரத்தைச் சேர்க்கவும், எ.கா. “Aeon Mall Ipoh”. இணையம் தேவை.</string>
     <string name="map_drag_hint">குறியை அழுத்திப் பிடித்து சரியான இடத்துக்கு இழுக்கவும். வரைபடத்தை நகர்த்த அல்லது பெரிதாக்க இரு விரல்களைப் பயன்படுத்தவும், அல்லது + மற்றும் − அழுத்தவும்.</string>
@@ -453,4 +446,24 @@
     <string name="live_notify_title">உங்கள் நேரடி இருப்பிடம் பகிரப்படுகிறது</string>
     <string name="live_notify_text">%1$s → %2$s பயணிகளுடன்</string>
     <string name="live_stop">நிறுத்து</string>
+
+    <!-- Me tab -->
+    <string name="tab_me">நான்</string>
+    <string name="me_rides">பகிர்ந்த பயணங்கள்</string>
+    <string name="me_rating">என் மதிப்பீடு</string>
+    <string name="me_co2">சேமித்த CO₂</string>
+    <string name="me_account">என் கணக்கு</string>
+    <string name="me_settings">அமைப்புகள்</string>
+    <string name="me_help">உதவி</string>
+    <string name="me_safety_sub">தொலைபேசி, அவசரத் தொடர்பு, தடுத்த ஓட்டுநர்கள்</string>
+    <string name="me_car">என் கார்</string>
+    <string name="me_not_added">சேர்க்கவில்லை</string>
+    <string name="me_reviews">என் மதிப்புரைகள்</string>
+    <string name="me_no_reviews">இன்னும் மதிப்பீடு இல்லை</string>
+    <string name="me_how">UniRide எப்படி வேலை செய்கிறது</string>
+    <string name="me_guest_text">முன்பதிவு செய்ய, பயணம் இட, உங்கள் பயணங்களைச் சேமிக்க உங்கள் UTAR கணக்கில் உள்நுழையவும்.</string>
+    <string name="me_how_text">1. தேடு தாவலில் பயணத்தைக் கண்டறிந்து இருக்கையை முன்பதிவு செய்யுங்கள். பயணப் பக்கத்திலிருந்து ரத்து செய்யலாம்.\n\n2. ஓட்டுகிறீர்களா? பதிவிடு தாவலில் உங்கள் பயணத்தை இடுங்கள். கார் இல்லையா? \"எனக்கு சவாரி வேண்டும்\" என மாற்றுங்கள், எந்த ஓட்டுநரும் ஏற்கலாம்.\n\n3. ஒரு இருக்கையின் விலை = சாலைத் தூரம் × RM0.50, ஓட்டுநருக்கும் வழங்கிய இருக்கைகளுக்கும் இடையே பகிரப்படும்.\n\n4. பயண நாளில் ஓட்டுநருடன் அரட்டை அடிக்கலாம்; புறப்படுவதற்கு 30 நிமிடம் முன்பிருந்து அவரது காரை வரைபடத்தில் பார்க்கலாம்.\n\n5. பயணத்திற்குப் பிறகு ஓட்டுநரை மதிப்பிடுங்கள். தாக்கம் தாவல் நீங்கள் சேமித்த CO₂-ஐக் காட்டும்.</string>
+    <string name="label_when">எப்போது</string>
+    <string name="fare_how">விலை எப்படிக் கணக்கிடப்படுகிறது?</string>
+    <string name="fare_how_text">ஒரு இருக்கையின் விலை = சாலைத் தூரம் × RM0.50 ÷ (வழங்கிய இருக்கைகள் + 1), ஏனெனில் ஓட்டுநரும் செலவைப் பகிர்கிறார்.\n\nஉதாரணமாக, 3 இருக்கைகளுடன் 40 கி.மீ = 40 × 0.50 ÷ 4 = ஒரு பயணிக்கு RM5.00.</string>
 </resources>

@@ -56,7 +56,7 @@ def open_ride(label):
 def login(email):
     home()
     tap(id="tab_search", wait=2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     type_into("email", email)
     type_into("password", "secret123")
@@ -172,7 +172,7 @@ def main():
     time.sleep(2)
 
     tap(id="tab_search", wait=2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     shot("12-profile")
     tap(id="profile_safety", wait=3)
     type_into("phone", "0123456789")
@@ -234,30 +234,32 @@ def main():
 
     # 6. Dark mode
     tap(id="tab_search", wait=2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_theme", wait=2)
     tap(text="Dark", wait=4)
+    tap(id="tab_search", wait=2)
     shot("21-dark-find")
     tap(id="route", wait=8)
     shot("22-dark-ride", 2)
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_theme", wait=2)
     tap(text="Light", wait=4)
 
     # 7. Language
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_lang", wait=2)
     shot("23-language")
     tap(text="中文 (简体)", wait=4)
+    tap(id="tab_search", wait=2)
     shot("24-find-chinese")
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(id="profile_lang", wait=2)
     tap(text="English", wait=4)
 
     # 7b. Another student, as a driver, takes Alex's request
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     tap(id="link_register", wait=2)
     type_into("name", "Sam Tan")
@@ -275,7 +277,7 @@ def main():
     chat_and_live()
 
     # 8. Guest mode
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
     tap(id="btn_guest", wait=3)
     tap(id="route", wait=6)

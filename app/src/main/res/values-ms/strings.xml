@@ -29,7 +29,6 @@
     <string name="empty_rides">Tiada perjalanan sepadan. Cuba tukar penapis.</string>
     <string name="empty_trips">Belum ada perjalanan. Tempah atau siarkan satu dahulu.</string>
     <string name="post_title">Tawarkan tumpangan</string>
-    <string name="rate_formula">Kadar = km x RM0.50 / (tempat + 1)</string>
     <string name="post_ride">Siarkan perjalanan</string>
     <string name="posting">Mengira laluan…</string>
     <string name="same_place">Pilih dua tempat yang berbeza</string>
@@ -51,7 +50,6 @@
     <string name="rate_driver">Nilai pemandu</string>
     <string name="rate_title">Nilai %1$s</string>
     <string name="rated_ok">Terima kasih atas penilaian anda</string>
-    <string name="profile_title">Profil saya</string>
     <string name="verified">Pelajar UTAR disahkan</string>
     <string name="close">Tutup</string>
     <string name="guest_btn">Teruskan sebagai tetamu</string>
@@ -92,11 +90,9 @@
     <string name="greet_evening">Selamat malam,</string>
     <string name="leaving_in">BERTOLAK DALAM %1$s</string>
     <string name="swap">Tukar dari dan ke</string>
-    <string name="label_day">Hari</string>
     <string name="tomorrow">Esok</string>
     <string name="more">Lagi</string>
     <string name="other_time">Lain</string>
-    <string name="label_time">Bertolak pada</string>
     <string name="seats_title">Tempat ditawarkan</string>
     <plurals name="seats_sub">
         <item quantity="other">Anda + %1$d penumpang berkongsi kos</item>
@@ -194,7 +190,6 @@
     <string name="err_blocked">Anda telah menyekat pemandu ini. Nyahsekat untuk menempah tempat duduk.</string>
     <string name="women_only">Wanita sahaja</string>
     <string name="women_only_post">Penumpang wanita sahaja</string>
-    <string name="women_only_post_sub">Hanya penumpang wanita diminta menempah perjalanan ini.</string>
     <string name="women_title">Penumpang wanita sahaja</string>
     <string name="women_message">Pemandu ini menawarkan tempat duduk kepada penumpang wanita sahaja. Sila sahkan bahawa anda penumpang wanita.</string>
     <string name="i_confirm">Saya sahkan</string>
@@ -246,7 +241,6 @@
     <string name="err_plate">Masukkan nombor plat seperti AKN 4821</string>
     <string name="err_car_model">Tambah model kereta anda juga</string>
     <string name="look_for">Cari: %1$s</string>
-    <string name="riders_look_for">Penumpang akan mencari: %1$s</string>
     <string name="add_car">Tambah kereta anda supaya penumpang tahu apa yang perlu dicari</string>
     <plurals name="show_rides">
         <item quantity="other">Tunjuk %d perjalanan</item>
@@ -398,7 +392,6 @@
     </plurals>
     <string name="post_from_hint">Tempat ambil, cth. Westlake</string>
     <string name="post_to_hint">Destinasi, cth. UTAR Kampar Campus</string>
-    <string name="place_type_both">Taip tempat mula dan destinasi anda. Peta dengan kedua-dua pin akan muncul.</string>
     <string name="place_looking">Mencari di peta…</string>
     <string name="place_not_found">Tidak menemui “%1$s” di peta. Semak ejaan atau tambah nama bandar, cth. “Aeon Mall Ipoh”. Perlukan internet.</string>
     <string name="map_drag_hint">Tekan lama pada pin, kemudian seret ke tempat yang tepat. Guna dua jari untuk gerak atau zum peta, atau tekan + dan −.</string>
@@ -441,4 +434,24 @@
     <string name="live_notify_title">Sedang kongsi lokasi langsung anda</string>
     <string name="live_notify_text">Dengan penumpang %1$s → %2$s</string>
     <string name="live_stop">Berhenti</string>
+
+    <!-- Me tab -->
+    <string name="tab_me">Saya</string>
+    <string name="me_rides">Perjalanan dikongsi</string>
+    <string name="me_rating">Penilaian saya</string>
+    <string name="me_co2">CO₂ dijimatkan</string>
+    <string name="me_account">Akaun saya</string>
+    <string name="me_settings">Tetapan</string>
+    <string name="me_help">Bantuan</string>
+    <string name="me_safety_sub">Telefon, kenalan kecemasan, pemandu disekat</string>
+    <string name="me_car">Kereta saya</string>
+    <string name="me_not_added">Belum ditambah</string>
+    <string name="me_reviews">Ulasan saya</string>
+    <string name="me_no_reviews">Belum ada penilaian</string>
+    <string name="me_how">Cara UniRide berfungsi</string>
+    <string name="me_guest_text">Log masuk dengan akaun UTAR anda untuk menempah, menyiarkan dan menyimpan perjalanan anda.</string>
+    <string name="me_how_text">1. Cari perjalanan di tab Cari dan tempah tempat duduk. Anda boleh membatalkannya di halaman perjalanan.\n\n2. Memandu? Siarkan perjalanan anda di tab Siar. Tiada kereta? Tukar ke \"Saya perlu tumpang\" dan mana-mana pemandu boleh menerimanya.\n\n3. Harga setiap tempat duduk ialah jarak jalan × RM0.50, dikongsi antara pemandu dan tempat duduk yang ditawarkan.\n\n4. Pada hari perjalanan, berbual dengan pemandu dan, dari 30 minit sebelum bertolak, lihat keretanya di peta.\n\n5. Selepas perjalanan, nilai pemandu. Tab Impak menunjukkan CO₂ yang anda jimatkan.</string>
+    <string name="label_when">Bila</string>
+    <string name="fare_how">Bagaimana harga dikira?</string>
+    <string name="fare_how_text">Harga setiap tempat duduk ialah jarak jalan × RM0.50, dibahagi dengan tempat duduk yang ditawarkan tambah satu, kerana pemandu turut berkongsi kos.\n\nContohnya, 40 km dengan 3 tempat duduk ialah 40 × 0.50 ÷ 4 = RM5.00 seorang penumpang.</string>
 </resources>

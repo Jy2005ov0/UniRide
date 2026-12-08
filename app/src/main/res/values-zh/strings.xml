@@ -29,7 +29,6 @@
     <string name="empty_rides">没有符合条件的行程，试试更改筛选。</string>
     <string name="empty_trips">还没有行程。先预订或发布一个吧。</string>
     <string name="post_title">提供顺风车</string>
-    <string name="rate_formula">费用 = 公里 x RM0.50 / (座位 + 1)</string>
     <string name="post_ride">发布行程</string>
     <string name="posting">正在计算路线…</string>
     <string name="same_place">请选择两个不同的地点</string>
@@ -51,7 +50,6 @@
     <string name="rate_driver">为司机评分</string>
     <string name="rate_title">为 %1$s 评分</string>
     <string name="rated_ok">感谢你的评分</string>
-    <string name="profile_title">我的资料</string>
     <string name="verified">已认证 UTAR 学生</string>
     <string name="close">关闭</string>
     <string name="guest_btn">以访客身份继续</string>
@@ -92,11 +90,9 @@
     <string name="greet_evening">晚上好，</string>
     <string name="leaving_in">%1$s后出发</string>
     <string name="swap">交换出发地和目的地</string>
-    <string name="label_day">日期</string>
     <string name="tomorrow">明天</string>
     <string name="more">更多</string>
     <string name="other_time">其他</string>
-    <string name="label_time">出发时间</string>
     <string name="seats_title">提供座位</string>
     <plurals name="seats_sub">
         <item quantity="other">你和 %1$d 位乘客分摊费用</item>
@@ -195,7 +191,6 @@
     <string name="err_blocked">你已屏蔽这位司机。取消屏蔽后才能预订座位。</string>
     <string name="women_only">仅限女性</string>
     <string name="women_only_post">仅限女性乘客</string>
-    <string name="women_only_post_sub">只请女性乘客预订此行程。</string>
     <string name="women_title">仅限女性乘客</string>
     <string name="women_message">这位司机只向女性乘客提供座位。请确认你是女性乘客。</string>
     <string name="i_confirm">我确认</string>
@@ -247,7 +242,6 @@
     <string name="err_plate">请输入类似 AKN 4821 的车牌</string>
     <string name="err_car_model">请同时填写车型</string>
     <string name="look_for">请找：%1$s</string>
-    <string name="riders_look_for">乘客会寻找：%1$s</string>
     <string name="add_car">添加你的车，让乘客知道要找哪辆车</string>
     <plurals name="show_rides">
         <item quantity="other">显示 %d 个行程</item>
@@ -398,7 +392,6 @@
     </plurals>
     <string name="post_from_hint">上车地点，例如 Westlake</string>
     <string name="post_to_hint">目的地，例如 UTAR Kampar Campus</string>
-    <string name="place_type_both">输入出发地和目的地，地图上会显示两个图钉。</string>
     <string name="place_looking">正在地图上查找…</string>
     <string name="place_not_found">在地图上找不到“%1$s”。请检查拼写或加上城镇名，例如“Aeon Mall Ipoh”。需要网络连接。</string>
     <string name="map_drag_hint">长按图钉，然后拖到准确位置。用两根手指移动或缩放地图，或点 + 和 −。</string>
@@ -441,4 +434,24 @@
     <string name="live_notify_title">正在分享你的实时位置</string>
     <string name="live_notify_text">分享给 %1$s → %2$s 的乘客</string>
     <string name="live_stop">停止</string>
+
+    <!-- Me tab -->
+    <string name="tab_me">我</string>
+    <string name="me_rides">共乘次数</string>
+    <string name="me_rating">我的评分</string>
+    <string name="me_co2">减少 CO₂</string>
+    <string name="me_account">我的账户</string>
+    <string name="me_settings">设置</string>
+    <string name="me_help">帮助</string>
+    <string name="me_safety_sub">电话、紧急联系人、已屏蔽的司机</string>
+    <string name="me_car">我的车</string>
+    <string name="me_not_added">未添加</string>
+    <string name="me_reviews">我的评价</string>
+    <string name="me_no_reviews">还没有评分</string>
+    <string name="me_how">UniRide 怎么用</string>
+    <string name="me_guest_text">用 UTAR 账户登录，就能预订、发布并保存你的行程。</string>
+    <string name="me_how_text">1. 在“找车”页找到行程并预订座位，也可以在行程页面取消。\n\n2. 你开车？在“发布”页发布行程。没有车？切换到“我要搭车”，任何司机都能接单。\n\n3. 每个座位的价格 = 道路距离 × RM0.50，由司机和所提供的座位平分。\n\n4. 出发当天可以和司机聊天，出发前 30 分钟起还能在地图上看到司机的车。\n\n5. 行程结束后给司机评分。“影响”页会显示你减少的 CO₂。</string>
+    <string name="label_when">时间</string>
+    <string name="fare_how">价格怎么算？</string>
+    <string name="fare_how_text">每个座位的价格 = 道路距离 × RM0.50 ÷（提供的座位数 + 1），因为司机也分担费用。\n\n例如：40 公里、3 个座位，就是 40 × 0.50 ÷ 4 = 每位乘客 RM5.00。</string>
 </resources>

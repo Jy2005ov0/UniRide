@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hosts the four tabs. The greeting header shows on Find; the dark tab bar floats at the bottom. -->
+<!-- Hosts the five tabs. The greeting header shows on Find; the dark tab bar floats at the bottom. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent" android:layout_height="match_parent"
@@ -89,6 +89,11 @@
             <ImageView android:id="@+id/ic_impact" style="@style/TabIcon"
                 android:src="@drawable/ic_leaf" android:contentDescription="@string/tab_impact" />
             <TextView android:id="@+id/tx_impact" style="@style/TabText" android:text="@string/tab_impact" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tab_me" style="@style/Tab">
+            <ImageView android:id="@+id/ic_me" style="@style/TabIcon"
+                android:src="@drawable/ic_person" android:contentDescription="@string/tab_me" />
+            <TextView android:id="@+id/tx_me" style="@style/TabText" android:text="@string/tab_me" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

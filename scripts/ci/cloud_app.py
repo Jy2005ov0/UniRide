@@ -36,7 +36,7 @@ def register(name, email):
 
 def log_out():
     tap(id="tab_search", wait=2)
-    tap(id="avatar", wait=2)
+    tap(id="tab_me", wait=2)
     tap(text="Log out", wait=3)
 
 

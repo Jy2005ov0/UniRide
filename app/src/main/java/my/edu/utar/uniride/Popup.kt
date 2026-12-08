@@ -242,67 +242,6 @@ object Popup {
         check.play()
     }
 
-    /**
-     * "My profile": details, the language row, the safety row (accounts only) and a button
-     * to log out (or log in, for guests).
-     */
-    fun profile(
-        activity: Activity, user: User, guest: Boolean,
-        onLanguage: () -> Unit, onSafety: () -> Unit, onLogout: () -> Unit,
-        onTheme: () -> Unit = {}, onReminders: () -> Unit = {}
-    ) {
-        val content = LayoutInflater.from(activity).inflate(R.layout.popup_profile, null)
-        content.findViewById<TextView>(R.id.profile_name).text = user.name
-        if (guest) {
-            content.findViewById<View>(R.id.profile_mail_row).visibility = View.GONE
-            content.findViewById<View>(R.id.profile_badge).visibility = View.GONE
-            content.findViewById<TextView>(R.id.profile_name).setText(R.string.guest_profile)
-        } else {
-            content.findViewById<TextView>(R.id.profile_email).text = user.email
-            content.findViewById<ImageView>(R.id.profile_mail_icon).setColorFilter(activity.getColor(R.color.emerald))
-            content.findViewById<ImageView>(R.id.profile_check).setColorFilter(activity.getColor(R.color.emerald_dark))
-        }
-        content.findViewById<TextView>(R.id.profile_lang_value).text = Lang.name(activity)
-        var dialog: Dialog? = null
-        val row = content.findViewById<View>(R.id.profile_lang)
-        Fx.pressable(row)
-        row.setOnClickListener {
-            if (dialog?.isShowing != true) return@setOnClickListener
-            dialog?.dismiss()
-            onLanguage()
-        }
-        content.findViewById<TextView>(R.id.profile_theme_value).text =
-            activity.resources.getStringArray(R.array.theme_names)[Theme.mode(activity)]
-        content.findViewById<TextView>(R.id.profile_remind_value).text = Popup.leadText(activity, Reminders.leadMinutes(activity))
-        for ((id, action) in listOf(R.id.profile_theme to onTheme, R.id.profile_remind to onReminders)) {
-            val v = content.findViewById<View>(id)
-            Fx.pressable(v)
-            v.setOnClickListener {
-                if (dialog?.isShowing != true) return@setOnClickListener
-                dialog?.dismiss()
-                action()
-            }
-        }
-        if (guest) content.findViewById<View>(R.id.profile_remind).visibility = View.GONE
-        val safety = content.findViewById<View>(R.id.profile_safety)
-        if (guest) safety.visibility = View.GONE
-        Fx.pressable(safety)
-        safety.setOnClickListener {
-            if (dialog?.isShowing != true) return@setOnClickListener
-            dialog?.dismiss()
-            onSafety()
-        }
-        dialog = show(
-            activity,
-            icon = R.drawable.ic_person,
-            title = activity.getString(R.string.profile_title),
-            primary = if (guest) R.string.login else R.string.logout,
-            onPrimary = onLogout,
-            secondary = R.string.close,
-            content = content
-        )
-    }
-
     /** "Off", "15 min before", "1 hour before". */
     fun leadText(activity: Activity, min: Int): String = when {
         min <= 0 -> activity.getString(R.string.remind_off)
