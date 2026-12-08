@@ -472,4 +472,5 @@
     <string name="label_when">When</string>
     <string name="fare_how">How is this worked out?</string>
     <string name="fare_how_text">Each seat costs RM1.00, plus the road distance × RM0.60 divided by the seats offered plus one, because the driver shares the cost too. The price is rounded to the nearest 10 sen.\n\nFor example, 10 km with 3 seats is 1.00 + 10 × 0.60 ÷ 4 = RM2.50 per passenger. Trips can be up to 30 km.</string>
+    <string name="sheet_toggle">Show or hide the ride details</string>
 </resources>

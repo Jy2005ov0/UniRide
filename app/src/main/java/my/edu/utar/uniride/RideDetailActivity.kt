@@ -29,6 +29,8 @@ class RideDetailActivity : BaseActivity() {
     private lateinit var ride: Ride
     private var uid = -1L
     private var shimmer: Animator? = null
+    private var routePts: List<GeoPoint>? = null
+    private var sheetDown = false
     private var car: Marker? = null
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val livePoll = object : Runnable {
@@ -83,12 +85,7 @@ class RideDetailActivity : BaseActivity() {
         Fx.pressable(back)
         back.setOnClickListener { finish() }
 
-        // Keep the route visible above the sheet when the map zooms to it.
-        val sheet = findViewById<View>(R.id.sheet)
-        sheet.post {
-            (map.layoutParams as android.widget.FrameLayout.LayoutParams).bottomMargin = sheet.height - dp(28)
-            map.requestLayout()
-        }
+        setUpSheet()
 
         val btnBook = findViewById<Button>(R.id.btn_book)
         val btnNav = findViewById<ImageView>(R.id.btn_nav)
@@ -530,9 +527,56 @@ class RideDetailActivity : BaseActivity() {
             m.setOnMarkerClickListener { _, _ -> true }  // no info bubble: the names are below the map
             map.overlays.add(m)
         }
+        routePts = pts
+        zoomToRoute()
+    }
+
+    private fun zoomToRoute() {
+        val pts = routePts ?: return
         map.post {
             map.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts), true, 80)
             map.invalidate()
+        }
+    }
+
+    /**
+     * The details sheet sits over the map. It is never taller than about two thirds of the screen
+     * (longer content scrolls inside it, see [SheetScrollView]), and it slides down to a small strip, showing the whole map,
+     * when the user taps or drags its handle, or swipes down on it while it is scrolled to the top.
+     * Swiping up or tapping the handle again brings it back.
+     */
+    private fun setUpSheet() {
+        val sheet = findViewById<SheetScrollView>(R.id.sheet)
+        val handle = findViewById<View>(R.id.sheet_handle)
+        val peek = dp(150)
+
+        // Keep the route visible above the part of the sheet that shows.
+        fun fitMap() {
+            val visible = (sheet.height - sheet.translationY).toInt()
+            val lp = map.layoutParams as android.widget.FrameLayout.LayoutParams
+            val margin = (visible - dp(28)).coerceAtLeast(0)
+            if (lp.bottomMargin != margin) { lp.bottomMargin = margin; map.requestLayout() }
+        }
+        fun slide(down: Boolean) {
+            sheetDown = down
+            val to = if (down) (sheet.height - peek).coerceAtLeast(0).toFloat() else 0f
+            sheet.animate().translationY(to).setDuration(250)
+                .withEndAction { fitMap(); zoomToRoute() }.start()
+        }
+        sheet.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (sheetDown) sheet.translationY = (sheet.height - peek).coerceAtLeast(0).toFloat()
+            if (bottom - top != oldBottom - oldTop) { fitMap(); zoomToRoute() }
+        }
+        handle.setOnClickListener { slide(!sheetDown) }
+
+        // Swipes anywhere on the sheet: down at the top of its content slides it down, up brings it back.
+        sheet.isDown = { sheetDown }
+        sheet.onDrag = { dy ->
+            val start = if (sheetDown) (sheet.height - peek).coerceAtLeast(0).toFloat() else 0f
+            sheet.translationY = (start + dy).coerceIn(0f, (sheet.height - peek).coerceAtLeast(0).toFloat())
+        }
+        sheet.onRelease = { dy -> slide(if (kotlin.math.abs(dy) > dp(40)) dy > 0 else sheetDown) }
+    }
         }
     }
 

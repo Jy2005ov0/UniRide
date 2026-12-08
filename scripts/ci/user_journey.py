@@ -448,6 +448,21 @@ def journey():
     check("tapping a ride opens its details", top() == ".RideDetailActivity")
     before = seats_left()
     check("ride shows seats left", before is not None, str(get_text("seats")))
+    # The details sheet slides down to show the map, and back up.
+    h0 = find(dump(), id="sheet_handle")
+    if h0:
+        tap_xy(*centre(h0))
+        time.sleep(1.5)
+        h1 = find(dump(), id="sheet_handle")
+        check("tapping the sheet handle slides the details down to show the map",
+              h1 is not None and h1["bounds"][1] > h0["bounds"][1] + 200, f"{h0['bounds']} -> {h1 and h1['bounds']}")
+        if h1:
+            tap_xy(*centre(h1))
+            time.sleep(1.5)
+        h2 = find(dump(), id="sheet_handle")
+        check("tapping it again brings the details back", h2 is not None and abs(h2["bounds"][1] - h0["bounds"][1]) < 20)
+    else:
+        check("the details sheet has a handle", False)
     tap(id="btn_book", wait=2)
     check("booking shows the Seat booked pop-up", has_text("Seat booked!"))
     shot("j-booked")

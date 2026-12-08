@@ -456,4 +456,5 @@
     <string name="label_when">时间</string>
     <string name="fare_how">价格怎么算？</string>
     <string name="fare_how_text">每个座位的价格 = RM1.00 + 道路距离 × RM0.60 ÷（提供的座位数 + 1），因为司机也分担费用。价格取整到最接近的 10 仙。\n\n例如：10 公里、3 个座位，就是 1.00 + 10 × 0.60 ÷ 4 = 每位乘客 RM2.50。行程最远 30 公里。</string>
+    <string name="sheet_toggle">显示或隐藏行程详情</string>
 </resources>
