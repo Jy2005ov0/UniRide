@@ -629,7 +629,7 @@ def journey():
     check("Me lists the settings and Log out", seen_below("Ride reminders") and seen_below("How UniRide works") and seen_below("Log out"))
     tap(id="me_how", wait=3)
     shot("j-how")
-    check("How UniRide works explains the app", seen_below("RM0.50", contains=True))
+    check("How UniRide works explains the app", has_text("1. Find a ride", contains=True))
     tap(id="popup_primary", wait=1)
     tap(id="tab_search", wait=2)
     check("Find is back after leaving Me", has_text("Leaving from", contains=True))
@@ -720,6 +720,7 @@ def journey():
     check("Unblock removes the driver from the list", has_text("You have not blocked anyone.", timeout=3))
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
+    tap(id="tab_search", wait=2)   # Back from Safety returns to the Me tab
 
     # Women-only ride: the rider confirms before booking.
     tap(text="Women only", wait=4)
