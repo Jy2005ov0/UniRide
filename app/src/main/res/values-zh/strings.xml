@@ -320,6 +320,12 @@
     <string name="channel_reminders_desc">在你预订或驾驶的行程出发前提醒你</string>
     <string name="channel_changes">行程变动</string>
     <string name="channel_changes_desc">司机取消你的行程或乘客退出你的行程时通知你</string>
+    <string name="notify_tag_cancelled">已取消 · %1$s</string>
+    <string name="notify_tag_left">乘客已退出 · %1$s</string>
+    <string name="notify_cancel_body">%1$s 取消了这趟行程。请在出发前找另一趟车。</string>
+    <string name="notify_left_body">%1$s 取消了座位，其他同学现在可以预订。</string>
+    <string name="notify_find">找另一趟车</string>
+    <string name="notify_view">查看行程</string>
     <string name="remind_title_rider">你去 %1$s 的行程将在 %2$d 分钟后出发</string>
     <string name="remind_title_driver">你将在 %2$d 分钟后开车去 %1$s</string>
     <string name="feed_title">动态</string>

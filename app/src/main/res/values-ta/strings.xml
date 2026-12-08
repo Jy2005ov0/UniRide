@@ -327,6 +327,12 @@
     <string name="channel_reminders_desc">நீங்கள் முன்பதிவு செய்த அல்லது ஓட்டும் பயணங்களுக்கு முன் நினைவூட்டல்</string>
     <string name="channel_changes">பயண மாற்றங்கள்</string>
     <string name="channel_changes_desc">ஓட்டுநர் உங்கள் பயணத்தை ரத்து செய்யும்போது அல்லது பயணி உங்கள் பயணத்திலிருந்து விலகும்போது</string>
+    <string name="notify_tag_cancelled">ரத்து · %1$s</string>
+    <string name="notify_tag_left">பயணி விலகினார் · %1$s</string>
+    <string name="notify_cancel_body">%1$s இந்தப் பயணத்தை ரத்து செய்தார். புறப்படும் முன் வேறு பயணத்தைத் தேடுங்கள்.</string>
+    <string name="notify_left_body">%1$s தமது இருக்கையை ரத்து செய்தார், அது மற்ற மாணவர்களுக்கு மீண்டும் திறந்துள்ளது.</string>
+    <string name="notify_find">வேறு பயணம் தேடு</string>
+    <string name="notify_view">பயணத்தைப் பார்</string>
     <string name="remind_title_rider">%1$s செல்லும் உங்கள் பயணம் %2$d நிமிடத்தில் புறப்படும்</string>
     <string name="remind_title_driver">%2$d நிமிடத்தில் நீங்கள் %1$s க்கு ஓட்டுகிறீர்கள்</string>
     <string name="feed_title">செயல்பாடு</string>

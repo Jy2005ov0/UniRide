@@ -319,6 +319,12 @@
     <string name="channel_reminders_desc">Peringatan sebelum perjalanan yang anda tempah atau pandu</string>
     <string name="channel_changes">Perubahan perjalanan</string>
     <string name="channel_changes_desc">Apabila pemandu membatalkan perjalanan anda atau penumpang keluar daripada perjalanan anda</string>
+    <string name="notify_tag_cancelled">DIBATALKAN · %1$s</string>
+    <string name="notify_tag_left">PENUMPANG KELUAR · %1$s</string>
+    <string name="notify_cancel_body">%1$s membatalkan perjalanan ini. Cari perjalanan lain sebelum anda bertolak.</string>
+    <string name="notify_left_body">%1$s membatalkan tempat duduknya, jadi ia dibuka semula untuk pelajar lain.</string>
+    <string name="notify_find">Cari perjalanan lain</string>
+    <string name="notify_view">Lihat perjalanan</string>
     <string name="remind_title_rider">Tumpangan anda ke %1$s bertolak dalam %2$d min</string>
     <string name="remind_title_driver">Anda memandu ke %1$s dalam %2$d min</string>
     <string name="feed_title">Aktiviti</string>

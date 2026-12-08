@@ -11,6 +11,8 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
+import android.widget.RemoteViews
 import my.edu.utar.uniride.R
 import my.edu.utar.uniride.data.Store
 import my.edu.utar.uniride.data.local.Db
@@ -18,6 +20,8 @@ import my.edu.utar.uniride.data.local.Session
 import my.edu.utar.uniride.data.remote.Cloud
 import my.edu.utar.uniride.logic.Feed
 import my.edu.utar.uniride.logic.FeedItem
+import my.edu.utar.uniride.logic.Rules
+import my.edu.utar.uniride.model.Ride
 import my.edu.utar.uniride.ui.main.MainActivity
 import my.edu.utar.uniride.ui.ride.RideDetailActivity
 
@@ -62,7 +66,7 @@ object CancelAlerts {
             if (!seen.add(key(item)) || (first && now - item.timeMs > HOUR)) continue
             val ride = db.getRide(item.rideId) ?: continue
             if (item.kind == FeedItem.RIDE_CANCELLED) Reminders.cancel(ctx, ride.id)
-            if (ride.departMs > now) post(ctx, item, now)
+            if (ride.departMs > now) post(ctx, item, ride, now)
         }
         // Keep only what can still show up, so the list does not grow forever.
         val live = items.map { key(it) }.toSet()
@@ -77,29 +81,68 @@ object CancelAlerts {
         ).apply { description = ctx.getString(R.string.channel_changes_desc) })
     }
 
-    private fun post(ctx: Context, item: FeedItem, now: Long) {
+    /**
+     * Posts the alert as a UniRide card: a coloured badge and tag (rose for a cancelled ride, amber for a
+     * passenger who left), the route, when it was meant to leave, and buttons to find another ride or open it.
+     */
+    private fun post(ctx: Context, item: FeedItem, ride: Ride, now: Long) {
         if (!Reminders.canNotify(ctx)) return
         ensureChannel(ctx)
-        val (title, body) = Feed.texts(ctx, item, now)
+        val (title, line) = Feed.texts(ctx, item, now)
+        val cancelled = item.kind == FeedItem.RIDE_CANCELLED
+        val reason = Rules.cancelText(ctx, item.comment)
+        val whenText = Rules.whenText(ride.departMs)
+        val route = item.origin + " → " + item.dest
+        val first = item.who.trim().split(" ").firstOrNull() ?: item.who
+        val body = ctx.getString(if (cancelled) R.string.notify_cancel_body else R.string.notify_left_body, first)
+        val accent = if (cancelled) 0xFFB0285A.toInt() else 0xFF9A5B00.toInt()
+        val badge = if (cancelled) R.drawable.notify_badge_rose else R.drawable.notify_badge_amber
+        val id = 100_000 + item.rideId.toInt()
+
+        val small = RemoteViews(ctx.packageName, R.layout.notify_change_small).apply {
+            setInt(R.id.n_badge, "setBackgroundResource", badge)
+            setInt(R.id.n_badge, "setColorFilter", accent)
+            setTextViewText(R.id.n_title, title)
+            setTextViewText(R.id.n_sub, "$reason · $whenText")
+        }
+        val big = RemoteViews(ctx.packageName, R.layout.notify_change_big).apply {
+            setInt(R.id.n_badge, "setBackgroundResource", badge)
+            setInt(R.id.n_badge, "setColorFilter", accent)
+            setTextViewText(R.id.n_tag, ctx.getString(if (cancelled) R.string.notify_tag_cancelled else R.string.notify_tag_left, reason))
+            setInt(R.id.n_tag, "setBackgroundResource", if (cancelled) R.drawable.notify_pill_rose else R.drawable.notify_pill_amber)
+            setTextColor(R.id.n_tag, accent)
+            setTextViewText(R.id.n_route, route)
+            setTextViewText(R.id.n_when, whenText)
+            setTextViewText(R.id.n_body, body)
+        }
+
+        val home = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val open = PendingIntent.getActivities(
-            ctx, 100_000 + item.rideId.toInt(),
-            arrayOf(
-                Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-                Intent(ctx, RideDetailActivity::class.java).putExtra("ride_id", item.rideId)
-            ),
+            ctx, id,
+            arrayOf(home, Intent(ctx, RideDetailActivity::class.java).putExtra("ride_id", item.rideId)),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
             .setColor(ctx.getColor(R.color.emerald))
+            // Title and text also stay as plain text, for the lock screen, watches and screen readers.
             .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setContentText(line)
+            .setCustomContentView(small)
+            .setCustomBigContentView(big)
+            .setStyle(Notification.DecoratedCustomViewStyle())
             .setCategory(Notification.CATEGORY_STATUS)
             .setContentIntent(open)
             .setAutoCancel(true)
-            .build()
-        ctx.getSystemService(NotificationManager::class.java)?.notify(100_000 + item.rideId.toInt(), n)
+        if (cancelled) {
+            val find = PendingIntent.getActivity(ctx, id + 1, Intent(home).putExtra("tab", 0),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            n.addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_search),
+                ctx.getString(R.string.notify_find), find).build())
+        }
+        n.addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_trips),
+            ctx.getString(R.string.notify_view), open).build())
+        ctx.getSystemService(NotificationManager::class.java)?.notify(id, n.build())
     }
 
     /** Starts the 15-minute background check (only with Supabase, where other phones can change rides). */

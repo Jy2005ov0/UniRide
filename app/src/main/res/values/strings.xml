@@ -328,6 +328,12 @@
     <string name="channel_reminders_desc">A reminder before rides you booked or drive</string>
     <string name="channel_changes">Ride changes</string>
     <string name="channel_changes_desc">When a driver cancels your ride or a passenger leaves yours</string>
+    <string name="notify_tag_cancelled">CANCELLED · %1$s</string>
+    <string name="notify_tag_left">PASSENGER LEFT · %1$s</string>
+    <string name="notify_cancel_body">%1$s cancelled this ride. Find another ride before you set off.</string>
+    <string name="notify_left_body">%1$s cancelled their seat, so it is open again for other students.</string>
+    <string name="notify_find">Find another ride</string>
+    <string name="notify_view">View ride</string>
     <string name="remind_title_rider">Your ride to %1$s leaves in %2$d min</string>
     <string name="remind_title_driver">You drive to %1$s in %2$d min</string>
     <string name="feed_title">Activity</string>
