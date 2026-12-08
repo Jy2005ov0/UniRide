@@ -166,6 +166,27 @@ To build a version that keeps everything on the phone only (no online database):
 ./gradlew assembleDebug -Puniride.supabaseUrl=
 ```
 
+## How the code is organised
+
+The app's Kotlin code is in `app/src/main/java/my/edu/utar/uniride/`, sorted into folders by what each part does:
+
+| Folder | What is in it |
+|---|---|
+| `model/` | The data the app works with, one class per file: `Ride`, `RideRequest`, `User`, `Place`, `Car`, `Contact`, `Message`, `DriverSpot`, `Impact` |
+| `data/` | `Store`: the one place screens save and load through; it keeps the phone and the online database in step |
+| `data/local/` | Storage on the phone: the SQLite database (`Db`), the logged-in user (`Session`) and the share-a-trip file provider |
+| `data/remote/` | Online services: Supabase (`Cloud`), live location (`Live`), road routes (`Osrm`) and place search (`Geo`) |
+| `logic/` | Rules with no screen of their own: prices (`Rules`), known places (`Places`), ride matching, the activity feed, reviews, rewards and levels |
+| `service/` | Work that runs in the background: live location sharing and ride reminders |
+| `ui/auth/` | Log in and sign up screens |
+| `ui/main/` | The main screen and its tabs: Find, Post, Trips, Impact and Me |
+| `ui/ride/` | Ride details, chat, driver profile and safety screens |
+| `ui/adapter/` | List adapters for rides, ride requests and place suggestions |
+| `ui/widget/` | Custom views and pop-ups: charts, the map, the swipe-up panel, date and time pickers |
+| `util/` | Small helpers used everywhere: animations, language and light/dark appearance |
+
+Screen layouts, texts in the four languages, icons and colours are in `app/src/main/res/`.
+
 ## Online database
 
 Accounts, rides, bookings, ratings, ride chats and the driver's live location are stored in [Supabase](https://supabase.com), so a ride posted on

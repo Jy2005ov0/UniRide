@@ -16,7 +16,7 @@ for ime in $(adb shell ime list -s | tr -d '\r'); do adb shell ime disable "$ime
 
 top() {   # name of the resumed activity, e.g. .MainActivity
   adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' \
-    | grep -oE "$PKG/[.A-Za-z]+" | sed "s#$PKG/##"
+    | grep -oE "$PKG/[.A-Za-z]+" | sed "s#$PKG/##; s#.*\.#.#"
 }
 
 ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml; }
@@ -79,7 +79,7 @@ fresh_start() {
   # A cold emulator can take a while to bring the app up: wait for the login screen.
   local i
   for i in 1 2 3 4 5 6; do
-    adb shell am start -W -n $PKG/.LoginActivity >/dev/null
+    adb shell am start -W -n $PKG/.ui.auth.LoginActivity >/dev/null
     sleep 3
     [ "$(top)" = ".LoginActivity" ] && return
     echo "  login screen not up yet, retrying"

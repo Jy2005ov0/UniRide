@@ -285,7 +285,8 @@ def clear_input(id):
 def top():
     out = sh("dumpsys activity activities")
     m = re.search(r"(topResumedActivity|mResumedActivity)[^\n]*?" + re.escape(PKG) + r"/([.\w]+)", out)
-    return m.group(2) if m else None
+    # Only the class name (".MainActivity"), whichever folder (package) the screen is in.
+    return "." + m.group(2).split(".")[-1] if m else None
 
 
 def texts():
@@ -332,7 +333,7 @@ def launch(fresh=False):
         sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS 2>/dev/null")
     sh(f"am force-stop {PKG}")
     for _ in range(6):
-        sh(f"am start -n {PKG}/.LoginActivity", timeout=30)
+        sh(f"am start -n {PKG}/.ui.auth.LoginActivity", timeout=30)
         time.sleep(3)
         if top() in (".LoginActivity", ".MainActivity"):
             return
@@ -703,10 +704,10 @@ def journey():
         check("debug build shows the demo history button", False)
     # Every stage of the tree (debug builds read "tree_kg" from the launch intent).
     for kg in ["0", "0.3", "1.2", "3.5", "7.5", "25"]:
-        sh(f"am start -S -n {PKG}/.LoginActivity --ei tab 3 --ef tree_kg {kg}", timeout=30)
+        sh(f"am start -S -n {PKG}/.ui.auth.LoginActivity --ei tab 3 --ef tree_kg {kg}", timeout=30)
         time.sleep(5)
         shot("tree-" + kg.replace(".", "_"))
-    sh(f"am start -S -n {PKG}/.LoginActivity", timeout=30)
+    sh(f"am start -S -n {PKG}/.ui.auth.LoginActivity", timeout=30)
     time.sleep(5)
 
     step("7. Profile")

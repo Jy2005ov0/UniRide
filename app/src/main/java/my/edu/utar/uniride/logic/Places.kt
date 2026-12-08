@@ -1,0 +1,115 @@
+package my.edu.utar.uniride.logic
+
+import my.edu.utar.uniride.data.remote.Geo
+import my.edu.utar.uniride.model.Place
+import java.util.Locale
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** Places around UTAR Kampar that the app knows without going online. */
+object Places {
+    /** The main places students travel between. Matching a part of a name ("west") prefers these. */
+    val main = listOf(
+        Place("UTAR Kampar Campus", 4.3382, 101.1390),
+        Place("Westlake", 4.3313, 101.1348),
+        Place("Unisuites", 4.32784, 101.14782),
+        Place("Meadow Park", 4.31582, 101.12403),
+        Place("Champs Elysees", 4.32234, 101.12492),
+        Place("Stanford", 4.3355, 101.1470),
+        Place("Taman Mahsuri Impian", 4.32808, 101.15182),
+        Place("Kampar Town", 4.3070, 101.1500),
+        Place("Gopeng", 4.4710, 101.1660),
+        Place("Tapah", 4.1980, 101.2610)
+    )
+
+    /** Exact spots on and around campus, taken from OpenStreetMap, so a pin lands on the right building. */
+    val spots = listOf(
+        Place("UTAR Block N (FICT)", 4.33874, 101.13671),
+        Place("UTAR Block P (FAS)", 4.33849, 101.13719),
+        Place("UTAR Library", 4.33972, 101.14303),
+        Place("UTAR Administration Block", 4.33963, 101.14358),
+        Place("UTAR FEGT", 4.33863, 101.14355),
+        Place("UTAR FSc", 4.33795, 101.14375),
+        Place("UTAR FBF", 4.34095, 101.14300),
+        Place("UTAR Lecture Complex I (IDK)", 4.34078, 101.14262),
+        Place("UTAR Lecture Complex II", 4.34175, 101.14005),
+        Place("UTAR Learning Complex I", 4.33626, 101.14119),
+        Place("UTAR Heritage Hall", 4.33517, 101.14118),
+        Place("UTAR Grand Hall", 4.34029, 101.13768),
+        Place("UTAR Student Pavilion I", 4.33723, 101.14235),
+        Place("UTAR Student Pavilion II", 4.34200, 101.14125),
+        Place("Hospital UTAR", 4.33575, 101.13371),
+        Place("Unisuites Block A", 4.32712, 101.14766),
+        Place("Unisuites Block B", 4.32765, 101.14767),
+        Place("Unisuites Block C", 4.32825, 101.14779),
+        Place("Unisuites Block D", 4.32906, 101.14800),
+        Place("Kampar Lake Campus Condominium", 4.33194, 101.14552),
+        Place("Westlake Villas", 4.32717, 101.13251),
+        Place("Kampus West City Condo", 4.32467, 101.12983),
+        Place("The Trails of Kampar", 4.31992, 101.12363),
+        Place("Kampar Putra", 4.32128, 101.12992),
+        Place("Kampar Putra Sentral", 4.31736, 101.13153),
+        Place("Kampar Bus Terminal", 4.31586, 101.14914),
+        Place("Grand Kampar Hotel", 4.32754, 101.14528),
+        Place("Lotus's Kampar", 4.33489, 101.15403),
+        Place("Econsave Kampar", 4.32737, 101.14701),
+        Place("McDonald's Kampar", 4.32631, 101.14472),
+        Place("Hospital Kampar", 4.31222, 101.15694),
+        Place("MH UniLodge", 4.32963, 101.15449)
+    )
+
+    val all = main + spots
+
+    /** Words of a name, lower case, without punctuation: "Lotus's Kampar" -> [lotuss, kampar]. */
+    fun words(text: String): List<String> =
+        text.lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{N}\\s]"), "").split(Regex("\\s+")).filter { it.isNotEmpty() }
+
+    /**
+     * Whether every typed word starts a different word of [name]: "uni b" fits "Unisuites Block B",
+     * "utar block b" does not fit "UTAR Block N", and "lib" fits "UTAR Library".
+     */
+    fun fits(name: String, typed: String): Boolean {
+        val want = words(typed)
+        if (want.isEmpty()) return false
+        val left = words(name).toMutableList()
+        // Longer typed words first, so a short one ("b") cannot take the word a long one needs.
+        for (w in want.sortedByDescending { it.length }) {
+            val i = left.indexOfFirst { it.startsWith(w) }
+            if (i < 0) return false
+            left.removeAt(i)
+        }
+        return true
+    }
+
+    /** Our places that fit [typed], best first: the exact name, then names that start with it, then shorter names. */
+    fun matching(typed: String): List<Place> {
+        val t = words(typed).joinToString(" ")
+        return all.filter { fits(it.name, typed) }.sortedWith(compareBy(
+            { words(it.name).joinToString(" ") != t },
+            { !words(it.name).joinToString(" ").startsWith(t) },
+            { it !in main },
+            { it.name.length }))
+    }
+
+    /** Our own place, or one this phone has already looked up on the map ([Geo]); null if neither. */
+    fun find(name: String): Place? = Geo.cached(name)
+
+    /** For the app's own demo places, which are always known. */
+    fun get(name: String): Place = all.first { it.name == name }
+
+    fun names(): List<String> = all.map { it.name }
+
+    fun haversineKm(a: Place, b: Place): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(b.lat - a.lat)
+        val dLon = Math.toRadians(b.lon - a.lon)
+        val h = sin(dLat / 2) * sin(dLat / 2) +
+            cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLon / 2) * sin(dLon / 2)
+        return r * 2 * atan2(sqrt(h), sqrt(1 - h))
+    }
+
+    /** Road distance is usually longer than the straight line; 1.3 is a rough factor. */
+    fun estimateRoadKm(a: Place, b: Place): Double = haversineKm(a, b) * 1.3
+}

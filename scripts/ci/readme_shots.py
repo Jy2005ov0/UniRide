@@ -98,7 +98,7 @@ def chat_and_live():
         sh(f"sqlite3 /data/data/{PKG}/databases/uniride.db "
            f"'insert or replace into ride_locations(ride_id, lat, lon, updated_ms) values ({rid}, 4.3330, 101.1405, {ms})'")
         tap(id="tab_trips", wait=2)
-        sh(f"am start -n {PKG}/.RideDetailActivity --el ride_id {rid}")
+        sh(f"am start -n {PKG}/.ui.ride.RideDetailActivity --el ride_id {rid}")
         shot("32-live-rider", 10)
         tap(id="btn_chat", wait=3)
         type_into("chat_input", "Thanks Sam, coming down now")
@@ -223,14 +223,14 @@ def main():
     uj.seen_below("Load demo history", contains=True)
     tap(id="btn_demo", wait=3)
     # Reopen on the Impact tab so the page starts at the top.
-    sh(f"am start -S -n {PKG}/.LoginActivity --ei tab 3", timeout=30)
+    sh(f"am start -S -n {PKG}/.ui.auth.LoginActivity --ei tab 3", timeout=30)
     time.sleep(6)
     shot("19-impact")
     uj.seen_below("Medals", contains=True)
     shot("20-medals")
     uj.seen_below("Load demo history", contains=True) or uj.seen_below("Remove demo history", contains=True)
     tap(id="btn_demo", wait=2)
-    sh(f"am start -S -n {PKG}/.LoginActivity", timeout=30)
+    sh(f"am start -S -n {PKG}/.ui.auth.LoginActivity", timeout=30)
     time.sleep(5)
 
     # 6. Dark mode

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Lists the named places OpenStreetMap has around UTAR Kampar (buildings, blocks, hostels, shops, housing areas),
-with their coordinates, and tries a few searches the way the app does. Used to fill Places.all in Models.kt.
+with their coordinates, and tries a few searches the way the app does. Used to fill Places.all in logic/Places.kt.
 Run by .github/workflows/campus-places.yml (the map servers are reachable from GitHub, not from every computer).
 """
 import json

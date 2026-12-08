@@ -69,7 +69,7 @@
         <FrameLayout android:id="@+id/map_card"
             android:layout_width="match_parent" android:layout_height="230dp"
             android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:visibility="gone">
-            <my.edu.utar.uniride.TouchMapView android:id="@+id/post_map"
+            <my.edu.utar.uniride.ui.widget.TouchMapView android:id="@+id/post_map"
                 android:layout_width="match_parent" android:layout_height="match_parent" />
             <TextView android:id="@+id/map_info"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"

@@ -13,7 +13,7 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:gravity="center_vertical" android:orientation="horizontal">
             <FrameLayout android:layout_width="150dp" android:layout_height="150dp">
-                <my.edu.utar.uniride.RingView android:id="@+id/ring"
+                <my.edu.utar.uniride.ui.widget.RingView android:id="@+id/ring"
                     android:layout_width="match_parent" android:layout_height="match_parent" />
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_gravity="center" android:gravity="center_horizontal" android:orientation="vertical">
@@ -52,7 +52,7 @@
             </LinearLayout>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/tree_title" android:textColor="#FFFFFF" android:textSize="13sp" />
-            <my.edu.utar.uniride.TreeView android:id="@+id/tree"
+            <my.edu.utar.uniride.ui.widget.TreeView android:id="@+id/tree"
                 android:layout_width="match_parent" android:layout_height="190dp" android:layout_marginTop="4dp" />
             <LinearLayout android:id="@+id/tree_bar" android:layout_width="match_parent" android:layout_height="6dp"
                 android:layout_marginTop="6dp" android:background="@drawable/bg_bar_track" android:orientation="horizontal">
@@ -101,7 +101,7 @@
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/chart_unit" android:textColor="@color/ink_muted" android:textSize="13sp" />
             </LinearLayout>
-            <my.edu.utar.uniride.BarsView android:id="@+id/chart"
+            <my.edu.utar.uniride.ui.widget.BarsView android:id="@+id/chart"
                 android:layout_width="match_parent" android:layout_height="120dp" android:layout_marginTop="12dp" />
         </LinearLayout>
 
