@@ -69,9 +69,9 @@ def chat_and_live():
     import datetime as dt
     open_ride("YOU'RE DRIVING")
     tap(id="btn_chat", wait=2)
-    type_into("chat_input", "Hi Alex! White Myvi, I'll wait at the main gate")
+    type_into("chat_input", "Hi Alex, white Myvi at the main gate")
     tap(id="chat_send", wait=3, scroll=False)
-    print("driver's message sent:", has_text("White Myvi", contains=True), flush=True)
+    print("driver's message sent:", has_text("white Myvi", contains=True), flush=True)
     tap(id="back", wait=2, scroll=False)
     start = uj.ride_start(uj.get_text("date") or "", uj.get_text("time") or "")
     if start is None:
