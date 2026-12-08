@@ -117,8 +117,9 @@ type_into "UTAR email (name@1utar.my)" "ci.test@1utar.my"
 type_into "Password" "secret123"
 type_into "Confirm password" "secret123"
 tap_text "Create account"; check "Create account" ".MainActivity"
-tap_id avatar; sleep 2               # profile pop-up
-tap_text "Log out"; check "Log out" ".LoginActivity"
+tap_id tab_me; sleep 2               # the Me tab: Log out is at the bottom
+scroll_down; scroll_down
+tap_id me_logout; sleep 2; check "Log out" ".LoginActivity"
 type_into "UTAR email (name@1utar.my)" "ci.test@1utar.my"
 type_into "Password" "secret123"
 tap_text "Log in"; check "Log in (valid account)" ".MainActivity"

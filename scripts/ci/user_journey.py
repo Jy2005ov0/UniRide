@@ -627,8 +627,9 @@ def journey():
     check("Me has the account section", has_text("MY ACCOUNT") and has_text("My reviews"))
     shot("j-me")
     check("Me lists the settings and Log out", seen_below("Ride reminders") and seen_below("How UniRide works") and seen_below("Log out"))
-    tap(id="me_how", wait=2)
-    check("How UniRide works explains the app", has_text("RM0.50", contains=True))
+    tap(id="me_how", wait=3)
+    shot("j-how")
+    check("How UniRide works explains the app", seen_below("RM0.50", contains=True))
     tap(id="popup_primary", wait=1)
     tap(id="tab_search", wait=2)
     check("Find is back after leaving Me", has_text("Leaving from", contains=True))
@@ -663,6 +664,7 @@ def journey():
     check("car plate is tidied to capitals", get_text("car_plate") == "PKB 7788", str(get_text("car_plate")))
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
+    tap(id="tab_search", wait=2)   # Back from Safety returns to the Me tab
 
     # The first ride in Find is the one booked in step 4.
     tap(id="route", wait=4)
