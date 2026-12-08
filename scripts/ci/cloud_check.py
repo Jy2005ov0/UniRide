@@ -76,6 +76,22 @@ def main():
     if not check("rides have the map pin columns (add_map_spots.sql)", s == 200, f"HTTP {s}: {str(j)[:200]}"):
         print("      -> run supabase/add_map_spots.sql in the Supabase SQL Editor")
     s, drivers = call("GET", "/rest/v1/drivers?select=*")
+    # What is in the project now (after clear_demo_and_test_data.sql and campus_trips_and_price.sql).
+    if s == 200 and isinstance(rides, list):
+        names = {d.get("id"): d.get("name") for d in drivers}
+        print(f"  Now online: {len(drivers)} driver profile(s), {len(rides)} ride(s)")
+        for r in rides:
+            print(f"    ride {r['id']}: {r['origin']} -> {r['dest']}, {r['km']} km, {r['seats_left']}/{r['seats_total']} seats,"
+                  f" RM{r['rate_cents'] / 100:.2f}, driver {names.get(r['driver_id'], '?')}")
+        demo = [d.get("name") for d in drivers if str(d.get("id", "")).startswith("00000000-0000-0000-0000-00000000a00")]
+        check("no demo drivers are left (clear_demo_and_test_data.sql)", not demo, f"{demo}")
+        check("no test accounts are left", not any(str(d.get("name", "")).startswith("Cloud ") for d in drivers),
+              f"{[d.get('name') for d in drivers]}")
+        far = [r["id"] for r in rides if r["km"] > 30]
+        check("no ride is over 30 km", not far, f"{far}")
+        wrong = [(r["id"], r["rate_cents"]) for r in rides
+                 if r["rate_cents"] != int((100 + r["km"] * 60 / (r["seats_total"] + 1)) / 10 + 0.5) * 10]
+        check("every ride has the new price (RM1.00 + km x RM0.60 / (seats + 1))", not wrong, f"{wrong}")
     check("guest can see driver names", s == 200 and isinstance(drivers, list), f"HTTP {s}: {drivers}")
     check("driver list shows no emails or phones", s == 200 and not any(k in d for d in drivers for k in ("email", "phone", "em_name", "em_phone")),
           str(drivers[:1]))
