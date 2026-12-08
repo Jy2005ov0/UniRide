@@ -44,7 +44,7 @@ for server in ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/
     except Exception as e:
         print("overpass failed:", server, e, file=sys.stderr)
 else:
-    sys.exit(1)
+    res = {"elements": []}   # every Overpass server is busy: still list Overture's places
 
 def overture():
     """Named places from Overture Maps (open data from Meta, Microsoft, Amazon and others), in the same area."""
