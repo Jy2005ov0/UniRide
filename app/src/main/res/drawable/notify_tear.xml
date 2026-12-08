@@ -1,0 +1,4 @@
+<!-- The dashed "tear here" line across the ticket. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="line">
+    <stroke android:width="1.5dp" android:color="#33493F" android:dashWidth="6dp" android:dashGap="5dp" />
+</shape>

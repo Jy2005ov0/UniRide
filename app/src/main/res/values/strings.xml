@@ -330,8 +330,9 @@
     <string name="channel_changes_desc">When a driver cancels your ride or a passenger leaves yours</string>
     <string name="notify_tag_cancelled">CANCELLED · %1$s</string>
     <string name="notify_tag_left">PASSENGER LEFT · %1$s</string>
-    <string name="notify_cancel_body">%1$s cancelled this ride. Find another ride before you set off.</string>
-    <string name="notify_left_body">%1$s cancelled their seat, so it is open again for other students.</string>
+    <string name="notify_cancel_body">cancelled this ride · find another before you set off</string>
+    <string name="notify_left_body">left your ride · their seat is open again</string>
+    <string name="notify_was_leaving">was leaving</string>
     <string name="notify_find">Find another ride</string>
     <string name="notify_view">View ride</string>
     <string name="remind_title_rider">Your ride to %1$s leaves in %2$d min</string>

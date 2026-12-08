@@ -82,8 +82,9 @@ object CancelAlerts {
     }
 
     /**
-     * Posts the alert as a UniRide card: a coloured badge and tag (rose for a cancelled ride, amber for a
-     * passenger who left), the route, when it was meant to leave, and buttons to find another ride or open it.
+     * Posts the alert as a dark UniRide ride ticket, like the ones in My Trips: a status tag (rose for a cancelled
+     * ride, amber for a passenger who left), the route and the time it was leaving, who made the change, and
+     * buttons to find another ride or open this one.
      */
     private fun post(ctx: Context, item: FeedItem, ride: Ride, now: Long) {
         if (!Reminders.canNotify(ctx)) return
@@ -91,29 +92,32 @@ object CancelAlerts {
         val (title, line) = Feed.texts(ctx, item, now)
         val cancelled = item.kind == FeedItem.RIDE_CANCELLED
         val reason = Rules.cancelText(ctx, item.comment)
-        val whenText = Rules.whenText(ride.departMs)
-        val route = item.origin + " → " + item.dest
-        val first = item.who.trim().split(" ").firstOrNull() ?: item.who
-        val body = ctx.getString(if (cancelled) R.string.notify_cancel_body else R.string.notify_left_body, first)
-        val accent = if (cancelled) 0xFFB0285A.toInt() else 0xFF9A5B00.toInt()
-        val badge = if (cancelled) R.drawable.notify_badge_rose else R.drawable.notify_badge_amber
+        val time = Rules.localDate("jmm", ride.departMs)
+        val loc = java.util.Locale.getDefault()
+        val initials = item.who.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2)
+            .joinToString("") { it.take(1) }.uppercase(loc)
+        val tag = ctx.getString(if (cancelled) R.string.notify_tag_cancelled else R.string.notify_tag_left, reason.uppercase(loc))
         val id = 100_000 + item.rideId.toInt()
 
-        val small = RemoteViews(ctx.packageName, R.layout.notify_change_small).apply {
-            setInt(R.id.n_badge, "setBackgroundResource", badge)
-            setInt(R.id.n_badge, "setColorFilter", accent)
+        // A small dark ticket in the list, and the full ride ticket when pulled down.
+        val small = RemoteViews(ctx.packageName, R.layout.notify_ticket_small).apply {
+            setInt(R.id.n_dot, "setBackgroundResource", if (cancelled) R.drawable.notify_dot_rose else R.drawable.notify_dot_amber)
             setTextViewText(R.id.n_title, title)
-            setTextViewText(R.id.n_sub, "$reason · $whenText")
+            setTextViewText(R.id.n_sub, "$reason · ${item.origin} → ${item.dest}")
+            setTextViewText(R.id.n_time, time)
         }
-        val big = RemoteViews(ctx.packageName, R.layout.notify_change_big).apply {
-            setInt(R.id.n_badge, "setBackgroundResource", badge)
-            setInt(R.id.n_badge, "setColorFilter", accent)
-            setTextViewText(R.id.n_tag, ctx.getString(if (cancelled) R.string.notify_tag_cancelled else R.string.notify_tag_left, reason))
-            setInt(R.id.n_tag, "setBackgroundResource", if (cancelled) R.drawable.notify_pill_rose else R.drawable.notify_pill_amber)
-            setTextColor(R.id.n_tag, accent)
-            setTextViewText(R.id.n_route, route)
-            setTextViewText(R.id.n_when, whenText)
-            setTextViewText(R.id.n_body, body)
+        val big = RemoteViews(ctx.packageName, R.layout.notify_ticket_big).apply {
+            setTextViewText(R.id.n_tag, "●  $tag")
+            setInt(R.id.n_tag, "setBackgroundResource", if (cancelled) R.drawable.notify_tag_rose else R.drawable.notify_tag_amber)
+            setTextColor(R.id.n_tag, if (cancelled) 0xFFFF6B97.toInt() else 0xFFFFB547.toInt())
+            setTextViewText(R.id.n_day, Rules.localDate("EEEdMMM", ride.departMs).uppercase(loc))
+            setTextViewText(R.id.n_from, item.origin)
+            setTextViewText(R.id.n_to, item.dest)
+            setTextViewText(R.id.n_time, time)
+            setTextViewText(R.id.n_was, ctx.getString(R.string.notify_was_leaving))
+            setTextViewText(R.id.n_avatar, initials)
+            setTextViewText(R.id.n_who, item.who.trim())
+            setTextViewText(R.id.n_note, ctx.getString(if (cancelled) R.string.notify_cancel_body else R.string.notify_left_body))
         }
 
         val home = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
