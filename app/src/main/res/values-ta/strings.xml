@@ -325,6 +325,8 @@
     <string name="remind_minutes">%1$d நிமி. முன்</string>
     <string name="channel_reminders">பயண நினைவூட்டல்கள்</string>
     <string name="channel_reminders_desc">நீங்கள் முன்பதிவு செய்த அல்லது ஓட்டும் பயணங்களுக்கு முன் நினைவூட்டல்</string>
+    <string name="channel_changes">பயண மாற்றங்கள்</string>
+    <string name="channel_changes_desc">ஓட்டுநர் உங்கள் பயணத்தை ரத்து செய்யும்போது அல்லது பயணி உங்கள் பயணத்திலிருந்து விலகும்போது</string>
     <string name="remind_title_rider">%1$s செல்லும் உங்கள் பயணம் %2$d நிமிடத்தில் புறப்படும்</string>
     <string name="remind_title_driver">%2$d நிமிடத்தில் நீங்கள் %1$s க்கு ஓட்டுகிறீர்கள்</string>
     <string name="feed_title">செயல்பாடு</string>

@@ -15,6 +15,7 @@ import my.edu.utar.uniride.data.remote.Cloud
 import my.edu.utar.uniride.data.remote.Geo
 import my.edu.utar.uniride.logic.Feed
 import my.edu.utar.uniride.model.User
+import my.edu.utar.uniride.service.CancelAlerts
 import my.edu.utar.uniride.service.Reminders
 import my.edu.utar.uniride.ui.BaseActivity
 import my.edu.utar.uniride.ui.auth.LoginActivity
@@ -77,7 +78,10 @@ class MainActivity : BaseActivity() {
         bell.setOnClickListener {
             if (Session.requireAccount(this)) Feed.show(this) { updateBell() }
         }
-        if (!guest) Reminders.rescheduleAll(this)
+        if (!guest) {
+            Reminders.rescheduleAll(this)
+            CancelAlerts.start(this)
+        }
 
         for (i in tabIds.indices) {
             val tab = findViewById<View>(tabIds[i])
@@ -97,9 +101,19 @@ class MainActivity : BaseActivity() {
                 if (!ok || isFinishing || isDestroyed) return@sync
                 updateBell()
                 (fragmentManager.findFragmentById(R.id.container) as? Refreshable)?.refresh()
-                if (!Session.isGuest(this)) Reminders.rescheduleAll(this)
+                if (!Session.isGuest(this)) {
+                    Reminders.rescheduleAll(this)
+                    alertChanges()
+                }
             }
-        }
+        } else if (!Session.isGuest(this)) alertChanges()
+    }
+
+    /** Alerts on the phone about rides that were cancelled or riders who left since the last look. */
+    private fun alertChanges() {
+        val app = applicationContext
+        val uid = Session.userId(this)
+        Thread { runCatching { CancelAlerts.alertNew(app, uid) } }.start()
     }
 
     private var lastSync = 0L
@@ -125,6 +139,7 @@ class MainActivity : BaseActivity() {
     /** Logs out (or, for a guest, goes to the log-in screen). */
     fun logOut() {
         if (!Session.isGuest(this)) for (r in Reminders.upcoming(Db(this), Session.userId(this))) Reminders.cancel(this, r.id)
+        CancelAlerts.stop(this)
         Store.logout(this)
         Session.clear(this)
         startActivity(Intent(this, LoginActivity::class.java))

@@ -317,6 +317,8 @@
     <string name="remind_minutes">%1$d min sebelum</string>
     <string name="channel_reminders">Peringatan perjalanan</string>
     <string name="channel_reminders_desc">Peringatan sebelum perjalanan yang anda tempah atau pandu</string>
+    <string name="channel_changes">Perubahan perjalanan</string>
+    <string name="channel_changes_desc">Apabila pemandu membatalkan perjalanan anda atau penumpang keluar daripada perjalanan anda</string>
     <string name="remind_title_rider">Tumpangan anda ke %1$s bertolak dalam %2$d min</string>
     <string name="remind_title_driver">Anda memandu ke %1$s dalam %2$d min</string>
     <string name="feed_title">Aktiviti</string>

@@ -140,16 +140,31 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val uid = Session.userId(ctx)
         if (uid < 0) return
-        val db = Db(ctx)
-        val ride = db.getRide(intent.getLongExtra(Reminders.EXTRA_RIDE, -1)) ?: return
-        val onIt = ride.driverId == uid || db.activeBookingId(ride.id, uid) != 0L
-        if (onIt && ride.departMs > System.currentTimeMillis()) Reminders.notify(ctx, ride, uid)
+        val rideId = intent.getLongExtra(Reminders.EXTRA_RIDE, -1)
+        val app = ctx.applicationContext
+        // First fetch the latest data, so a ride cancelled on another phone gets no reminder
+        // (the user gets the "cancelled" alert instead).
+        val result = goAsync()
+        Thread {
+            try {
+                runCatching { CancelAlerts.checkNow(app) }
+                val db = Db(app)
+                val ride = db.getRide(rideId) ?: return@Thread
+                val onIt = ride.driverId == uid || db.activeBookingId(ride.id, uid) != 0L
+                if (onIt && !ride.cancelled && ride.departMs > System.currentTimeMillis()) Reminders.notify(app, ride, uid)
+            } finally {
+                result.finish()
+            }
+        }.start()
     }
 }
 
 /** Alarms are cleared when the phone restarts, so set them again. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) Reminders.rescheduleAll(ctx)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            Reminders.rescheduleAll(ctx)
+            if (Session.userId(ctx) >= 0 && !Session.isGuest(ctx)) CancelAlerts.start(ctx)
+        }
     }
 }

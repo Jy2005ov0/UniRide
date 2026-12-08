@@ -359,6 +359,8 @@ def launch(fresh=False):
         sh(f"pm clear {PKG}")
         # Android 13+ would ask to allow notifications after the first booking; allow it up front.
         sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS 2>/dev/null")
+        # Pop-up notifications would cover the top of the screen; they still show in the shade.
+        sh("settings put global heads_up_notifications_enabled 0")
     sh(f"am force-stop {PKG}")
     for _ in range(6):
         sh(f"am start -n {PKG}/.ui.auth.LoginActivity", timeout=30)
@@ -1210,6 +1212,13 @@ def chat_and_live():
     switch_user("journey@1utar.my")
     check("My trips marks the ride cancelled, with the reason", has_text("CANCELLED · Emergency"))
     shot("j-trips-cancelled")
+    alerted = False
+    for _ in range(6):
+        if "cancelled your ride" in sh("dumpsys notification --noredact", timeout=60):
+            alerted = True
+            break
+        time.sleep(2)
+    check("the passenger gets a phone notification that the driver cancelled", alerted)
     tap(text="CANCELLED · Emergency", wait=4)
     check("the passenger's ride page says the driver cancelled it",
           seen_below("The driver cancelled this ride: Emergency", contains=True))

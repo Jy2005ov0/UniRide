@@ -318,6 +318,8 @@
     <string name="remind_minutes">提前 %1$d 分钟</string>
     <string name="channel_reminders">行程提醒</string>
     <string name="channel_reminders_desc">在你预订或驾驶的行程出发前提醒你</string>
+    <string name="channel_changes">行程变动</string>
+    <string name="channel_changes_desc">司机取消你的行程或乘客退出你的行程时通知你</string>
     <string name="remind_title_rider">你去 %1$s 的行程将在 %2$d 分钟后出发</string>
     <string name="remind_title_driver">你将在 %2$d 分钟后开车去 %1$s</string>
     <string name="feed_title">动态</string>

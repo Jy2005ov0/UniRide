@@ -42,6 +42,9 @@ object Store {
         bg({ attempt("sync") { pull(app) } }, done)
     }
 
+    /** Like [sync] but waits for it, for background work. False when Supabase could not be reached. */
+    fun syncNow(ctx: Context): Boolean = !Cloud.enabled || attempt("sync") { pull(ctx.applicationContext) }
+
     private fun attempt(what: String, work: () -> Unit): Boolean = try {
         work(); true
     } catch (e: Exception) {
