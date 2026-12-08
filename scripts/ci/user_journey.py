@@ -1222,8 +1222,16 @@ def chat_and_live():
     sh("cmd statusbar expand-notifications")
     time.sleep(2)
     shot("j-cancel-notification")
+    # The ticket follows the phone's dark mode too.
+    sh("cmd uimode night yes")
+    time.sleep(3)
+    sh("cmd statusbar expand-notifications")
+    time.sleep(2)
+    shot("j-cancel-notification-dark")
+    sh("cmd uimode night no")
+    time.sleep(3)
     sh("cmd statusbar collapse")
-    time.sleep(1)
+    time.sleep(2)
     tap(text="CANCELLED · Emergency", wait=4)
     check("the passenger's ride page says the driver cancelled it",
           seen_below("The driver cancelled this ride: Emergency", contains=True))
