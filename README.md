@@ -72,7 +72,23 @@ time and number of seats, then tap *Post ride*.
 Switch to *I need a ride* on the Post tab and post where and when you need to go. Drivers see it under
 *Requests* on the Find tab. When one accepts, it becomes a normal ride with you already booked in.
 
-### 5. After the ride
+### 5. On the day: chat and live location
+
+| Ride chat | Driver shares location | Rider sees the car |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/30-chat.png" width="230" alt="Ride chat"> | <img src="docs/screenshots/31-live-share.png" width="230" alt="Driver sharing live location"> | <img src="docs/screenshots/32-live-rider.png" width="230" alt="Rider sees the driver's car on the map"> |
+
+Once you've booked a seat, tap *Message the driver* on the ride page to agree on the exact pick-up spot or
+say you're running late. The driver sees *Chat with riders* and talks to everyone booked on the ride.
+Nobody else can read the chat, and if you cancel your booking you leave it.
+
+From 30 minutes before the ride, the driver can tap *Share my live location*. The app asks for location
+permission and shows a notification with a *Stop* button while sharing, so it keeps working with the
+screen off or with Google Maps open. Booked riders see the driver's car move on the ride's map, with how
+long ago it was updated. Sharing stops when the driver taps *Stop*, logs out, or 4 hours after the ride
+leaves.
+
+### 6. After the ride
 
 | Rate the driver | My Trips | Impact |
 |:---:|:---:|:---:|
@@ -130,10 +146,10 @@ To build a version that keeps everything on the phone only (no online database):
 
 ## Online database
 
-Accounts, rides, bookings and ratings are stored in [Supabase](https://supabase.com), so a ride posted on
+Accounts, rides, bookings, ratings, ride chats and the driver's live location are stored in [Supabase](https://supabase.com), so a ride posted on
 one phone shows up on everyone's. The phone keeps a copy in SQLite, which is why My Trips works offline.
 Security rules in the database stop users from seeing each other's email, phone number or emergency
-contact.
+contact, and only the driver and booked riders can see a ride's chat and the driver's location.
 
 The app is already connected to our Supabase project (the URL and key are in `gradle.properties`), so you
 don't need to do anything to build it. The steps below are only if you want to use your own Supabase project
@@ -143,7 +159,8 @@ instead, for example to test without touching our data:
 2. In the SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql), then
    [`supabase/keep_demo_rides.sql`](supabase/keep_demo_rides.sql) (keeps the demo rides in the future).
    If your project was made before the map pins were added, also run
-   [`supabase/add_map_spots.sql`](supabase/add_map_spots.sql).
+   [`supabase/add_map_spots.sql`](supabase/add_map_spots.sql). If it was made before chat and live
+   location were added, also run [`supabase/add_chat_and_location.sql`](supabase/add_chat_and_location.sql).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 
@@ -160,11 +177,11 @@ We use GitHub Actions to test the app on Android emulators. Results are on the A
 
 - **Login smoke test** (every push): the welcome, sign-up and log-in screens on Android 8, 11 and 14.
 - **User journey test** (every push): goes through the whole app like a user would (sign up, book, cancel,
-  post, requests, languages, log out and back in) on Android 8 and 14, then does 2,000 random taps to
+  post, requests, ride chat, sharing the driver's location, languages, log out and back in) on Android 8 and 14, then does 2,000 random taps to
   look for crashes.
 - **Code check** (every push): Android lint, and that updating from an older version keeps the data.
-- **Online database check** (run by hand): checks the Supabase security rules and runs the app against the
-  real database. It leaves some `cloudtest-…` / `cloudapp-…` test accounts behind that you can delete in
+- **Online database check** (run by hand): checks the Supabase security rules (including who can read a
+  ride's chat and see the driver's location) and runs the app against the real database. It leaves some `cloudtest-…` / `cloudapp-…` test accounts behind that you can delete in
   Supabase.
 - **README screenshots** and **Release APK** (run by hand): retake the pictures above and publish the APK.
 
