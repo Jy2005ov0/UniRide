@@ -202,8 +202,10 @@ places they added themselves.
 
 Maps and place search use free, open data: [OpenStreetMap](https://www.openstreetmap.org/copyright)
 (© OpenStreetMap contributors) and [Overture Maps](https://overturemaps.org) places. The app's built-in list of
-places around Kampar (`app/src/main/assets/places.tsv`) is made from both by
-[`scripts/tools/campus_places.py`](scripts/tools/campus_places.py). UTAR's block letters come from the
+places around Kampar (`app/src/main/assets/places.tsv`, about 1,650 hostels, housing areas, shops, food places
+and more) is made from both: [`scripts/tools/campus_places.py`](scripts/tools/campus_places.py) downloads them and
+[`scripts/tools/make_places_tsv.py`](scripts/tools/make_places_tsv.py) removes duplicates and things nobody
+travels to (toilets, parking spaces, bare addresses). UTAR's block letters come from the
 university's Department of Estates & Facilities.
 
 The app is already connected to our Supabase project (the URL and key are in `gradle.properties`), so you

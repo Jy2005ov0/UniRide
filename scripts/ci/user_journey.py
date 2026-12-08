@@ -594,6 +594,11 @@ def journey():
     shot("j-post-suggest")
     tap(text="Unisuites Block B", wait=1, scroll=False)
     check("picking a suggestion fills the box", get_text("post_from") == "Unisuites Block B", str(get_text("post_from")))
+    # The area list from open map data (assets/places.tsv) is suggested too.
+    type_into("post_to", "Danish")
+    sh("input text %sHou")
+    check("student hostels from open map data are suggested", has_text("Danish House Student Hostel", timeout=10))
+    sh("input keyevent KEYCODE_BACK")
     time.sleep(3)
     check("the pin tip shows under the map", seen_below("drag it to the right spot", contains=True))
     type_into("post_from", "Zzqxv Nowhere")

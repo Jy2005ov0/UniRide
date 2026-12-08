@@ -73,11 +73,24 @@ object Places {
     /** Every place the app knows without searching online, most trusted first. */
     fun everything(): List<Place> = all + shared + area
 
-    /** The known place with exactly this name (ignoring capitals and extra spaces), or null. */
+    /** Known places by their name in plain words, rebuilt when the area or shared list changes. */
+    @Volatile private var index: Triple<List<Place>, List<Place>, Map<String, Place>>? = null
+
+    private fun byName(): Map<String, Place> {
+        val a = area
+        val s = shared
+        index?.let { if (it.first === a && it.second === s) return it.third }
+        val map = HashMap<String, Place>()
+        // The first place with a name wins, so the app's own list comes before open map data.
+        for (p in all + s + a) map.putIfAbsent(words(p.name).joinToString(" "), p)
+        index = Triple(a, s, map)
+        return map
+    }
+
+    /** The known place with exactly this name (ignoring capitals, punctuation and extra spaces), or null. */
     fun listed(name: String): Place? {
         val t = words(name).joinToString(" ")
-        if (t.isEmpty()) return null
-        return everything().firstOrNull { words(it.name).joinToString(" ") == t }
+        return if (t.isEmpty()) null else byName()[t]
     }
 
     /** Words of a name, lower case, without punctuation: "Lotus's Kampar" -> [lotuss, kampar]. */
