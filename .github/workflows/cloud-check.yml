@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Accounts, rides, bookings, requests, ratings and privacy rules
-        run: python3 scripts/ci/cloud_check.py
+        run: python3 -u scripts/ci/cloud_check.py
       - name: Routing servers answer (road distance on the map)
         run: |
           for u in https://router.project-osrm.org https://routing.openstreetmap.de/routed-car; do
@@ -52,7 +52,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 scripts/ci/cloud_app.py app/build/outputs/apk/debug/app-debug.apk cloud-shots
+          script: python3 -u scripts/ci/cloud_app.py app/build/outputs/apk/debug/app-debug.apk cloud-shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:

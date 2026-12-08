@@ -86,8 +86,7 @@ def see_live_ride(rid, driver):
     uj.shot("cloud-chat")
     s, j = cc.call("GET", f"/rest/v1/messages?select=body&ride_id=eq.{rid}&order=id", token=driver)
     check("the driver gets the reply online", s == 200 and [m["body"] for m in j][-1:] == ["Cloud rider reply"], f"HTTP {s}: {j}")
-    sh("input keyevent KEYCODE_BACK")
-    time.sleep(1)
+    tap(id="back", wait=1, scroll=False)
     cc.call("DELETE", f"/rest/v1/ride_locations?ride_id=eq.{rid}", token=driver)
     time.sleep(10)
     check("when the driver stops, the rider no longer sees a live car", has_text("hasn't shared", contains=True, timeout=15),

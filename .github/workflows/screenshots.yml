@@ -34,7 +34,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            python3 scripts/ci/readme_shots.py app/build/outputs/apk/debug/app-debug.apk shots
+            python3 -u scripts/ci/readme_shots.py app/build/outputs/apk/debug/app-debug.apk shots
             mkdir -p db && for f in uniride.db uniride.db-wal uniride.db-shm; do adb exec-out run-as my.edu.utar.uniride cat databases/$f > db/$f || true; done
       - uses: actions/upload-artifact@v4
         with:

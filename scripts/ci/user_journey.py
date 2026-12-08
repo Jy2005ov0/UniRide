@@ -490,7 +490,7 @@ def journey():
     check("a sent message shows in the chat", has_text("Hi I will wait at the main gate", timeout=8))
     check("the box is empty again after sending", (get_text("chat_input") or "") in ("", "Message"), str(get_text("chat_input")))
     shot("j-chat")
-    sh("input keyevent KEYCODE_BACK")
+    tap(id="back", wait=0, scroll=False)  # the app's own arrow: on Android 8 Back first only leaves the text box
     time.sleep(2)
     check("Back returns to the ride from the chat", top() == ".RideDetailActivity")
     check("a rider does not get the share-location button", find(dump(), id="btn_live") is None)
@@ -938,7 +938,7 @@ def chat_and_live():
     type_into("chat_input", "Hello from Journey")
     tap(id="chat_send", wait=2, scroll=False)
     check("the rider's message is sent", has_text("Hello from Journey", timeout=8))
-    sh("input keyevent KEYCODE_BACK")
+    tap(id="back", wait=0, scroll=False)  # the app's own arrow: on Android 8 Back first only leaves the text box
     time.sleep(1)
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
@@ -953,7 +953,7 @@ def chat_and_live():
     tap(id="chat_send", wait=2, scroll=False)
     check("the driver's reply is sent", has_text("On my way", timeout=8))
     shot("j-chat-driver")
-    sh("input keyevent KEYCODE_BACK")
+    tap(id="back", wait=0, scroll=False)  # the app's own arrow: on Android 8 Back first only leaves the text box
     time.sleep(2)
 
     # Move the phone's clock to 20 minutes before the ride, when sharing opens.
