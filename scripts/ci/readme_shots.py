@@ -157,6 +157,11 @@ def main():
     tap(id="btn_book", wait=2)
     shot("08-booked")
     tap(id="popup_secondary")
+    # Cancelling asks for a reason first; Back keeps the seat.
+    tap(id="btn_book", wait=2)
+    shot("33-cancel-reasons")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
     tap(id="btn_rate", wait=2)
     tap(id="star5", wait=1)
     tap(text="On time", wait=0.5, scroll=False)
@@ -174,6 +179,10 @@ def main():
     tap(id="tab_search", wait=2)
     tap(id="tab_me", wait=2)
     shot("12-profile")
+    tap(id="me_level", wait=2, scroll=False)
+    shot("34-levels")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
     tap(id="profile_safety", wait=3)
     type_into("phone", "0123456789")
     type_into("em_name", "Mum")
@@ -201,6 +210,13 @@ def main():
 
     # 4. Offering a ride
     tap(id="tab_post", wait=2)
+    # Suggestions drop down while a place is typed.
+    tap(id="post_from", wait=0.5)
+    sh("input text Unisuites%sB")
+    time.sleep(3)
+    shot("35-suggestions")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
     uj.post_route("UTAR Kampar Campus", "Westlake")
     shot("15-post", 3)
     tap(text="More", wait=2)
