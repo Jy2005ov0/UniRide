@@ -10,7 +10,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 7
+private const val DB_VERSION = 8
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -93,6 +93,12 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             db.execSQL(
                 "CREATE TABLE ride_locations(ride_id INTEGER PRIMARY KEY, lat REAL NOT NULL, lon REAL NOT NULL, " +
                     "updated_ms INTEGER NOT NULL)"
+            )
+        }
+        if (o < 8) {
+            // Version 8: the new price (RM2.00 a seat plus the shared distance cost) for rides already saved.
+            db.execSQL(
+                "UPDATE rides SET rate_cents = CAST(ROUND((200 + km * 60.0 / (seats_total + 1)) / 10.0) * 10 AS INTEGER)"
             )
         }
     }
@@ -332,7 +338,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
                 saved += t.ride.rateCents * t.riders / 100.0
             } else {
                 co2Km += t.ride.km
-                saved += t.ride.km * Rules.COST_PER_KM - t.ride.rateCents / 100.0
+                saved += maxOf(0.0, t.ride.km * Rules.COST_PER_KM - t.ride.rateCents / 100.0)
             }
         }
         return Impact(trips.size, km, co2Km * Rules.CO2_PER_KM, saved)

@@ -450,8 +450,8 @@
     <string name="me_no_reviews">还没有评分</string>
     <string name="me_how">UniRide 怎么用</string>
     <string name="me_guest_text">用 UTAR 账户登录，就能预订、发布并保存你的行程。</string>
-    <string name="me_how_text">1. 在“找车”页找到行程并预订座位，也可以在行程页面取消。\n\n2. 你开车？在“发布”页发布行程。没有车？切换到“我要搭车”，任何司机都能接单。\n\n3. 每个座位的价格 = 道路距离 × RM0.50，由司机和所提供的座位平分。\n\n4. 出发当天可以和司机聊天，出发前 30 分钟起还能在地图上看到司机的车。\n\n5. 行程结束后给司机评分。“影响”页会显示你减少的 CO₂。</string>
+    <string name="me_how_text">1. 在“找车”页找到行程并预订座位，也可以在行程页面取消。\n\n2. 你开车？在“发布”页发布行程。没有车？切换到“我要搭车”，任何司机都能接单。\n\n3. 每个座位 RM2.00，再加上道路距离 × RM0.60，由司机和所提供的座位平分。\n\n4. 出发当天可以和司机聊天，出发前 30 分钟起还能在地图上看到司机的车。\n\n5. 行程结束后给司机评分。“影响”页会显示你减少的 CO₂。</string>
     <string name="label_when">时间</string>
     <string name="fare_how">价格怎么算？</string>
-    <string name="fare_how_text">每个座位的价格 = 道路距离 × RM0.50 ÷（提供的座位数 + 1），因为司机也分担费用。\n\n例如：40 公里、3 个座位，就是 40 × 0.50 ÷ 4 = 每位乘客 RM5.00。</string>
+    <string name="fare_how_text">每个座位的价格 = RM2.00 + 道路距离 × RM0.60 ÷（提供的座位数 + 1），因为司机也分担费用。价格取整到最接近的 10 仙。\n\n例如：40 公里、3 个座位，就是 2.00 + 40 × 0.60 ÷ 4 = 每位乘客 RM8.00。</string>
 </resources>

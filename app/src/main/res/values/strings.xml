@@ -465,9 +465,9 @@
     <string name="me_no_reviews">No ratings yet</string>
     <string name="me_how">How UniRide works</string>
     <string name="me_guest_text">Log in with your UTAR account to book, post and keep your trips.</string>
-    <string name="me_how_text">1. Find a ride on the Find tab and book a seat. You can cancel it from the ride page.\n\n2. Driving? Post your ride on the Post tab. No car? Switch to \"I need a ride\" and any driver can accept it.\n\n3. The price per seat is the road distance × RM0.50, shared between the driver and the seats offered.\n\n4. On the day, chat with the driver and, from 30 minutes before, see their car on the map.\n\n5. After the ride, rate the driver. The Impact tab shows the CO₂ you have saved.</string>
+    <string name="me_how_text">1. Find a ride on the Find tab and book a seat. You can cancel it from the ride page.\n\n2. Driving? Post your ride on the Post tab. No car? Switch to \"I need a ride\" and any driver can accept it.\n\n3. Each seat costs RM2.00, plus the road distance × RM0.60 shared between the driver and the seats offered.\n\n4. On the day, chat with the driver and, from 30 minutes before, see their car on the map.\n\n5. After the ride, rate the driver. The Impact tab shows the CO₂ you have saved.</string>
     <string name="me_version" translatable="false">UniRide %s</string>
     <string name="label_when">When</string>
     <string name="fare_how">How is this worked out?</string>
-    <string name="fare_how_text">The price per seat is the road distance × RM0.50, divided by the seats offered plus one, because the driver shares the cost too.\n\nFor example, 40 km with 3 seats is 40 × 0.50 ÷ 4 = RM5.00 per passenger.</string>
+    <string name="fare_how_text">Each seat costs RM2.00, plus the road distance × RM0.60 divided by the seats offered plus one, because the driver shares the cost too. The price is rounded to the nearest 10 sen.\n\nFor example, 40 km with 3 seats is 2.00 + 40 × 0.60 ÷ 4 = RM8.00 per passenger.</string>
 </resources>

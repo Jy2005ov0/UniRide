@@ -70,7 +70,9 @@ data class DriverSpot(val lat: Double, val lon: Double, val atMs: Long)
 data class Impact(val rides: Int, val km: Double, val co2: Double, val saved: Double)
 
 object Rules {
-    const val COST_PER_KM = 0.50
+    const val COST_PER_KM = 0.60
+    /** Every seat starts at RM2.00, so a short ride round the corner is never just a few sen. */
+    const val BASE_CENTS = 200
     const val CO2_PER_KM = 0.17
     const val COMMUTE_MAX_KM = 30.0
     val DOMAINS = listOf("@1utar.my", "@utar.edu.my")
@@ -113,9 +115,9 @@ object Rules {
         return DOMAINS.any { e.endsWith(it) && e.length > it.length }
     }
 
-    /** rate (RM) = (km x cost per km) / (seats offered + 1) */
+    /** rate (RM) = RM2.00 + (km x cost per km) / (seats offered + 1), rounded to the nearest 10 sen */
     fun rateCents(km: Double, seatsOffered: Int): Int =
-        (km * COST_PER_KM * 100.0 / (seatsOffered + 1)).roundToInt()
+        ((BASE_CENTS + km * COST_PER_KM * 100.0 / (seatsOffered + 1)) / 10.0).roundToInt() * 10
 
     fun typeFor(km: Double): String = if (km <= COMMUTE_MAX_KM) "COMMUTE" else "LONG"
 

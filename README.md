@@ -111,16 +111,28 @@ The app also has dark mode and comes in English, 中文, Bahasa Melayu and த�
 
 ## How the price works
 
-The price per seat is based on the road distance between the two pins:
+Every seat starts at RM2.00, plus a share of the trip's road distance:
 
 ```
-price per seat = road distance (km) × RM0.50 ÷ (seats offered + 1)
+price per seat = RM2.00 + road distance (km) × RM0.60 ÷ (seats offered + 1)
 ```
 
-The driver counts as one of the people sharing, since they're making the trip anyway. For example, a
-40 km trip with 3 seats is 40 × 0.50 ÷ 4 = RM5.00 per person. The road distance comes from OSRM (a free
-routing service on OpenStreetMap). If the phone is offline it falls back to a straight-line estimate and
-the map says so.
+The price is rounded to the nearest 10 sen. The RM2.00 base covers the driver's detour and time, so a
+short ride round Kampar is never just a few sen. The driver counts as one of the people sharing the
+distance cost, since they're making the trip anyway.
+
+| Trip (3 seats offered) | Road km | Price per seat |
+|---|---|---|
+| Westlake → UTAR | 2 | RM2.30 |
+| Kampar town → UTAR | 5 | RM2.80 |
+| Ipoh → UTAR | 40 | RM8.00 |
+| Kuala Lumpur → UTAR | 190 | RM30.50 |
+
+The road distance comes from OSRM (a free routing service on OpenStreetMap). If the phone is offline it
+falls back to a straight-line estimate and the map says so.
+
+If your Supabase project was set up before this price, run `supabase/new_price.sql` once in the SQL
+Editor. It reprices the rides already posted.
 
 ## Building it yourself
 

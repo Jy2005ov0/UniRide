@@ -528,7 +528,9 @@ def journey():
     tap(id="btn_plus")
     check("plus adds a seat", read("seat_count") == "4")
     fare2 = read("estimate")
-    check("fare per seat drops with more seats", money(fare2) < money(fare1), f"{fare1} -> {fare2}")
+    # A short trip is mostly the RM2.00 base, so one more seat may not change the rounded price.
+    check("fare per seat does not go up with more seats", money(fare2) <= money(fare1), f"{fare1} -> {fare2}")
+    check("every seat costs at least RM2.00", money(fare1) >= 2.0 and money(fare2) >= 2.0, f"{fare1} {fare2}")
     for _ in range(5):
         tap(id="btn_plus", wait=0.3)
     check("seats stop at 6", read("seat_count") == "6")
