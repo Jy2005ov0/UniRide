@@ -4,7 +4,6 @@ import android.os.Handler
 import android.os.Looper
 import my.edu.utar.uniride.logic.Places
 import my.edu.utar.uniride.model.Place
-import my.edu.utar.uniride.model.User
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL

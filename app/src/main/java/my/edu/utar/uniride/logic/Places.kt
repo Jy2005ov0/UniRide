@@ -12,7 +12,8 @@ import kotlin.math.sqrt
 object Places {
     /** The main places students travel between. Matching a part of a name ("west") prefers these. */
     val main = listOf(
-        Place("UTAR Kampar Campus", 4.3382, 101.1390),
+        // At the Library, not the middle of the campus: the middle is the lake.
+        Place("UTAR Kampar Campus", 4.33972, 101.14303),
         Place("Westlake", 4.3313, 101.1348),
         Place("Unisuites", 4.32784, 101.14782),
         Place("Meadow Park", 4.31582, 101.12403),

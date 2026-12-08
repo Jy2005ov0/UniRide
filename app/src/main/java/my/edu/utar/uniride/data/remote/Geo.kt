@@ -4,7 +4,6 @@ import android.content.Context
 import my.edu.utar.uniride.R
 import my.edu.utar.uniride.logic.Places
 import my.edu.utar.uniride.model.Place
-import my.edu.utar.uniride.model.User
 import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
@@ -24,6 +23,9 @@ object Geo {
     private val memory = HashMap<String, Place>()
     @Volatile private var loaded = false
     private var lastCall = 0L
+
+    /** The middle of the UTAR Kampar campus, where its lake is. */
+    private val LAKE = Place("UTAR lake", 4.33853, 101.13869)
 
     private fun key(name: String) = name.trim().lowercase(Locale.ROOT)
 
@@ -81,7 +83,9 @@ object Geo {
             val have = Places.words(h.name + " " + h.area)
             typed.any { w -> have.any { it.startsWith(w) } }
         }
-        val found = sure?.let { Place(name, it.lat, it.lon) } ?: search(name) ?: return null
+        var found = sure?.let { Place(name, it.lat, it.lon) } ?: search(name) ?: return null
+        // OpenStreetMap puts "UTAR" in the middle of the campus, which is the lake: use our campus pin instead.
+        if (Places.haversineKm(found, LAKE) < 0.3) Places.get("UTAR Kampar Campus").let { found = Place(name, it.lat, it.lon) }
         remember(ctx, name, found.lat, found.lon)
         return Place(name.trim(), found.lat, found.lon)
     }
