@@ -37,6 +37,75 @@ def clean_status_bar():
     demo("notifications -e visible false")
 
 
+def open_ride(label):
+    if uj.top() == ".RideDetailActivity":
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+    tap(id="tab_trips", wait=2)
+    tap(text=label, wait=6)
+
+
+def login(email):
+    tap(id="tab_search", wait=2)
+    tap(id="avatar", wait=2)
+    tap(text="Log out", wait=3)
+    type_into("email", email)
+    type_into("password", "secret123")
+    tap(id="btn_login", wait=4)
+
+
+def chat_and_live():
+    """Needs adb root to move the clock to just before the ride, when the driver can share."""
+    import datetime as dt
+    open_ride("YOU'RE DRIVING")
+    tap(id="btn_chat", wait=2)
+    type_into("chat_input", "Hi Alex! White Myvi, I'll wait at the main gate")
+    tap(id="chat_send", wait=3, scroll=False)
+    tap(id="back", wait=2, scroll=False)
+    start = uj.ride_start(uj.get_text("date") or "", uj.get_text("time") or "")
+    if start is None:
+        print("could not read the ride's time: no live location pictures", flush=True)
+        return
+    device_now = dt.datetime.strptime(sh("date +%Y%m%d%H%M%S").strip(), "%Y%m%d%H%M%S")
+    began = time.time()
+    try:
+        uj.set_clock(start - dt.timedelta(minutes=20))
+        clean_status_bar()
+        for perm in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"):
+            sh(f"pm grant {PKG} android.permission.{perm}")
+        uj.adb("emu", "geo", "fix", "101.1405", "4.3330")
+        open_ride("YOU'RE DRIVING")
+        tap(id="btn_live", wait=2)
+        tap(id="popup_primary", wait=6)
+        shot("31-live-share", 2)
+        tap(id="btn_live", wait=2)
+
+        # Alex, booked on the ride. Logging Sam out stops his sharing, so put his last spot back by hand.
+        login("alexlee@1utar.my")
+        rid = sh(f"sqlite3 /data/data/{PKG}/databases/uniride.db 'select max(id) from rides'").strip()
+        ms = int(sh("date +%s").strip()) * 1000
+        sh(f"sqlite3 /data/data/{PKG}/databases/uniride.db "
+           f"'insert or replace into ride_locations(ride_id, lat, lon, updated_ms) values ({rid}, 4.3330, 101.1405, {ms})'")
+        tap(id="tab_trips", wait=2)
+        sh(f"am start -n {PKG}/.RideDetailActivity --el ride_id {rid}")
+        shot("32-live-rider", 10)
+        tap(id="btn_chat", wait=3)
+        type_into("chat_input", "Thanks Sam, coming down now")
+        tap(id="chat_send", wait=3, scroll=False)
+        uj.hide_keyboard()
+        shot("30-chat", 2)
+        tap(id="back", wait=2, scroll=False)
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+    except Exception as e:
+        print("live location pictures failed:", repr(e), flush=True)
+    finally:
+        uj.set_clock(device_now + dt.timedelta(seconds=time.time() - began + 3))
+        sh("settings put global auto_time 1")
+        clean_status_bar()
+    login("samtan@1utar.my")
+
+
 def main():
     uj.adb("install", "-r", uj.APK, timeout=300)
     sh("settings put secure show_ime_with_hard_keyboard 0")
@@ -190,6 +259,9 @@ def main():
     tap(id="route", wait=2)
     shot("29-accept")
     tap(text="3 seats", wait=10)
+
+    # 7c. On the day: Sam writes in the ride chat and shares where he is; Alex sees both
+    chat_and_live()
 
     # 8. Guest mode
     tap(id="avatar", wait=2)
