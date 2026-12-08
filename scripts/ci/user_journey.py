@@ -249,11 +249,18 @@ def close_suggestions():
 
 def pick_first_suggestion(id, typed):
     """Types into a Post page box and picks the first suggestion with the arrow keys (the list is not in the dump)."""
-    tap(id=id, wait=0.5)
-    sh("input keyevent KEYCODE_MOVE_END")
-    for _ in range(40):
-        sh("input keyevent KEYCODE_DEL")
-    sh("input text " + typed.replace(" ", "%s"))
+    for _ in range(3):
+        tap(id=id, wait=0.5)
+        sh("input keyevent KEYCODE_MOVE_END")
+        for _ in range(40):
+            sh("input keyevent KEYCODE_DEL")
+        sh("input text " + typed.replace(" ", "%s"))
+        time.sleep(1)
+        # On slow emulators the text sometimes only half arrives; then the list fits the wrong words.
+        got = get_text(id)
+        if got == typed:
+            break
+        print(f"  typing into {id} did not stick ({got!r}), trying again")
     for _ in range(10):
         time.sleep(1)
         if suggestions_open():
@@ -520,7 +527,8 @@ def journey():
     clear_input("from_input")
     # Filters sheet with a live count.
     tap(id="chip_filters", wait=2)
-    check("Filters opens the sheet", has_text("Best match") and find(dump(), id="filters_apply") is not None)
+    # The sheet scrolls on small screens, so look for its title and the button that is always shown.
+    check("Filters opens the sheet", has_text("Reset") and has_text("LEAVING") and find(dump(), id="filters_apply") is not None)
     before_btn = get_text("filters_apply")
     tap(id="filter_women", wait=1)
     after_btn = get_text("filters_apply")
@@ -573,7 +581,7 @@ def journey():
     check("the comment box counts letters", has_text("19/200"))
     shot("j-rate")
     tap(id="popup_primary", wait=0.2)
-    check("rating shows the thank-you banner", has_text("Thanks for rating", timeout=3))
+    check("rating shows the thank-you banner", has_text("Thanks for rating", timeout=8))
     time.sleep(3)
     tap(id="driver_card", wait=3, scroll=False)
     check("the driver card opens the driver profile", top() == ".DriverActivity")
