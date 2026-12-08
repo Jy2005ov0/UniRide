@@ -155,6 +155,29 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         }
     }
 
+    /** Removes an account and everything it made from this phone: its rides (with their bookings,
+     * reviews and chat), its bookings, reviews, reports, blocks, requests and messages. */
+    fun deleteUser(uid: Long) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val mine = "SELECT id FROM rides WHERE driver_id = $uid"
+            for (t in listOf("bookings", "ratings", "reports", "messages", "ride_locations"))
+                db.execSQL("DELETE FROM $t WHERE ride_id IN ($mine)")
+            db.execSQL("DELETE FROM rides WHERE driver_id = $uid")
+            db.execSQL("DELETE FROM bookings WHERE user_id = $uid")
+            db.execSQL("DELETE FROM ratings WHERE rater_id = $uid OR driver_id = $uid")
+            db.execSQL("DELETE FROM reports WHERE reporter_id = $uid OR driver_id = $uid")
+            db.execSQL("DELETE FROM blocks WHERE user_id = $uid OR driver_id = $uid")
+            db.execSQL("DELETE FROM requests WHERE rider_id = $uid")
+            db.execSQL("DELETE FROM messages WHERE sender_id = $uid")
+            db.execSQL("DELETE FROM users WHERE id = $uid")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     fun getUser(id: Long): User? {
         val c = readableDatabase.rawQuery("SELECT id, name, email FROM users WHERE id = ?", arrayOf(id.toString()))
         return c.use { if (it.moveToFirst()) User(it.getLong(0), it.getString(1), it.getString(2)) else null }

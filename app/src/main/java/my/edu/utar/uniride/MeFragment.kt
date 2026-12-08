@@ -111,12 +111,35 @@ class MeFragment : Fragment(), Refreshable {
         }
         Fx.pressable(out)
         list.addView(out, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, a.dp(54)).apply { topMargin = a.dp(20) })
+        if (!guest) list.addView(TextView(a).apply {
+            id = R.id.me_delete
+            setText(R.string.me_delete)
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setPadding(0, a.dp(12), 0, a.dp(4))
+            setTextColor(a.getColor(R.color.text_secondary))
+            Fx.pressable(this)
+            setOnClickListener { confirmDelete() }
+        }, lp(top = 4))
         list.addView(TextView(a).apply {
             text = getString(R.string.me_version, BuildConfig.VERSION_NAME)
             textSize = 12f
             gravity = Gravity.CENTER
             setTextColor(a.getColor(R.color.text_secondary))
         }, lp(top = 10))
+    }
+
+    /** Asks first, then deletes the account and everything it made, and goes back to the welcome screen. */
+    private fun confirmDelete() {
+        val a = activity as MainActivity
+        Popup.show(a, icon = R.drawable.ic_shield, title = getString(R.string.me_delete_title),
+            message = getString(R.string.me_delete_text), primary = R.string.me_delete_yes, secondary = R.string.cancel,
+            onPrimary = {
+                Store.deleteAccount(a, Session.userId(a)) { ok ->
+                    if (a.isFinishing || a.isDestroyed) return@deleteAccount
+                    if (ok) a.logOut() else Popup.banner(a, R.string.err_cloud)
+                }
+            })
     }
 
     /** Avatar, name, email and the verified badge (or "Browsing as a guest"). */

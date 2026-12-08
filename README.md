@@ -148,8 +148,9 @@ The APK ends up in `app/build/outputs/apk/debug/`. It needs Android 8.0 (API 26)
 It's written in Kotlin with normal Android Views. The map is [osmdroid](https://github.com/osmdroid/osmdroid)
 with OpenStreetMap tiles, so no Google Maps key is needed.
 
-The demo rides come from three made-up drivers (Aiman, Mei Ling and Karthik). You can't log in as them, so
-make your own account to try things out.
+The online database holds only real students' accounts and rides; there are no made-up demo drivers.
+Make your own account (with a @1utar.my or @utar.edu.my email) to try things out. The phone-only build below
+still fills itself with a few sample rides, so it isn't empty when you try it without internet.
 
 To build a version that keeps everything on the phone only (no online database):
 
@@ -169,8 +170,7 @@ don't need to do anything to build it. The steps below are only if you want to u
 instead, for example to test without touching our data:
 
 1. Create a free project on supabase.com (Singapore region).
-2. In the SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql), then
-   [`supabase/keep_demo_rides.sql`](supabase/keep_demo_rides.sql) (keeps the demo rides in the future).
+2. In the SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql). It starts empty, with no demo data.
    If your project was made before the map pins were added, also run
    [`supabase/add_map_spots.sql`](supabase/add_map_spots.sql). If it was made before chat and live
    location were added, also run [`supabase/add_chat_and_location.sql`](supabase/add_chat_and_location.sql).
@@ -194,8 +194,8 @@ We use GitHub Actions to test the app on Android emulators. Results are on the A
   look for crashes.
 - **Code check** (every push): Android lint, and that updating from an older version keeps the data.
 - **Online database check** (run by hand): checks the Supabase security rules (including who can read a
-  ride's chat and see the driver's location) and runs the app against the real database. It leaves some `cloudtest-…` / `cloudapp-…` test accounts behind that you can delete in
-  Supabase.
+  ride's chat and see the driver's location) and runs the app against the real database. It only books rides its own test accounts post, and the test accounts delete
+  themselves at the end, so no test data is left behind.
 - **README screenshots** and **Release APK** (run by hand): retake the pictures above and publish the APK.
 
 The tests on every push build the app without the online database, so they don't fill it with test data.

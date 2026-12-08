@@ -1,8 +1,9 @@
 name: Online database check
 
 # Checks the real Supabase project (gradle.properties) end to end: first the database rules
-# straight through its web API, then the app itself on an emulator. Run by hand only, because
-# every run adds a few test accounts (cloudtest-... and cloudapp-...@1utar.my) to the project.
+# straight through its web API, then the app itself on an emulator. Run by hand only. Each run makes
+# a few test accounts (cloudtest-... and cloudapp-...@1utar.my) and they delete themselves at the end,
+# with everything they made, so no test data is left in the project.
 on:
   workflow_dispatch:
     inputs:

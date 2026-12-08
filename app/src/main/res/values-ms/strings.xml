@@ -448,6 +448,10 @@
     <string name="me_no_reviews">Belum ada penilaian</string>
     <string name="me_how">Cara UniRide berfungsi</string>
     <string name="me_guest_text">Log masuk dengan akaun UTAR anda untuk menempah, menyiarkan dan menyimpan perjalanan anda.</string>
+    <string name="me_delete">Padam akaun saya</string>
+    <string name="me_delete_title">Padam akaun anda?</string>
+    <string name="me_delete_text">Ini memadam akaun anda dan semua yang anda buat dalam UniRide: perjalanan, tempahan, ulasan, permintaan dan mesej sembang anda. Ia tidak boleh dibuat asal.</string>
+    <string name="me_delete_yes">Padam terus</string>
     <string name="me_how_text">1. Cari perjalanan di tab Cari dan tempah tempat duduk. Anda boleh membatalkannya di halaman perjalanan.\n\n2. Memandu? Siarkan perjalanan anda di tab Siar. Tiada kereta? Tukar ke \"Saya perlu tumpang\" dan mana-mana pemandu boleh menerimanya.\n\n3. Setiap tempat duduk berharga RM1.00, ditambah jarak jalan × RM0.60 yang dikongsi antara pemandu dan tempat duduk yang ditawarkan.\n\n4. Pada hari perjalanan, berbual dengan pemandu dan, dari 30 minit sebelum bertolak, lihat keretanya di peta.\n\n5. Selepas perjalanan, nilai pemandu. Tab Impak menunjukkan CO₂ yang anda jimatkan.</string>
     <string name="label_when">Bila</string>
     <string name="fare_how">Bagaimana harga dikira?</string>

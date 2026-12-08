@@ -223,6 +223,10 @@ object Cloud {
     fun book(ctx: Context, rideId: Long): Int =
         call("POST", "/rest/v1/rpc/book_seat", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toInt()
 
+    /** Deletes the logged-in account online, with everything it made (delete_my_account). */
+    fun deleteAccount(ctx: Context): Boolean =
+        call("POST", "/rest/v1/rpc/delete_my_account", JSONObject(), mustToken(ctx)).trim().toBoolean()
+
     fun cancel(ctx: Context, rideId: Long): Boolean =
         call("POST", "/rest/v1/rpc/cancel_booking", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toBoolean()
 

@@ -3,6 +3,8 @@
 Runs the app built with the real Supabase project on an emulator: sign up, see the online rides,
 book and cancel, ask for a ride, log out and back in on a wiped phone (the data comes back from
 the cloud), and check a second phone account sees the request. Run by .github/workflows/cloud-check.yml.
+It only books the ride its own test driver posts, and at the end both test accounts delete themselves,
+so no test data is left in the project.
 
 Usage: cloud_app.py path/to/app-debug.apk out-dir
 """
@@ -32,6 +34,39 @@ def register(name, email):
     if has_text("Check your email", contains=True, timeout=1):
         print("      -> Supabase still asks new users to confirm their email (Confirm email is on).")
     return check(f"sign up {email} opens the app", top() == ".MainActivity", " | ".join(uj.texts()[:15]))
+
+
+def log_in(email):
+    launch(fresh=True)
+    type_into("email", email)
+    type_into("password", "secret123")
+    tap(id="btn_login", wait=1)
+    for _ in range(15):
+        if top() == ".MainActivity":
+            break
+        time.sleep(1)
+    return check(f"log in as {email}", top() == ".MainActivity")
+
+
+def test_driver_ride():
+    """Through the web API: Cloud Driver signs up and posts the only ride this test books."""
+    s, j = cc.call("POST", "/auth/v1/signup", {"email": DRIVER, "password": "secret123", "data": {"name": "Cloud Driver"}})
+    if not check("the test driver signs up through the web API", s == 200 and "access_token" in (j or {}), f"HTTP {s}: {str(j)[:200]}"):
+        return False
+    ride = {"driver_id": j["user"]["id"], "origin": "Cloud app test", "dest": "UTAR Kampar Campus",
+            "depart_ms": cc.now_ms() + 2 * 86400_000, "seats_total": 3, "seats_left": 3, "km": 4.0, "rate_cents": 160,
+            "type": "COMMUTE", "women_only": False}
+    s, j = cc.call("POST", "/rest/v1/rides", ride, j["access_token"], "return=representation")
+    return check("the test driver posts a ride", s == 201, f"HTTP {s}: {j}")
+
+
+def clean_up():
+    """Both test accounts delete themselves, with every ride, booking, request and message they made."""
+    for email in (RIDER, DRIVER):
+        token, _ = login_rest(email)
+        if token:
+            s, j = cc.call("POST", "/rest/v1/rpc/delete_my_account", {}, token)
+            check(f"{email} deletes itself", s == 200 and j is True, f"HTTP {s}: {str(j)[:200]}")
 
 
 def log_out():
@@ -97,19 +132,19 @@ def see_live_ride(rid, driver):
 
 def journey():
     step("1. Sign up against Supabase")
-    if not register("Cloud Rider", RIDER):
+    if not test_driver_ride() or not register("Cloud Rider", RIDER):
         return
     check("greeting shows the name", has_text("Cloud Rider", contains=True))
 
-    step("2. Find shows the online demo rides")
+    step("2. Find shows the rides from Supabase")
     time.sleep(3)
-    nodes = dump()
-    check("Find lists rides from Supabase", find(nodes, id="route") is not None, " | ".join(uj.texts()[:15]))
-    check("demo driver names are shown", any(has_text(n, contains=True, timeout=2) for n in ("Aiman", "Mei Ling", "Karthik")))
+    check("Find lists the test driver's ride from Supabase", uj.seen_below("Cloud app test", contains=True),
+          " | ".join(uj.texts()[:15]))
     uj.shot("cloud-find")
 
-    step("3. Book and cancel")
-    tap(id="route", wait=4)
+    step("3. Book and cancel (only the test driver's ride)")
+    tap(contains="Cloud app test", wait=4)
+    check("the test ride opens", top() == ".RideDetailActivity")
     before = seats_left()
     tap(id="btn_book", wait=1)
     check("booking online shows Seat booked", has_text("Seat booked!", timeout=15))
@@ -139,7 +174,7 @@ def journey():
 
     step("5. A second phone account sees the request")
     log_out()
-    if register("Cloud Driver", DRIVER):
+    if log_in(DRIVER):
         tap(id="chip_requests", wait=4)
         check("the driver sees Cloud Rider's request", has_text("Cloud Rider", contains=True, timeout=10),
               " | ".join(uj.texts()[:15]))
@@ -184,6 +219,7 @@ def main():
         journey()
     except Exception as e:
         check("cloud journey ran to the end", False, repr(e))
+    clean_up()
     log = uj.adb("logcat", "-d", "-b", "crash", "-b", "main", timeout=120)
     check("no crash in Logcat", "FATAL EXCEPTION" not in log)
     errors = [l for l in log.splitlines() if "Supabase" in l and "failed" in l]

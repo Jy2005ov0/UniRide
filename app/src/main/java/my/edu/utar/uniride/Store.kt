@@ -106,6 +106,17 @@ object Store {
         if (Cloud.enabled) Cloud.signOut(ctx)
     }
 
+    /** Deletes the account (online first when there is a database), then this phone's copy. False if it could not. */
+    fun deleteAccount(ctx: Context, uid: Long, done: (Boolean) -> Unit) {
+        val app = ctx.applicationContext
+        bg({
+            var ok = !Cloud.enabled
+            if (Cloud.enabled) attempt("delete account") { ok = Cloud.deleteAccount(app) }
+            if (ok) Db(app).deleteUser(uid)
+            ok
+        }, done)
+    }
+
     // ---------- rides and bookings ----------
 
     /** The new ride's id, or -1 when it could not be saved online. */

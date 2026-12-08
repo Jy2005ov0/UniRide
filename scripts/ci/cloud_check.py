@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 Checks the real Supabase project (URL and key from gradle.properties) the way the app talks to it:
-accounts, demo rides, booking, ride requests, ratings, reports, blocks and privacy rules.
+accounts, booking, ride requests, ratings, reports, blocks and privacy rules.
 
 Run by .github/workflows/cloud-check.yml. Every run makes two test accounts
-(cloudtest-<run>-rider@1utar.my and -driver@1utar.my). The ride it creates from a request
-leaves 3 minutes later, so it drops off everybody's Find list by itself.
+(cloudtest-<run>-rider@1utar.my and -driver@1utar.my) and only books, reports and blocks rides
+those accounts posted, never a real student's. At the end both accounts delete themselves
+(delete_my_account), which removes everything they made, so no test data is left behind.
 """
 import json
 import os
@@ -71,20 +72,11 @@ def main():
     # ---- guest
     s, rides = call("GET", "/rest/v1/rides?select=*")
     check("guest can browse rides", s == 200 and isinstance(rides, list), f"HTTP {s}: {rides}")
-    upcoming = [r for r in rides or [] if r["depart_ms"] > now_ms() and r["seats_left"] > 0]
-    check("there are upcoming rides with seats to book", len(upcoming) > 0,
-          f"{len(rides or [])} rides, none upcoming: the demo rides have expired, run schema.sql again")
-    demo = [r for r in rides or [] if r["driver_id"].startswith("00000000-0000-0000-0000-00000000a00")]
-    for r in demo:
-        print(f"      demo ride {r['id']}: {r['origin']} -> {r['dest']}, leaves in {(r['depart_ms'] - now_ms()) / 3600000:.1f} h,"
-              f" {r['seats_left']}/{r['seats_total']} seats")
-    check("every demo ride is still to come (keep_demo_rides.sql)", demo and all(r["depart_ms"] > now_ms() for r in demo),
-          f"{sum(r['depart_ms'] <= now_ms() for r in demo)} of {len(demo)} have left")
     s, j = call("GET", "/rest/v1/rides?select=o_lat,o_lon,d_lat,d_lon&limit=1")
     if not check("rides have the map pin columns (add_map_spots.sql)", s == 200, f"HTTP {s}: {str(j)[:200]}"):
         print("      -> run supabase/add_map_spots.sql in the Supabase SQL Editor")
     s, drivers = call("GET", "/rest/v1/drivers?select=*")
-    check("guest can see driver names", s == 200 and len(drivers) >= 3, f"HTTP {s}: {drivers}")
+    check("guest can see driver names", s == 200 and isinstance(drivers, list), f"HTTP {s}: {drivers}")
     check("driver list shows no emails or phones", s == 200 and not any(k in d for d in drivers for k in ("email", "phone", "em_name", "em_phone")),
           str(drivers[:1]))
     s, j = call("GET", "/rest/v1/profiles?select=*")
@@ -96,7 +88,8 @@ def main():
     s, j = call("POST", "/auth/v1/signup", {"email": f"cloudtest-{RUN}@gmail.com", "password": "secret123", "data": {"name": "X"}})
     check("a non-UTAR email is refused", s >= 400, f"HTTP {s}: {str(j)[:200]}")
     rider, rider_id, rider_email = sign_up("rider", "Cloud Rider")
-    driver, driver_id, _ = sign_up("driver", "Cloud Driver")
+    driver, driver_id, driver_email = sign_up("driver", "Cloud Driver")
+    made.extend([rider_email, driver_email])
     if not rider or not driver:
         return finish()
     s, j = call("POST", "/auth/v1/token?grant_type=password", {"email": rider_email, "password": "secret123"})
@@ -116,8 +109,21 @@ def main():
     s, j = call("PATCH", f"/rest/v1/profiles?id=eq.{rider_id}", {"phone": "666"}, driver, "return=representation")
     check("another user cannot change my profile", s != 200 or j == [], f"HTTP {s}: {j}")
 
-    # ---- booking a demo ride
-    ride = upcoming[0]
+    # ---- the test driver posts a ride two days ahead; only this ride is booked, reported and blocked
+    test_ride = {"driver_id": driver_id, "origin": "Cloud check", "dest": "UTAR Kampar Campus", "depart_ms": now_ms() + 2 * 86400_000,
+                 "seats_total": 3, "seats_left": 3, "km": 4.0, "rate_cents": 160, "type": "COMMUTE", "women_only": False}
+    s, j = call("POST", "/rest/v1/rides", test_ride, driver, "return=representation")
+    if not check("the test driver posts a ride", s == 201 and j, f"HTTP {s}: {j}"):
+        return finish()
+    ride = j[0]
+    s, j = call("GET", f"/rest/v1/rides?select=*&id=eq.{ride['id']}")
+    check("a guest sees the new ride", s == 200 and len(j) == 1, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/rides", dict(test_ride, km=45.0), driver)
+    check("a ride over 30 km is refused (campus_trips_and_price.sql)", s >= 400, f"HTTP {s}: {j}")
+    s, j = call("POST", "/rest/v1/rides", dict(test_ride, driver_id=rider_id, origin="Cloud check (rider)"), rider, "return=representation")
+    own_ride = j[0] if s == 201 and j else ride
+
+    # ---- booking
     s, code = call("POST", "/rest/v1/rpc/book_seat", {"p_ride": ride["id"]}, rider)
     check(f"book a seat on ride {ride['id']}", s == 200 and code == 0, f"HTTP {s}: {code}")
     s, j = call("GET", f"/rest/v1/rides?select=seats_left&id=eq.{ride['id']}")
@@ -199,8 +205,8 @@ def main():
     check("rating a ride you did not book is refused", s >= 400, f"HTTP {s}: {j}")
 
     # ---- chat and live location (add_chat_and_location.sql). The ride made from the request leaves in
-    # 3 minutes, so its driver may share where he is; the demo ride is one neither of them is on now.
-    chat_and_location(rider, rider_id, driver, driver_id, rid, ride)
+    # 3 minutes, so its driver may share where he is; the first test ride is one the rider is no longer on.
+    chat_and_location(rider, rider_id, driver, driver_id, rid, ride, own_ride)
 
     # ---- posting a ride (into the past, so nobody sees it in Find)
     body = {"driver_id": driver_id, "origin": "Cloud check", "dest": "Cloud check", "depart_ms": now_ms() - 60_000,
@@ -221,10 +227,31 @@ def main():
     finish()
 
 
+made = []   # emails of the test accounts this run made
+
+
+def clean_up():
+    """Each test account deletes itself, and with it every ride, booking, review and message it made."""
+    for email in made:
+        s, j = call("POST", "/auth/v1/token?grant_type=password", {"email": email, "password": "secret123"})
+        if s != 200:
+            check(f"log in as {email} to delete it", False, f"HTTP {s}: {str(j)[:200]}")
+            continue
+        uid = j["user"]["id"]
+        s, j = call("POST", "/rest/v1/rpc/delete_my_account", {}, j["access_token"])
+        if not check(f"{email} deletes itself (delete_my_account)", s == 200 and j is True, f"HTTP {s}: {str(j)[:200]}"):
+            print("      -> run supabase/clear_demo_and_test_data.sql in the Supabase SQL Editor")
+            continue
+        s, j = call("POST", "/auth/v1/token?grant_type=password", {"email": email, "password": "secret123"})
+        check("the deleted account can no longer log in", s >= 400, f"HTTP {s}")
+        s, j = call("GET", f"/rest/v1/rides?select=id&driver_id=eq.{uid}")
+        check("its rides are gone", s == 200 and j == [], f"HTTP {s}: {j}")
+
+
 s_tables = False
 
 
-def chat_and_location(rider, rider_id, driver, driver_id, rid, other):
+def chat_and_location(rider, rider_id, driver, driver_id, rid, other, riders_ride):
     global s_tables
     s, j = call("GET", "/rest/v1/messages?select=id&limit=1", token=rider)
     s2, j2 = call("GET", "/rest/v1/ride_locations?select=ride_id&limit=1", token=rider)
@@ -269,7 +296,7 @@ def chat_and_location(rider, rider_id, driver, driver_id, rid, other):
           and abs(j[0]["updated_ms"] - now_ms()) < 10 * 60_000, f"HTTP {s}: {j}")
     s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", dict(loc, lat=1.0), rider, "resolution=merge-duplicates")
     check("a rider cannot set the driver's location", s >= 400, f"HTTP {s}: {j}")
-    s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", dict(loc, ride_id=other["id"]), driver, "resolution=merge-duplicates")
+    s, j = call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", dict(loc, ride_id=riders_ride["id"]), driver, "resolution=merge-duplicates")
     check("nobody can share a location on someone else's ride", s >= 400, f"HTTP {s}: {j}")
     s, j = call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}")
     check("a guest cannot see the driver's location", s != 200 or j == [], f"HTTP {s}: {str(j)[:200]}")
@@ -285,6 +312,8 @@ def chat_and_location(rider, rider_id, driver, driver_id, rid, other):
 
 
 def finish():
+    clean_up()
+    made.clear()
     failed = results.count(False)
     print(f"\n{len(results) - failed} passed, {failed} failed")
     sys.exit(1 if failed else 0)

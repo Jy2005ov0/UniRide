@@ -642,6 +642,11 @@ def journey():
     check("How UniRide works opens its guide", find(nodes, text="How UniRide works") is not None
           and find(nodes, id="popup_primary") is not None)
     tap(id="popup_primary", wait=1)
+    check("Me offers Delete my account", seen_below("Delete my account"))
+    tap(id="me_delete", wait=2)
+    check("deleting the account asks first", has_text("Delete your account?") and has_text("Delete for good"))
+    tap(id="popup_secondary", wait=2)
+    check("Cancel keeps the account", top() == ".MainActivity" and seen_below("Log out"))
     tap(id="tab_search", wait=2)
     check("Find is back after leaving Me", has_text("Leaving from", contains=True))
 

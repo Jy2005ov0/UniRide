@@ -448,6 +448,10 @@
     <string name="me_no_reviews">还没有评分</string>
     <string name="me_how">UniRide 怎么用</string>
     <string name="me_guest_text">用 UTAR 账户登录，就能预订、发布并保存你的行程。</string>
+    <string name="me_delete">删除我的账户</string>
+    <string name="me_delete_title">删除你的账户？</string>
+    <string name="me_delete_text">这会删除你的账户以及你在 UniRide 中的所有内容：你的行程、预订、评价、搭车请求和聊天消息。此操作无法撤销。</string>
+    <string name="me_delete_yes">永久删除</string>
     <string name="me_how_text">1. 在“找车”页找到行程并预订座位，也可以在行程页面取消。\n\n2. 你开车？在“发布”页发布行程。没有车？切换到“我要搭车”，任何司机都能接单。\n\n3. 每个座位 RM1.00，再加上道路距离 × RM0.60，由司机和所提供的座位平分。\n\n4. 出发当天可以和司机聊天，出发前 30 分钟起还能在地图上看到司机的车。\n\n5. 行程结束后给司机评分。“影响”页会显示你减少的 CO₂。</string>
     <string name="label_when">时间</string>
     <string name="fare_how">价格怎么算？</string>

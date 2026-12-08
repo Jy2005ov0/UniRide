@@ -14,10 +14,11 @@ drop function if exists public.on_ride(bigint);
 drop function if exists public.can_share(bigint);
 drop function if exists public.stamp_now() cascade;
 drop function if exists public.now_ms();
+drop function if exists public.delete_my_account();
 
 -- ---------- tables ----------
 
--- One row per account (made automatically at sign-up), plus the three demo drivers.
+-- One row per account (made automatically at sign-up).
 create table public.profiles (
   id         uuid primary key,
   email      text not null unique,
@@ -200,6 +201,20 @@ end $$;
 revoke execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) from public, anon;
 grant execute on function public.book_seat(bigint), public.cancel_booking(bigint), public.accept_request(bigint, int) to authenticated;
 
+-- A user can delete their own account; everything they made goes with it (on delete cascade).
+create function public.delete_my_account() returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  delete from public.profiles where id = me;
+  delete from auth.users where id = me;
+  return true;
+end $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
 -- ---------- table access for the app (row level security below narrows it to the right rows) ----------
 
 grant usage on schema public to anon, authenticated;
@@ -338,43 +353,3 @@ create policy "location: driver moves" on public.ride_locations for update to au
   using (public.can_share(ride_id)) with check (public.can_share(ride_id));
 create policy "location: driver stops" on public.ride_locations for delete to authenticated
   using (exists (select 1 from public.rides r where r.id = ride_id and r.driver_id = auth.uid()));
-
--- ---------- demo drivers and rides, so the Find tab is not empty on day one ----------
-
-insert into public.profiles (id, email, name, car_model, car_colour, car_plate) values
-  ('00000000-0000-0000-0000-00000000a001', 'aiman@demo.uniride',    'Aiman',    'Perodua Myvi', 'White',  'AKN 4821'),
-  ('00000000-0000-0000-0000-00000000a002', 'meiling@demo.uniride',  'Mei Ling', 'Honda City',   'Silver', 'WVB 3307'),
-  ('00000000-0000-0000-0000-00000000a003', 'karthik@demo.uniride',  'Karthik',  'Proton Saga',  'Red',    'PKA 1295');
-
--- Rate per seat = RM1.00 + km x RM0.60 / (seats + 1), rounded to 10 sen, as in the app.
-insert into public.rides (driver_id, origin, dest, depart_ms, seats_total, seats_left, km, rate_cents, type, women_only)
-select d::uuid, o, t, public.now_ms() + h * 3600000, s, s, km, (round(((100 + km * 60 / (s + 1)) / 10)::numeric) * 10)::int,
-       case when km <= 30 then 'COMMUTE' else 'LONG' end, w
-from (values
-  ('00000000-0000-0000-0000-00000000a001', 'Westlake',             'UTAR Kampar Campus',   20, 3, 4.2,   false),
-  ('00000000-0000-0000-0000-00000000a001', 'Taman Mahsuri Impian', 'UTAR Kampar Campus',   44, 3, 3.1,   false),
-  ('00000000-0000-0000-0000-00000000a002', 'Unisuites',            'UTAR Kampar Campus',   22, 3, 2.4,   false),
-  ('00000000-0000-0000-0000-00000000a002', 'UTAR Kampar Campus',   'Gopeng',               50, 3, 18.0,  false),
-  ('00000000-0000-0000-0000-00000000a003', 'UTAR Kampar Campus',   'Tapah',                72, 3, 25.0,  false),
-  ('00000000-0000-0000-0000-00000000a003', 'Meadow Park',          'UTAR Kampar Campus',   25, 2, 3.0,   false),
-  ('00000000-0000-0000-0000-00000000a003', 'Champs Elysees',       'UTAR Kampar Campus',   28, 3, 2.6,   false),
-  ('00000000-0000-0000-0000-00000000a002', 'Stanford',             'UTAR Kampar Campus',   47, 3, 2.2,   true),
-  ('00000000-0000-0000-0000-00000000a001', 'UTAR Kampar Campus',   'Kampar Town',          96, 3, 5.0,   false)
-) as v(d, o, t, h, s, km, w);
-
--- Demo reviews, so the demo drivers already have a score.
-insert into public.ratings (ride_id, rater_id, driver_id, stars, tags, comment, created_ms)
-select r.id, v.rater::uuid, r.driver_id, v.stars, v.tags, v.comment, public.now_ms() - v.days * 86400000
-from (values
-  ('Westlake',           '00000000-0000-0000-0000-00000000a002', 5, 'on_time,friendly',   'Picked me up right at the Westlake gate. Great music too!', 2),
-  ('Westlake',           '00000000-0000-0000-0000-00000000a003', 4, 'safe',               'Careful driver, a few minutes late because of the rain.',   9),
-  ('Unisuites',          '00000000-0000-0000-0000-00000000a001', 5, 'on_time,clean,safe', 'Super clean car and very punctual.',                        1),
-  ('Unisuites',          '00000000-0000-0000-0000-00000000a003', 5, 'friendly,chat',      '',                                                          5),
-  ('UTAR Kampar Campus', '00000000-0000-0000-0000-00000000a001', 4, 'smooth',             'Smooth drive to Tapah, dropped me right at my door.',       4),
-  ('UTAR Kampar Campus', '00000000-0000-0000-0000-00000000a002', 4, 'on_time',            '',                                                          20)
-) as v(origin, rater, stars, tags, comment, days)
-join lateral (
-  select id, driver_id from public.rides
-  where origin = v.origin and (v.origin <> 'UTAR Kampar Campus' or dest = 'Tapah')
-  order by id limit 1
-) r on true;

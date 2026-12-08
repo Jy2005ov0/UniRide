@@ -463,6 +463,10 @@
     <string name="me_no_reviews">No ratings yet</string>
     <string name="me_how">How UniRide works</string>
     <string name="me_guest_text">Log in with your UTAR account to book, post and keep your trips.</string>
+    <string name="me_delete">Delete my account</string>
+    <string name="me_delete_title">Delete your account?</string>
+    <string name="me_delete_text">This deletes your account and everything you made in UniRide: your rides, bookings, reviews, requests and chat messages. It cannot be undone.</string>
+    <string name="me_delete_yes">Delete for good</string>
     <string name="me_how_text">1. Find a ride on the Find tab and book a seat. You can cancel it from the ride page.\n\n2. Driving? Post your ride on the Post tab. No car? Switch to \"I need a ride\" and any driver can accept it.\n\n3. Each seat costs RM1.00, plus the road distance × RM0.60 shared between the driver and the seats offered.\n\n4. On the day, chat with the driver and, from 30 minutes before, see their car on the map.\n\n5. After the ride, rate the driver. The Impact tab shows the CO₂ you have saved.</string>
     <string name="me_version" translatable="false">UniRide %s</string>
     <string name="label_when">When</string>
