@@ -77,10 +77,10 @@ def chat_and_live():
     if start is None:
         print("could not read the ride's time: no live location pictures", flush=True)
         return
-    device_now = dt.datetime.strptime(sh("date +%Y%m%d%H%M%S").strip(), "%Y%m%d%H%M%S")
+    device_now = uj.device_utc()
     began = time.time()
     try:
-        uj.set_clock(start - dt.timedelta(minutes=20))
+        uj.set_clock(start - dt.timedelta(hours=uj.MYT, minutes=20))
         clean_status_bar()
         for perm in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"):
             sh(f"pm grant {PKG} android.permission.{perm}")

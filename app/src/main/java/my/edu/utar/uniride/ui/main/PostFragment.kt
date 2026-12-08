@@ -338,12 +338,18 @@ class PostFragment : Fragment(), Refreshable {
         val h = cal.get(Calendar.HOUR_OF_DAY)
         val m = cal.get(Calendar.MINUTE)
         var matched = false
+        val now = System.currentTimeMillis()
         for ((qh, qm) in quickTimes) {
             val c = (cal.clone() as Calendar).apply { set(Calendar.HOUR_OF_DAY, qh); set(Calendar.MINUTE, qm) }
             val on = qh == h && qm == m
             if (on) matched = true
             val chip = timeChip(android.text.format.DateFormat.getTimeFormat(ctx).format(c.time), on)
             chip.tag = "time_$qh"
+            // A time that has already passed today is greyed out and cannot be picked.
+            if (c.timeInMillis <= now && !on) {
+                chip.alpha = 0.35f
+                chip.isEnabled = false
+            }
             chip.setOnClickListener {
                 cal.set(Calendar.HOUR_OF_DAY, qh)
                 cal.set(Calendar.MINUTE, qm)
@@ -388,6 +394,15 @@ class PostFragment : Fragment(), Refreshable {
         super.onResume()
         showCar()
         postMap?.resume()
+        // Coming back later (even after midnight): "Today" must be today, and a chosen time that has passed
+        // moves to tomorrow at 8:00, so a ride can never be set in the past.
+        if (cal.timeInMillis <= System.currentTimeMillis()) {
+            val next = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+            cal.set(next.get(Calendar.YEAR), next.get(Calendar.MONTH), next.get(Calendar.DAY_OF_MONTH), 8, 0, 0)
+            cal.set(Calendar.MILLISECOND, 0)
+        }
+        buildDays()
+        buildTimes()
     }
 
     override fun onPause() {

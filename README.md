@@ -71,7 +71,8 @@ map says how). If the place is new to UniRide, leave *Add these places to UniRid
 everyone after you post. Pick the day,
 time and number of seats, then tap *Post ride*. Tap the price to see how it is worked out. For a time
 that isn't in the quick list, tap *Other* and scroll the hour, minute (any minute, 00 to 59) and AM/PM
-wheels.
+wheels. Times that have already passed are greyed out, and every day and time in the app is Malaysia time,
+even on a phone set to another time zone.
 
 If something comes up, such as an emergency, open your ride and tap *Cancel this ride*. Pick the reason
 and confirm: the ride leaves Find, and everyone booked on it sees it marked *Cancelled* with the reason in

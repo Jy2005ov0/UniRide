@@ -666,7 +666,7 @@ def journey():
     tap(text="Today", wait=0.5)
     tap(id="popup_primary")
     # 1 AM today is only in the past after 2 AM; just after midnight it would really post the ride.
-    hour = int((sh("date +%H") or "12").strip() or 12)
+    hour = (int((sh("date -u +%H") or "4").strip() or 4) + MYT) % 24   # the hour in Malaysia
     if hour >= 2:
         tap(text="Other", wait=2)
         check("Other opens the time picker", has_text("Departure time"))
@@ -1063,7 +1063,7 @@ def switch_user(email):
 
 
 def ride_start(ride_date, ride_time):
-    """The ride's departure as a local datetime, read from the ride screen's date and time."""
+    """The ride's departure in Malaysia time, read from the ride screen's date and time."""
     import datetime as dt
     year = dt.date.today().year
     for df in ("%A, %B %d", "%A %d %B", "%A, %d %B", "%A %B %d"):
@@ -1085,13 +1085,23 @@ def ride_start(ride_date, ride_time):
     return None
 
 
+# The app shows every time in Malaysia time (UniRideApp), whatever the emulator's own time zone is.
+MYT = 8
+
+
+def device_utc():
+    """The emulator's clock, in UTC."""
+    import datetime as dt
+    return dt.datetime.strptime(sh("date -u +%Y%m%d%H%M%S").strip(), "%Y%m%d%H%M%S")
+
+
 def set_clock(when):
-    """Sets the emulator's clock (needs adb root, which the google_apis images allow)."""
+    """Sets the emulator's clock to [when], in UTC (needs adb root, which the google_apis images allow)."""
     adb("root", timeout=60)
     adb("wait-for-device", timeout=60)
     time.sleep(2)
     sh("settings put global auto_time 0")
-    sh("date " + when.strftime("%m%d%H%M%Y.%S"))
+    sh("date -u " + when.strftime("%m%d%H%M%Y.%S"))
 
 
 def chat_and_live():
@@ -1126,10 +1136,10 @@ def chat_and_live():
     if start is None:
         return
     import datetime as dt
-    device_now = dt.datetime.strptime(sh("date +%Y%m%d%H%M%S").strip(), "%Y%m%d%H%M%S")
+    device_now = device_utc()
     began = time.time()
     try:
-        set_clock(start - dt.timedelta(minutes=20))
+        set_clock(start - dt.timedelta(hours=MYT, minutes=20))
         for perm in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"):
             sh(f"pm grant {PKG} android.permission.{perm}")
         adb("emu", "geo", "fix", "101.1391", "4.3385")
