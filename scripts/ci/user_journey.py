@@ -1149,6 +1149,10 @@ def chat_and_live():
         check("the sharing service is running", "LocationService" in sh("dumpsys activity services " + PKG))
         check("a notification shows while sharing", "Sharing your live location" in sh("dumpsys notification --noredact", timeout=60))
         shot("j-live-driver")
+        # In the last 30 minutes before the ride, nobody can cancel it.
+        tap(id="btn_cancel_ride", wait=2)
+        check("20 minutes before, the driver cannot cancel the ride", has_text("Too late to cancel"))
+        tap(id="popup_primary", wait=1)
         tap(id="btn_live", wait=3)
         check("Stop sharing stops it", read("btn_live") == "Share my live location", str(read("btn_live")))
         time.sleep(2)

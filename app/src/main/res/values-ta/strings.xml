@@ -447,6 +447,9 @@
     <string name="channel_live_desc">பயணிகளுடன் இருப்பிடத்தைப் பகிரும்போது காட்டப்படும்</string>
     <string name="live_notify_title">உங்கள் நேரடி இருப்பிடம் பகிரப்படுகிறது</string>
     <string name="live_notify_text">%1$s → %2$s பயணிகளுடன்</string>
+    <string name="live_notify_off">இந்த தொலைபேசியில் இருப்பிடம் முடக்கப்பட்டுள்ளது. உங்கள் இருப்பிடத்தைப் பகிர அதை இயக்கவும்.</string>
+    <string name="live_finding">உங்கள் தொலைபேசி இன்னும் உங்கள் இருப்பிடத்தைக் கண்டறியவில்லை, எனவே பயணிகள் உங்களைப் பார்க்க முடியாது. விரைவு அமைப்புகளில் இருப்பிடத்தை (GPS) இயக்கி, ஜன்னல் அருகே அல்லது வெளியே செல்லுங்கள்.</string>
+    <string name="live_send_failed">உங்கள் இருப்பிடத்தை அனுப்ப முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்; செயலி தொடர்ந்து முயற்சிக்கும்.</string>
     <string name="live_stop">நிறுத்து</string>
 
     <!-- Me tab -->
@@ -485,6 +488,8 @@
     <string name="cancel_seat_title">உங்கள் இருக்கையை ரத்து செய்யவா?</string>
     <string name="cancel_seat_message">%1$s அவர்களுக்குக் காரணத்தைச் சொல்லுங்கள்.</string>
     <string name="keep_it">வைத்திரு</string>
+    <string name="cancel_late_title">ரத்து செய்ய நேரம் கடந்துவிட்டது</string>
+    <string name="cancel_late_message">பயணம் புறப்படுவதற்கு முந்தைய கடைசி 30 நிமிடங்களில் ஓட்டுநரோ பயணிகளோ அதை ரத்து செய்ய முடியாது. பயண அரட்டையில் மற்றவருக்குச் செய்தி அனுப்புங்கள், அவசரநிலையில் SOS ஐத் தட்டுங்கள்.</string>
     <string name="cancel_ride">இந்தப் பயணத்தை ரத்து செய்</string>
     <string name="cancel_ride_title">இந்தப் பயணத்தை ரத்து செய்யவா?</string>
     <string name="cancel_ride_reason">ஏன் ரத்து செய்கிறீர்கள்? பயணிகள் காரணத்தைப் பார்ப்பார்கள்.</string>

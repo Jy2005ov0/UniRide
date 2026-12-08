@@ -348,8 +348,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         try {
             val bid = activeBookingId(rideId, userId)
             if (bid == 0L) return false
-            // A ride that has left cannot be cancelled: the seat was used.
-            if ((getRide(rideId)?.departMs ?: 0L) <= System.currentTimeMillis()) return false
+            // Not in the last 30 minutes before the ride leaves (or after): the driver is counting on the seat.
+            if (Rules.tooLateToCancel(getRide(rideId)?.departMs ?: 0L)) return false
             db.execSQL("UPDATE bookings SET status = 'CANCELLED', cancel_reason = ?, cancelled_ms = ? WHERE id = ?",
                 arrayOf<Any>(reason, System.currentTimeMillis(), bid))
             db.execSQL("UPDATE rides SET seats_left = seats_left + 1 WHERE id = ?", arrayOf<Any>(rideId))
@@ -369,8 +369,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             put("cancel_reason", reason)
             put("cancelled_ms", System.currentTimeMillis())
         }
+        // Not in the last 30 minutes before it leaves: the passengers are on their way.
         return writableDatabase.update("rides", cv, "id = ? AND driver_id = ? AND cancel_reason IS NULL AND depart_ms > ?",
-            arrayOf(rideId.toString(), driverId.toString(), System.currentTimeMillis().toString())) == 1
+            arrayOf(rideId.toString(), driverId.toString(), (System.currentTimeMillis() + Rules.CANCEL_CUTOFF_MS).toString())) == 1
     }
 
     fun myBookings(userId: Long): List<Ride> {

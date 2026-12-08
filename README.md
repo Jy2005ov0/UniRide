@@ -53,7 +53,8 @@ matches come up first. Filters let you narrow it down by time, price, seats, rat
 Open a ride to see the route on the map, the driver's car and plate, and the price per seat. Tap
 *Book seat*. To see the whole map, swipe the details panel down or tap the bar at its top; swipe up to
 bring it back. You can cancel from the same page: pick why (an emergency, car trouble, plans changed or
-something else) and the driver sees it.
+something else) and the driver sees it. In the last 30 minutes before the ride leaves, nobody can cancel:
+the driver and the passengers are already counting on each other.
 
 ### 3. Offer a ride
 
@@ -74,7 +75,8 @@ wheels.
 
 If something comes up, such as an emergency, open your ride and tap *Cancel this ride*. Pick the reason
 and confirm: the ride leaves Find, and everyone booked on it sees it marked *Cancelled* with the reason in
-My Trips, on the ride page and under the bell.
+My Trips, on the ride page and under the bell. This works up to 30 minutes before the ride leaves; after
+that, use the ride chat, or SOS in an emergency.
 
 | Place suggestions | Why are you cancelling? |
 |:---:|:---:|
@@ -102,8 +104,9 @@ Nobody else can read the chat, and if you cancel your booking you leave it.
 From 30 minutes before the ride, the driver can tap *Share my live location*. The app asks for location
 permission and shows a notification with a *Stop* button while sharing, so it keeps working with the
 screen off or with Google Maps open. Booked riders see the driver's car move on the ride's map, with how
-long ago it was updated. Sharing stops when the driver taps *Stop*, logs out, or 4 hours after the ride
-leaves.
+long ago it was updated. If the driver's phone cannot find where it is yet (location turned off, or no
+GPS indoors) or cannot send it, the driver's ride page says so. Sharing stops when the driver taps *Stop*,
+logs out, or 4 hours after the ride leaves.
 
 ### 6. After the ride
 
@@ -233,7 +236,8 @@ instead, for example to test without touching our data:
    location were added, also run [`supabase/add_chat_and_location.sql`](supabase/add_chat_and_location.sql).
    If it was made before rides could be cancelled with a reason, also run
    [`supabase/add_emergency_cancel.sql`](supabase/add_emergency_cancel.sql). If it was made before students
-   could add places, also run [`supabase/add_shared_places.sql`](supabase/add_shared_places.sql).
+   could add places, also run [`supabase/add_shared_places.sql`](supabase/add_shared_places.sql). If it was
+   made before the 30-minute cancel rule, also run [`supabase/add_cancel_cutoff.sql`](supabase/add_cancel_cutoff.sql).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 

@@ -109,8 +109,16 @@ object Store {
     }
 
     fun logout(ctx: Context) {
+        val sharing = LocationService.sharing
         LocationService.stop(ctx)
-        if (Cloud.enabled) Cloud.signOut(ctx)
+        if (!Cloud.enabled) return
+        val app = ctx.applicationContext
+        // Take the driver's spot off while still logged in (the service would be too late), then log out.
+        if (sharing > 0) Thread {
+            runCatching { Cloud.stopSharing(app, sharing) }
+            Cloud.signOut(app)
+        }.start()
+        else Cloud.signOut(app)
     }
 
     /** Deletes the account (online first when there is a database), then this phone's copy. False if it could not. */

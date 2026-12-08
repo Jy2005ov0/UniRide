@@ -450,6 +450,9 @@
     <string name="channel_live_desc">Shown while you share your location with your riders</string>
     <string name="live_notify_title">Sharing your live location</string>
     <string name="live_notify_text">With the riders on %1$s → %2$s</string>
+    <string name="live_notify_off">Location is off on this phone. Turn it on to share where you are.</string>
+    <string name="live_finding">Your phone hasn\'t found where you are yet, so riders can\'t see you. Turn on Location (GPS) in quick settings, and move near a window or outside.</string>
+    <string name="live_send_failed">Your location could not be sent. Check your internet connection; it will keep trying.</string>
     <string name="live_stop">Stop</string>
 
     <!-- Me tab -->
@@ -489,6 +492,8 @@
     <string name="cancel_seat_title">Cancel your seat?</string>
     <string name="cancel_seat_message">Tell %1$s why, so they know what happened.</string>
     <string name="keep_it">Keep it</string>
+    <string name="cancel_late_title">Too late to cancel</string>
+    <string name="cancel_late_message">A ride can\'t be cancelled in the last 30 minutes before it leaves, by the driver or by passengers. Message the other person in the ride chat instead, or tap SOS in an emergency.</string>
     <string name="cancel_ride">Cancel this ride</string>
     <string name="cancel_ride_title">Cancel this ride?</string>
     <string name="cancel_ride_reason">Why are you cancelling? Your passengers will see the reason.</string>

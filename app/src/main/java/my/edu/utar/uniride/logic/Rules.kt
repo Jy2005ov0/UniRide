@@ -17,6 +17,12 @@ object Rules {
     /** Why a driver or passenger cancels, saved as these keys; shown with [cancelText]. */
     val CANCEL_REASONS = listOf("emergency", "car_trouble", "plans_changed", "other")
 
+    /** In the last 30 minutes before a ride leaves, neither the driver nor a passenger can cancel it. */
+    const val CANCEL_CUTOFF_MS = 30 * 60_000L
+
+    /** Whether it is too late to cancel [departMs]'s ride (or seat) now. */
+    fun tooLateToCancel(departMs: Long, now: Long = System.currentTimeMillis()): Boolean = now >= departMs - CANCEL_CUTOFF_MS
+
     fun cancelText(ctx: android.content.Context, key: String?): String = ctx.getString(
         when (key) {
             "emergency" -> R.string.reason_emergency

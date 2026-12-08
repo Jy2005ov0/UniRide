@@ -82,11 +82,10 @@ object Live {
         return safely("share", false) { Cloud.shareLocation(ctx, rideId, lat, lon); true }
     }
 
-    /** Takes the driver's spot off, so riders stop seeing it. */
-    fun stop(ctx: Context, rideId: Long) {
-        val app = ctx.applicationContext
-        if (!Cloud.enabled) { Db(app).clearLocation(rideId); return }
-        Thread { safely("stop", Unit) { Cloud.stopSharing(app, rideId) } }.start()
+    /** Takes the driver's spot off, so riders stop seeing it. Blocks, so it runs on the sharing service's own thread. */
+    fun stopNow(ctx: Context, rideId: Long) {
+        if (!Cloud.enabled) { Db(ctx).clearLocation(rideId); return }
+        safely("stop", Unit) { Cloud.stopSharing(ctx, rideId) }
     }
 
     /** The driver's last spot, or null when they are not sharing (or it could not be loaded). */

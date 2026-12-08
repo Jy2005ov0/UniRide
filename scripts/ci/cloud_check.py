@@ -385,9 +385,12 @@ def chat_and_location(rider, rider_id, driver, driver_id, rid, other, riders_rid
     s, j = call("DELETE", f"/rest/v1/ride_locations?ride_id=eq.{rid}", token=driver)
     s2, j2 = call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
     check("the driver stops sharing and the spot is gone", s in (200, 204) and s2 == 200 and j2 == [], f"HTTP {s}/{s2}: {j2}")
-    s, ok = call("POST", "/rest/v1/rpc/cancel_booking", {"p_ride": rid}, rider)
-    s, j = call("GET", f"/rest/v1/messages?select=*&ride_id=eq.{rid}", token=rider)
-    check("after cancelling, the rider no longer sees the chat", s == 200 and j == [], f"HTTP {s}: {j}")
+    # This ride leaves in a few minutes, inside the last 30 minutes, so neither side can cancel it.
+    s, ok = call("POST", "/rest/v1/rpc/cancel_booking", {"p_ride": rid, "p_reason": "other"}, rider)
+    if not check("a seat cannot be cancelled in the last 30 minutes before the ride", s == 200 and ok is False, f"HTTP {s}: {ok}"):
+        print("      -> run supabase/add_cancel_cutoff.sql in the Supabase SQL Editor")
+    s, ok = call("POST", "/rest/v1/rpc/cancel_ride", {"p_ride": rid, "p_reason": "other"}, driver)
+    check("the driver cannot cancel in the last 30 minutes either", s == 200 and ok is False, f"HTTP {s}: {ok}")
 
 
 def finish():

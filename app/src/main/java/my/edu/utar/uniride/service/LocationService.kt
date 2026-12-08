@@ -32,9 +32,11 @@ import my.edu.utar.uniride.ui.ride.RideDetailActivity
  */
 class LocationService : Service(), LocationListener {
 
-    private var rideId = -1L
+    @Volatile private var rideId = -1L
     private var ride: Ride? = null
     private var lastSent = 0L
+    private var lastGps = 0L
+    private var located = true
     private val worker = HandlerThread("live-location").apply { start() }
     private val bgHandler = Handler(worker.looper)
     private val main = Handler(Looper.getMainLooper())
@@ -49,53 +51,107 @@ class LocationService : Service(), LocationListener {
         val id = intent?.getLongExtra(EXTRA_RIDE, -1L) ?: -1L
         val r = Db(this).getRide(id)
         if (r == null || !canUseLocation(this) || Live.shareOver(r)) {
-            stopSelf()
+            // Started with startForegroundService, so Android needs startForeground before it stops,
+            // or the app is closed with an error.
+            val now = ride
+            if (now == null) {
+                goForeground(notification(null, located = true))
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            } else {
+                goForeground(notification(now, located))  // keep sharing the ride it already shares
+            }
             return START_NOT_STICKY
         }
-        if (rideId > 0 && rideId != id) Live.stop(this, rideId)
+        if (rideId > 0 && rideId != id) { val old = rideId; bgHandler.post { Live.stopNow(this, old) } }
         rideId = id
         ride = r
         sharing = id
-        val n = notification(r)
-        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFY_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-        else startForeground(NOTIFY_ID, n)
+        startedAt = System.currentTimeMillis()
+        lastOk = 0L
+        sendFailed = false
+        lastGps = 0L
+        lastSent = 0L
+        goForeground(notification(r, located = true))
         startUpdates()
         main.removeCallbacks(checkEnd)
         main.postDelayed(checkEnd, 60_000L)
         return START_NOT_STICKY
     }
 
+    private fun goForeground(n: Notification) {
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFY_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        else startForeground(NOTIFY_ID, n)
+    }
+
+    /**
+     * Asks for the driver's spot from GPS (needs precise location) and the mobile network. With location off in
+     * the phone's settings, the notification says so, and sharing starts by itself once it is turned on.
+     */
     @Suppress("MissingPermission")  // checked in canUseLocation before the service starts
     private fun startUpdates() {
         val lm = getSystemService(LocationManager::class.java) ?: return
         lm.removeUpdates(this)
+        val precise = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        // GPS needs precise location: with only "approximate" allowed, asking for it would close the app.
+        // Android 12+ also has the "fused" provider, which mixes GPS, Wi-Fi and the mobile network and finds the
+        // phone indoors much faster than GPS alone.
+        val providers = buildList {
+            if (Build.VERSION.SDK_INT >= 31) add(FUSED)
+            if (precise) add(LocationManager.GPS_PROVIDER)
+            add(LocationManager.NETWORK_PROVIDER)
+        }
         var best: Location? = null
-        for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
+        var any = false
+        for (p in providers) {
+            // Ask even when it is off now, so the updates start when the driver turns it on.
+            try {
+                lm.requestLocationUpdates(p, 4_000L, 0f, this, Looper.getMainLooper())
+            } catch (e: Exception) {
+                continue  // this phone has no such provider
+            }
             if (!lm.isProviderEnabled(p)) continue
-            lm.requestLocationUpdates(p, 4_000L, 0f, this, Looper.getMainLooper())
-            val last = lm.getLastKnownLocation(p)
+            any = true
+            val last = runCatching { lm.getLastKnownLocation(p) }.getOrNull()
             if (last != null && (best == null || last.time > best.time)) best = last
         }
-        // Show where the driver is straight away, if the phone knows it from the last few minutes.
-        best?.takeIf { System.currentTimeMillis() - it.time < Live.STALE_MS }?.let { onLocationChanged(it) }
+        located = any
+        ride?.let { getSystemService(NotificationManager::class.java)?.notify(NOTIFY_ID, notification(it, any)) }
+        // Show where the driver is straight away, if the phone knows it from the last minute.
+        best?.takeIf { System.currentTimeMillis() - it.time < 60_000L }?.let { onLocationChanged(it) }
     }
 
     override fun onLocationChanged(location: Location) {
         val r = ride ?: return
         if (Live.shareOver(r)) { stopSharing(); return }
         val now = System.currentTimeMillis()
+        // A GPS spot is within metres, a mobile-network one can be hundreds of metres off: while GPS is
+        // working, do not let a network spot make the car jump about on the riders' map.
+        if (location.provider == LocationManager.GPS_PROVIDER || location.provider == FUSED) lastGps = now
+        else if (now - lastGps < 15_000L) return
         if (now - lastSent < MIN_GAP_MS) return
         lastSent = now
         val id = rideId
         val lat = location.latitude
         val lon = location.longitude
-        bgHandler.post { Live.shareNow(this, id, lat, lon) }
+        // On the same thread as stopping, so a spot can never be saved after the driver stopped sharing.
+        bgHandler.post {
+            if (rideId != id) return@post
+            val ok = Live.shareNow(this, id, lat, lon)
+            if (ok) lastOk = System.currentTimeMillis()
+            sendFailed = !ok
+        }
     }
 
     @Deprecated("Needed below Android 10")
     override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
-    override fun onProviderEnabled(provider: String) {}
-    override fun onProviderDisabled(provider: String) {}
+    override fun onProviderEnabled(provider: String) { if (ride != null && !located) startUpdates() }
+    override fun onProviderDisabled(provider: String) {
+        if (ride == null) return
+        val lm = getSystemService(LocationManager::class.java) ?: return
+        val on = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).any { lm.isProviderEnabled(it) }
+        if (!on) startUpdates()
+    }
 
     private val checkEnd = object : Runnable {
         override fun run() {
@@ -105,7 +161,9 @@ class LocationService : Service(), LocationListener {
     }
 
     private fun stopSharing() {
-        if (rideId > 0) Live.stop(this, rideId)
+        val id = rideId
+        // After any spot still waiting to be sent, take the driver's spot off.
+        if (id > 0) bgHandler.post { Live.stopNow(this, id) }
         rideId = -1L
         ride = null
         sharing = -1L
@@ -118,16 +176,21 @@ class LocationService : Service(), LocationListener {
     override fun onDestroy() {
         getSystemService(LocationManager::class.java)?.removeUpdates(this)
         main.removeCallbacks(checkEnd)
+        val id = rideId
+        if (id > 0) bgHandler.post { Live.stopNow(this, id) }
         if (sharing == rideId) sharing = -1L
-        worker.quitSafely()
+        worker.quitSafely()  // sends what is still waiting first
         super.onDestroy()
     }
 
-    private fun notification(r: Ride): Notification {
+    /** The notification while sharing; [located] false says that location is off on the phone. */
+    private fun notification(r: Ride?, located: Boolean): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm?.getNotificationChannel(CHANNEL) == null) nm?.createNotificationChannel(NotificationChannel(
             CHANNEL, getString(R.string.channel_live), NotificationManager.IMPORTANCE_LOW
         ).apply { description = getString(R.string.channel_live_desc) })
+        if (r == null) return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_notify)
+            .setContentTitle(getString(R.string.live_stopped)).build()
         val open = PendingIntent.getActivities(
             this, r.id.toInt(),
             arrayOf(
@@ -144,7 +207,7 @@ class LocationService : Service(), LocationListener {
             .setSmallIcon(R.drawable.ic_notify)
             .setColor(getColor(R.color.emerald))
             .setContentTitle(getString(R.string.live_notify_title))
-            .setContentText(getString(R.string.live_notify_text, r.origin, r.dest))
+            .setContentText(if (located) getString(R.string.live_notify_text, r.origin, r.dest) else getString(R.string.live_notify_off))
             .setOngoing(true)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, getString(R.string.live_stop), stop).build())
@@ -157,9 +220,19 @@ class LocationService : Service(), LocationListener {
         private const val CHANNEL = "live_location"
         private const val NOTIFY_ID = 4242
         private const val MIN_GAP_MS = 5_000L
+        /** LocationManager.FUSED_PROVIDER, which Android 12 added. */
+        private const val FUSED = "fused"
 
         /** The ride whose location this phone is sharing now, or -1. */
         @Volatile var sharing = -1L
+            private set
+
+        /** When sharing started, when a spot was last saved, and whether the last try failed (for the ride page). */
+        @Volatile var startedAt = 0L
+            private set
+        @Volatile var lastOk = 0L
+            private set
+        @Volatile var sendFailed = false
             private set
 
         fun canUseLocation(ctx: Context): Boolean =

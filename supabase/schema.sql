@@ -160,7 +160,7 @@ begin
   return 0;
 end $$;
 
--- Returns true when a booking was cancelled. A ride that has left cannot be cancelled.
+-- Returns true when a booking was cancelled. Not in the last 30 minutes before the ride leaves, or after.
 -- The passenger says why: emergency, car_trouble, plans_changed or other.
 create function public.cancel_booking(p_ride bigint, p_reason text default 'other') returns boolean
 language plpgsql security definer set search_path = public as $$
@@ -169,7 +169,7 @@ declare
   bid bigint;
 begin
   if me is null then raise exception 'Log in first'; end if;
-  perform 1 from public.rides where id = p_ride and depart_ms > public.now_ms() for update;
+  perform 1 from public.rides where id = p_ride and depart_ms > public.now_ms() + 30 * 60000 for update;
   if not found then return false; end if;
   select id into bid from public.bookings where ride_id = p_ride and user_id = me and status = 'BOOKED' limit 1;
   if bid is null then return false; end if;
@@ -180,7 +180,7 @@ begin
   return true;
 end $$;
 
--- The driver cancels the whole ride before it leaves (for example an emergency). The passengers'
+-- The driver cancels the whole ride, up to 30 minutes before it leaves (for example an emergency). The passengers'
 -- bookings stay, so they see "Cancelled by the driver" and the reason.
 create function public.cancel_ride(p_ride bigint, p_reason text) returns boolean
 language plpgsql security definer set search_path = public as $$
@@ -190,7 +190,7 @@ begin
   if me is null then raise exception 'Log in first'; end if;
   update public.rides set cancelled_ms = public.now_ms(),
          cancel_reason = case when p_reason in ('emergency', 'car_trouble', 'plans_changed', 'other') then p_reason else 'other' end
-   where id = p_ride and driver_id = me and cancel_reason is null and depart_ms > public.now_ms();
+   where id = p_ride and driver_id = me and cancel_reason is null and depart_ms > public.now_ms() + 30 * 60000;
   if not found then return false; end if;
   delete from public.ride_locations where ride_id = p_ride;
   return true;

@@ -54,6 +54,9 @@ class RideDetailActivity : BaseActivity() {
     private var routePts: List<GeoPoint>? = null
     private var sheetDown = false
     private var car: Marker? = null
+    /** The driver's last spot as the server stamped it, and when this phone first saw that stamp. */
+    private var spotStamp = -1L
+    private var spotSeenAt = 0L
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val livePoll = object : Runnable {
         override fun run() {
@@ -259,11 +262,27 @@ class RideDetailActivity : BaseActivity() {
     private fun checkDriver() {
         Live.where(this, ride.id) { spot ->
             if (isFinishing || isDestroyed) return@where
-            val fresh = spot != null && System.currentTimeMillis() - spot.atMs < Live.STALE_MS
+            // The server's clock stamps each spot, and this phone's clock can be minutes off, so "how old" is
+            // measured from when this phone first saw a new stamp.
+            val now = System.currentTimeMillis()
+            if (spot != null && spot.atMs != spotStamp) {
+                spotSeenAt = now
+                spotStamp = spot.atMs
+            }
+            val fresh = spot != null && now - spotSeenAt < Live.STALE_MS
             val driving = ride.driverId == uid
+            if (driving && LocationService.sharing == ride.id) {
+                // Tell the driver when riders cannot see them yet, instead of leaving them to think it works.
+                val status = findViewById<TextView>(R.id.live_status)
+                show(status, getString(when {
+                    LocationService.sendFailed -> R.string.live_send_failed
+                    LocationService.lastOk == 0L && now - LocationService.startedAt > 15_000L -> R.string.live_finding
+                    else -> R.string.live_you_sharing
+                }))
+            }
             if (!driving) {
                 val status = findViewById<TextView>(R.id.live_status)
-                if (fresh) show(status, getString(R.string.live_seen, ride.driverName, ago(spot!!.atMs)))
+                if (fresh) show(status, getString(R.string.live_seen, ride.driverName, ago(spotSeenAt)))
                 else show(status, getString(if (spot == null) R.string.live_waiting else R.string.live_lost, ride.driverName))
             }
             if (!fresh) {
@@ -407,8 +426,17 @@ class RideDetailActivity : BaseActivity() {
         Popup.choices(this, R.drawable.ic_block, title, message, items, close = R.string.keep_it)
     }
 
+    /** True (after saying so) when the ride leaves within 30 minutes, so it can no longer be cancelled. */
+    private fun tooLate(): Boolean {
+        if (!Rules.tooLateToCancel(ride.departMs)) return false
+        Popup.show(this, icon = R.drawable.ic_clock, title = getString(R.string.cancel_late_title),
+            message = getString(R.string.cancel_late_message), primary = R.string.close)
+        return true
+    }
+
     /** The driver cancels the whole ride: picks a reason, confirms, and every passenger is told. */
     private fun cancelRide() {
+        if (tooLate()) return
         askReason(getString(R.string.cancel_ride_title), getString(R.string.cancel_ride_reason)) { reason ->
             val riders = ride.seatsTotal - ride.seatsLeft
             Popup.show(
@@ -430,7 +458,7 @@ class RideDetailActivity : BaseActivity() {
                                 refreshRide()
                                 Popup.banner(this, R.string.ride_cancelled_ok)
                             }
-                            1 -> { refreshRide(); showError(R.string.err_departed) }
+                            1 -> { refreshRide(); if (!tooLate()) showError(R.string.err_departed) }
                             2 -> showError(R.string.err_cancel_setup)
                             else -> showError(R.string.err_cloud)
                         }
@@ -488,6 +516,7 @@ class RideDetailActivity : BaseActivity() {
         if (!Session.requireAccount(this)) return
         findViewById<View>(R.id.error).visibility = View.GONE
         if (db.activeBookingId(ride.id, uid) != 0L) {
+            if (tooLate()) return
             // The passenger says why first (an emergency, plans changed...), so the driver knows.
             askReason(getString(R.string.cancel_seat_title), getString(R.string.cancel_seat_message, ride.driverName)) { reason ->
                 busy(true)
@@ -501,7 +530,7 @@ class RideDetailActivity : BaseActivity() {
                             Popup.banner(this, R.string.cancelled_ok)
                         }
                         Store.OFFLINE -> showError(R.string.err_cloud)
-                        else -> { refreshRide(); showError(R.string.err_departed) }
+                        else -> { refreshRide(); if (!tooLate()) showError(R.string.err_departed) }
                     }
                 }
             }

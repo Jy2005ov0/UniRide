@@ -435,6 +435,9 @@
     <string name="channel_live_desc">你向乘客分享位置时显示</string>
     <string name="live_notify_title">正在分享你的实时位置</string>
     <string name="live_notify_text">分享给 %1$s → %2$s 的乘客</string>
+    <string name="live_notify_off">手机定位已关闭。请打开定位以分享你的位置。</string>
+    <string name="live_finding">手机还没定位到你，乘客暂时看不到你。请在快捷设置中打开定位（GPS），并靠近窗口或到户外。</string>
+    <string name="live_send_failed">无法发送你的位置。请检查网络连接，应用会继续尝试。</string>
     <string name="live_stop">停止</string>
 
     <!-- Me tab -->
@@ -473,6 +476,8 @@
     <string name="cancel_seat_title">取消你的座位？</string>
     <string name="cancel_seat_message">告诉%1$s原因，让对方知道发生了什么。</string>
     <string name="keep_it">保留</string>
+    <string name="cancel_late_title">已无法取消</string>
+    <string name="cancel_late_message">行程出发前 30 分钟内，司机和乘客都不能取消。请在行程聊天里联系对方，紧急情况请按 SOS。</string>
     <string name="cancel_ride">取消这趟行程</string>
     <string name="cancel_ride_title">取消这趟行程？</string>
     <string name="cancel_ride_reason">为什么要取消？乘客会看到原因。</string>
