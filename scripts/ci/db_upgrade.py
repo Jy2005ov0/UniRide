@@ -45,6 +45,10 @@ def count(con, table):
     return con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
 
 
+def count_where(con, table, where):
+    return con.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}").fetchone()[0]
+
+
 def cols(con, table):
     return {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
 
@@ -55,6 +59,11 @@ launch()
 old = pull_db("old.db")
 v_old = old.execute("PRAGMA user_version").fetchone()[0]
 before = {t: count(old, t) for t in ("users", "rides", "bookings", "ratings")}
+# UniRide is now for trips around campus only: the update removes rides over 30 km and what was on them.
+FAR = "SELECT id FROM rides WHERE km > 30"
+far = {"rides": count_where(old, "rides", "km > 30"),
+       "bookings": count_where(old, "bookings", f"ride_id IN ({FAR})"),
+       "ratings": count_where(old, "ratings", f"ride_id IN ({FAR})")}
 print("old database version", v_old, before)
 check("old app made a version 1 database with seed data", v_old == 1 and before["rides"] > 0, str(v_old))
 
@@ -66,7 +75,9 @@ new = pull_db("new.db")
 v_new = new.execute("PRAGMA user_version").fetchone()[0]
 check("database upgraded to version 9", v_new == 9, str(v_new))
 for t, n in before.items():
-    check(f"{t} kept after the update ({n})", count(new, t) >= n, str(count(new, t)))
+    keep = n - far.get(t, 0)
+    check(f"{t} kept after the update ({keep} of {n})", count(new, t) >= keep, str(count(new, t)))
+check("rides over 30 km are removed by the update", count_where(new, "rides", "km > 30") == 0)
 check("users got phone and emergency contact", {"phone", "em_name", "em_phone"} <= cols(new, "users"))
 check("rides got women_only", "women_only" in cols(new, "rides"))
 check("ratings got tags", "tags" in cols(new, "ratings"))
