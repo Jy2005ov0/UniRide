@@ -540,21 +540,26 @@ def journey():
     check("More opens the date picker", has_text("Pick a day"))
     tap(text="Today", wait=0.5)
     tap(id="popup_primary")
-    tap(text="Other", wait=2)
-    check("Other opens the time picker", has_text("Departure time"))
-    tap(text="1", wait=0.3)
-    tap(text=":00", wait=0.3)
-    nodes = dump()
-    am = [n for n in nodes if n["text"] in ("AM", "am", "上午", "PG", "முற்பகல்")]
-    if am:
-        tap_xy(*centre(am[0]))
-        time.sleep(0.3)
-    tap(id="popup_primary")
-    tap(id="btn_post", wait=2)
-    if has_text("Pick a time in the future", timeout=2):
-        check("a time in the past is rejected", True)
+    # 1 AM today is only in the past after 2 AM; just after midnight it would really post the ride.
+    hour = int((sh("date +%H") or "12").strip() or 12)
+    if hour >= 2:
+        tap(text="Other", wait=2)
+        check("Other opens the time picker", has_text("Departure time"))
+        tap(text="1", wait=0.3)
+        tap(text=":00", wait=0.3)
+        nodes = dump()
+        am = [n for n in nodes if n["text"] in ("AM", "am", "上午", "PG", "முற்பகல்")]
+        if am:
+            tap_xy(*centre(am[0]))
+            time.sleep(0.3)
+        tap(id="popup_primary")
+        tap(id="btn_post", wait=2)
+        if has_text("Pick a time in the future", timeout=2):
+            check("a time in the past is rejected", True)
+        else:
+            warn("could not test the past-time check (the clock may be just after 1 AM)")
     else:
-        warn("could not test the past-time check (the clock may be just after 1 AM)")
+        warn("skipped the past-time check: the phone's clock is just after midnight")
     tap(text="Tmrw", wait=0.5)
     tap(id="switch_women", wait=0.5)
     check("women passengers only switch turns on", find(dump(), id="switch_women") is not None)
