@@ -145,13 +145,15 @@ object Popup {
         }
     }
 
+    /** What the rider picked on the rating form: stars (0 = none yet), quick tags and comment. */
+    class RateForm(val stars: () -> Int, val tags: () -> List<String>, val comment: () -> String)
+
     /**
-     * Rate-the-driver pop-up: five tappable stars, then quick tags and an optional comment.
-     * [current] is the rider's earlier review (null if none); [onRated] receives stars, tags and comment.
+     * Wires up a popup_rate form (five tappable stars, quick tags, comment). [current] is the rider's
+     * earlier review (null if none); [onStar] runs each time a star is tapped. Used by the pop-up and the
+     * Trip completed page.
      */
-    fun rate(activity: Activity, driverName: String, current: Review?,
-             onRated: (Int, List<String>, String) -> Unit) {
-        val content = LayoutInflater.from(activity).inflate(R.layout.popup_rate, null)
+    fun bindRate(activity: Activity, content: View, current: Review?, onStar: () -> Unit = {}): RateForm {
         val stars = listOf(R.id.star1, R.id.star2, R.id.star3, R.id.star4, R.id.star5)
             .map { content.findViewById<ImageView>(it) }
         stars.forEachIndexed { i, v -> v.contentDescription = activity.resources.getQuantityString(R.plurals.cd_stars, i + 1, i + 1) }
@@ -218,27 +220,39 @@ object Popup {
                 }
             }
         }
+        for (i in stars.indices) {
+            stars[i].setOnClickListener {
+                chosen = i + 1
+                paint(i)
+                onStar()
+            }
+        }
+        paint(-1)
+        return RateForm({ chosen }, { tags.toList() }, { comment.text.toString() })
+    }
 
-        val dialog = show(
+    /**
+     * Rate-the-driver pop-up: five tappable stars, then quick tags and an optional comment.
+     * [current] is the rider's earlier review (null if none); [onRated] receives stars, tags and comment.
+     */
+    fun rate(activity: Activity, driverName: String, current: Review?,
+             onRated: (Int, List<String>, String) -> Unit) {
+        val content = LayoutInflater.from(activity).inflate(R.layout.popup_rate, null)
+        var dialog: Dialog? = null
+        val form = bindRate(activity, content, current) { dialog?.let { setPrimaryEnabled(it, true) } }
+        val d = show(
             activity,
             icon = R.drawable.ic_star,
             title = activity.getString(R.string.rate_title, driverName),
             message = activity.getString(R.string.rate_message, driverName),
             primary = R.string.rate_submit,
-            onPrimary = { onRated(chosen, tags.toList(), comment.text.toString()) },
+            onPrimary = { onRated(form.stars(), form.tags(), form.comment()) },
             secondary = R.string.not_now,
             content = content
         )
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        for (i in stars.indices) {
-            stars[i].setOnClickListener {
-                chosen = i + 1
-                paint(i)
-                setPrimaryEnabled(dialog, true)
-            }
-        }
-        paint(-1)
-        setPrimaryEnabled(dialog, chosen > 0)
+        dialog = d
+        d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        setPrimaryEnabled(d, form.stars() > 0)
     }
 
     /**

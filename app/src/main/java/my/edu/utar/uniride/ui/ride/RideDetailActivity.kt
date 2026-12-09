@@ -398,20 +398,14 @@ class RideDetailActivity : BaseActivity() {
     /** "11:04 am", in the phone's own 12- or 24-hour style. */
     private fun timeText(ms: Long): String = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(ms))
 
-    /** Once a trip is completed, a passenger who has not rated the driver is asked once. */
+    /** Once a trip is completed, a passenger who has not rated the driver gets the Trip completed page once. */
     private fun askToRate() {
         if (db.myReview(ride.id, uid) != null) return
         val prefs = getSharedPreferences("rate_asked", MODE_PRIVATE)
         val key = "ride_${ride.id}"
         if (prefs.getBoolean(key, false)) return
         prefs.edit().putBoolean(key, true).apply()
-        Popup.show(
-            this, icon = R.drawable.ic_star,
-            title = getString(R.string.arrived_title),
-            message = getString(R.string.arrived_message, ride.driverName),
-            primary = R.string.rate_now, onPrimary = { rateDriver() },
-            secondary = R.string.not_now
-        )
+        RateActivity.open(this, ride.id)
     }
 
     private fun startTrip() {

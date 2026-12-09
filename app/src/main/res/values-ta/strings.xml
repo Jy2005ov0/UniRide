@@ -572,7 +572,7 @@
     <string name="trip_done_driver">பயணம் %1$s க்கு முடிந்தது. ஓட்டியதற்கு நன்றி!</string>
     <string name="trip_done_rider">பயணம் %1$s க்கு முடிந்தது. %2$s உடன் பயணித்ததற்கு நன்றி!</string>
     <string name="arrived_title">நீங்கள் வந்துவிட்டீர்கள்!</string>
-    <string name="arrived_message">%1$s உடனான உங்கள் பயணம் எப்படி இருந்தது? உங்கள் மதிப்பீடு மற்ற மாணவர்கள் ஓட்டுநரைத் தேர்வு செய்ய உதவும்.</string>
-    <string name="rate_now">ஓட்டுநரை மதிப்பிடு</string>
     <string name="err_end_setup">பயணத்தை முடிப்பது இணைய தரவுத்தளத்தில் இன்னும் இயக்கப்படவில்லை.</string>
+    <string name="rate_skip">தவிர்</string>
+    <string name="rate_done_at">பயணம் %1$s மணிக்கு முடிந்தது</string>
 </resources>

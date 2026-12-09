@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trip completed: the passenger rates the driver with five stars, quick tags and a comment. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg" android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_horizontal" android:orientation="vertical"
+        android:paddingStart="22dp" android:paddingEnd="22dp"
+        android:paddingTop="16dp" android:paddingBottom="28dp">
+
+        <TextView
+            android:id="@+id/rate_skip"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_gravity="end" android:gravity="center"
+            android:paddingStart="12dp" android:paddingEnd="4dp"
+            android:text="@string/rate_skip" android:textColor="@color/text_secondary"
+            android:textSize="15sp" android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/rate_tick"
+            android:layout_width="88dp" android:layout_height="88dp"
+            android:layout_marginTop="6dp" android:background="@drawable/bg_rules_icon"
+            android:padding="22dp" android:src="@drawable/ic_check"
+            android:tint="@color/emerald_dark" tools:ignore="ContentDescription" />
+
+        <TextView
+            style="@style/Heading" android:layout_marginTop="16dp"
+            android:gravity="center" android:text="@string/arrived_title" />
+        <TextView
+            android:id="@+id/rate_done_at"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:gravity="center"
+            android:textColor="@color/text_secondary" android:textSize="14sp" />
+
+        <!-- the trip that just ended -->
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:background="@drawable/bg_card"
+            android:orientation="vertical" android:padding="16dp">
+            <TextView
+                android:id="@+id/rate_route"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_pin" android:drawablePadding="10dp"
+                android:drawableTint="@color/emerald_dark" android:gravity="center_vertical"
+                android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/rate_driver"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:drawableStart="@drawable/ic_person" android:drawablePadding="10dp"
+                    android:drawableTint="@color/text_secondary" android:gravity="center_vertical"
+                    android:textColor="@color/ink" android:textSize="14sp" />
+                <TextView
+                    android:id="@+id/rate_price"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="@color/emerald_dark" android:textSize="15sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/rate_question"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="26dp" android:gravity="center"
+            android:textColor="@color/ink" android:textSize="18sp" android:textStyle="bold" />
+
+        <include layout="@layout/popup_rate" />
+
+        <Button
+            android:id="@+id/btn_rate_submit" style="@style/BtnPrimary"
+            android:layout_marginTop="22dp" android:text="@string/rate_submit" />
+    </LinearLayout>
+</ScrollView>

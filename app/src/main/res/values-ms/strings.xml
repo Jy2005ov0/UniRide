@@ -556,7 +556,7 @@
     <string name="trip_done_driver">Perjalanan selesai pada %1$s. Terima kasih kerana memandu!</string>
     <string name="trip_done_rider">Perjalanan selesai pada %1$s. Terima kasih kerana menumpang %2$s!</string>
     <string name="arrived_title">Anda sudah sampai!</string>
-    <string name="arrived_message">Bagaimana perjalanan anda dengan %1$s? Penilaian anda membantu pelajar lain memilih pemandu.</string>
-    <string name="rate_now">Nilai pemandu</string>
     <string name="err_end_setup">Menamatkan perjalanan belum dihidupkan dalam pangkalan data dalam talian.</string>
+    <string name="rate_skip">Langkau</string>
+    <string name="rate_done_at">Perjalanan selesai pada %1$s</string>
 </resources>

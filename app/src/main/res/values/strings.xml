@@ -576,7 +576,7 @@
     <string name="trip_done_driver">Trip completed at %1$s. Thanks for driving!</string>
     <string name="trip_done_rider">Trip completed at %1$s. Thanks for riding with %2$s!</string>
     <string name="arrived_title">You\'ve arrived!</string>
-    <string name="arrived_message">How was your ride with %1$s? Your rating helps other students choose a driver.</string>
-    <string name="rate_now">Rate the driver</string>
     <string name="err_end_setup">Ending trips is not switched on in the online database yet.</string>
+    <string name="rate_skip">Skip</string>
+    <string name="rate_done_at">Trip completed at %1$s</string>
 </resources>

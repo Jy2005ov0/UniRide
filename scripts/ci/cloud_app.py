@@ -187,9 +187,15 @@ def driver_shares_in_app(rid):
     tap(id="seg_past", wait=2)
     check("the completed trip is under Past", has_text("Cloud live test", contains=True, timeout=10))
     tap(contains="Cloud live test", wait=5)
-    check("the rider is asked to rate the driver", has_text("You've arrived!", timeout=10))
+    check("the Trip completed page opens for the rider", has_text("You've arrived!", timeout=10)
+          and uj.read("btn_rate_submit") is not None)
     uj.shot("cloud-arrived-rate")
-    tap(id="popup_secondary", wait=2)   # Not now
+    tap(id="star5", wait=1.5)
+    tap(text="Safe driving", wait=0.5)
+    uj.shot("cloud-rate-5-stars")
+    tap(id="btn_rate_submit", wait=0.2)
+    check("rating from the Trip completed page says thanks", has_text("Thanks for rating", timeout=10))
+    time.sleep(2)
     check("the ride shows Trip completed for the rider", has_text("Trip completed at", contains=True, timeout=8),
           str(get_text("trip_done_note")))
     uj.shot("cloud-trip-completed-rider")
