@@ -97,6 +97,16 @@ ride chat, or SOS in an emergency.
 Switch to *I need a ride* on the Post tab and post where and when you need to go. Drivers see it under
 *Requests* on the Find tab. When one accepts, it becomes a normal ride with you already booked in.
 
+### Rules before you commit
+
+| Before you book | Before you ask for a ride | Before you accept |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/41-rules-book.png" width="230" alt="Rules before booking"> | <img src="docs/screenshots/42-rules-request.png" width="230" alt="Rules before asking for a ride"> | <img src="docs/screenshots/43-rules-accept.png" width="230" alt="Rules before accepting a request"> |
+
+Before you book a seat, post a ride, ask for a ride or accept a request, a short reminder pops up with the
+rules that matter to you: no cancelling in the last 30 minutes, be at the pick-up on time, what you pay the
+driver, sharing your live location as a driver, and where SOS is. Nothing happens until you tap the button to agree.
+
 ### 5. On the day: chat and live location
 
 | Ride chat | Driver shares location | Rider sees the car |
@@ -119,7 +129,22 @@ driver's car, so riders can watch the car come to them. Once everyone is in, the
 picked up · Start trip*, and everyone's map switches to the whole route with the pick-up and destination
 pins, with the car still moving along it.
 
-### 6. After the ride
+If the driver's phone has Location switched off, the ride page says riders can't see them, and tapping
+that line opens the phone's Location settings. Sharing carries on by itself once Location is back on.
+
+### 6. End of the trip
+
+| Driver: End trip | Confirm | Rider: Trip completed | Rate with 5 stars |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/37-end-trip.png" width="190" alt="End trip button"> | <img src="docs/screenshots/38-end-trip-confirm.png" width="190" alt="End this trip confirm"> | <img src="docs/screenshots/39-trip-completed.png" width="190" alt="Trip completed page"> | <img src="docs/screenshots/40-rate-stars.png" width="190" alt="Five stars and quick tags"> |
+
+When everyone has arrived, the driver taps *Everyone arrived · End trip* and confirms. Live location stops
+and is removed, and both sides see *Trip completed at* with the time; the ride moves to Past in My Trips,
+and it can no longer be booked or cancelled. On the rider's phone a *Trip completed* page opens by itself,
+with the trip, the driver and five stars to rate them, plus quick tags and a comment. You can skip it and
+rate later from the ride page.
+
+### 7. After the ride
 
 | Rate the driver | My Trips | Impact |
 |:---:|:---:|:---:|
@@ -208,7 +233,7 @@ The app's Kotlin code is in `app/src/main/java/my/edu/utar/uniride/`, sorted int
 | `service/` | Work that runs in the background: live location sharing, ride reminders, cancel alerts and push messages |
 | `ui/auth/` | Log in and sign up screens |
 | `ui/main/` | The main screen and its tabs: Find, Post, Trips, Impact and Me |
-| `ui/ride/` | Ride details, chat, driver profile and safety screens |
+| `ui/ride/` | Ride details, the Trip completed (rating) page, chat, driver profile and safety screens |
 | `ui/adapter/` | List adapters for rides, ride requests and place suggestions |
 | `ui/widget/` | Custom views and pop-ups: charts, the map, the swipe-up panel, date and time pickers |
 | `util/` | Small helpers used everywhere: animations, language and light/dark appearance |
@@ -256,7 +281,8 @@ instead, for example to test without touching our data:
    could add places, also run [`supabase/add_shared_places.sql`](supabase/add_shared_places.sql). If it was
    made before the 30-minute cancel rule, also run [`supabase/add_cancel_cutoff.sql`](supabase/add_cancel_cutoff.sql), and if
    it was made before *Start trip*, [`supabase/add_start_trip.sql`](supabase/add_start_trip.sql). If it was
-   made before push messages, also run [`supabase/add_push.sql`](supabase/add_push.sql).
+   made before push messages, also run [`supabase/add_push.sql`](supabase/add_push.sql), and if it was made
+   before *End trip*, [`supabase/add_end_trip.sql`](supabase/add_end_trip.sql) (after `add_start_trip.sql`).
 3. Under Authentication → Sign In / Providers → Email, turn off *Confirm email* to make testing easier.
 4. Replace the two lines in `gradle.properties` with your own Project URL and publishable key:
 
@@ -280,11 +306,11 @@ We use GitHub Actions to test the app on Android emulators. Results are on the A
 
 - **Login smoke test** (every push): the welcome, sign-up and log-in screens on Android 8, 11 and 14.
 - **User journey test** (every push): goes through the whole app like a user would (sign up, book, cancel with a reason, a driver cancelling a ride
-  and the passenger's notification in light and dark mode, post, requests, ride chat, sharing the driver's location, languages, log out and back in) on Android 8 and 14, then does 2,000 random taps to
+  and the passenger's notification in light and dark mode, post, requests, the rules reminders, ride chat, sharing the driver's location (also with Location switched off), Start trip and End trip, languages, log out and back in) on Android 8 and 14, then does 2,000 random taps to
   look for crashes.
 - **Code check** (every push): Android lint, and that updating from an older version keeps the data.
 - **Online database check** (run by hand): checks the Supabase security rules (including who can read a
-  ride's chat and see the driver's location) and runs the app against the real database. It only books rides its own test accounts post, and the test accounts delete
+  ride's chat and see the driver's location) and runs the app against the real database, including ending a trip and rating the driver on the Trip completed page. It only books rides its own test accounts post, and the test accounts delete
   themselves at the end, so no test data is left behind.
 - **README screenshots** and **Release APK** (run by hand): retake the pictures above and publish the APK.
 
