@@ -61,3 +61,6 @@ jobs:
         with:
           name: cloud-shots
           path: cloud-shots/*.png
+      - name: Print screenshots as base64 (for tools that cannot download artifacts)
+        if: always()
+        run: for f in cloud-shots/*.png; do echo "=====BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "=====END"; done
