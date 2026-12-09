@@ -17,7 +17,7 @@ by sharing rides.
 ## Download
 
 [Download UniRide.apk](https://github.com/Jy2005ov0/UniRide/releases/latest/download/UniRide.apk)
-(Android 8.0 or newer)
+(latest version: 1.5.3, Android 8.0 or newer)
 
 1. Open the link on your Android phone.
 2. Open the downloaded file. If Android asks, allow your browser or Files app to install unknown apps.
@@ -165,6 +165,7 @@ report a driver or block them.
 
 Next to every name there's a level badge for the trips shared: Bronze to start, Silver from 5 trips, Gold
 from 15 and Platinum from 30. Tap yours on the Me tab to see all four and how far the next one is.
+On a ride page the driver's badge sits on its own line under their name, so a long name never hides it.
 
 <img src="docs/screenshots/34-levels.png" width="230" alt="Level badges">
 
