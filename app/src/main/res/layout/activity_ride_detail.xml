@@ -114,7 +114,7 @@
                         android:gravity="center_vertical">
                         <TextView android:id="@+id/driver"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:maxWidth="120dp" android:maxLines="1" android:ellipsize="end"
+                            android:maxWidth="150dp" android:maxLines="1" android:ellipsize="end"
                             android:fontFamily="@font/jakarta_bold" android:textColor="@color/ink" android:textSize="15sp" />
                         <TextView
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -122,14 +122,19 @@
                             android:fontFamily="@font/jakarta_bold" android:paddingStart="7dp" android:paddingEnd="7dp"
                             android:paddingTop="2dp" android:paddingBottom="2dp"
                             android:text="@string/verified_short" android:textColor="@color/emerald_dark" android:textSize="11sp" />
+                    </LinearLayout>
+                    <!-- The level sits on its own line so a long name never squeezes it into a thin strip. -->
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:gravity="center_vertical">
                         <!-- The driver's level: Bronze, Silver, Gold or Platinum (Levels.badge) -->
                         <TextView android:id="@+id/driver_level"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp" />
+                            android:maxLines="1" />
+                        <TextView android:id="@+id/driver_rating"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp" android:maxLines="1" android:ellipsize="end"
+                            android:textColor="@color/text_secondary" android:textSize="13sp" />
                     </LinearLayout>
-                    <TextView android:id="@+id/driver_rating"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp" android:textColor="@color/text_secondary" android:textSize="13sp" />
                     <TextView android:id="@+id/driver_car"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginTop="3dp" android:fontFamily="@font/jakarta_bold"
