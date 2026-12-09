@@ -1265,6 +1265,7 @@ def chat_and_live():
         check("after starting, the Start trip button is gone", find(dump(), id="btn_start_trip") is None)
         check("after starting, the driver gets End trip", read("btn_end_trip") == "Everyone arrived · End trip",
               str(read("btn_end_trip")))
+        shot("j-end-trip-button")
         tap(id="btn_end_trip", wait=2)
         check("End trip asks if everyone has arrived", has_text("End this trip?") and has_text("Has everyone arrived", contains=True))
         shot("j-end-trip-confirm")
