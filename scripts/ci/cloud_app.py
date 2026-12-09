@@ -130,6 +130,43 @@ def see_live_ride(rid, driver):
     time.sleep(2)
 
 
+def driver_shares_in_app(rid):
+    """The real path: the driver taps Share in the app, and the rider can read the spot from the database."""
+    step("7. The driver shares his location from the app")
+    rider, _ = login_rest(RIDER)
+    if not log_in(DRIVER):
+        return
+    for perm in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"):
+        sh(f"pm grant {uj.PKG} android.permission.{perm}")
+    uj.adb("emu", "geo", "fix", "101.1420", "4.3300")
+    uj.adb("logcat", "-c")
+    tap(id="tab_trips", wait=3)
+    tap(contains="Cloud live test", wait=5)
+    check("the driver opens the live ride", top() == ".RideDetailActivity")
+    check("the driver sees Share my live location", tap(id="btn_live", wait=2), str(get_text("btn_live")))
+    tap(id="popup_primary", wait=3)
+    spot = None
+    for i in range(12):
+        uj.adb("emu", "geo", "fix", f"{101.1420 + i * 0.0001:.4f}", "4.3300")
+        s, j = cc.call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
+        if s == 200 and j:
+            spot = j[0]
+            break
+        time.sleep(3)
+    log = uj.adb("logcat", "-d", timeout=60)
+    problems = [l for l in log.splitlines() if "Live " in l or "Supabase" in l and "failed" in l]
+    check("the spot the driver shares in the app reaches the rider online", spot is not None,
+          f"status: {get_text('live_status')} | " + " / ".join(problems[:5]))
+    uj.shot("cloud-live-driver")
+    tap(id="btn_live", wait=3)
+    time.sleep(3)
+    s, j = cc.call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
+    check("Stop sharing takes the spot off online", s == 200 and j == [], f"HTTP {s}: {j}")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    log_out()
+
+
 def journey():
     step("1. Sign up against Supabase")
     if not test_driver_ride() or not register("Cloud Rider", RIDER):
@@ -217,6 +254,8 @@ def journey():
     check("cancelling the request online works", had and gone)
     log_out()
     check("log out returns to the welcome screen", top() == ".LoginActivity")
+    if live:
+        driver_shares_in_app(live[0])
 
 
 def main():
