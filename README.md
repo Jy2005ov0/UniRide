@@ -140,8 +140,8 @@ that line opens the phone's Location settings. Sharing carries on by itself once
 
 When everyone has arrived, the driver taps *Everyone arrived · End trip* and confirms. Live location stops
 and is removed, and both sides see *Trip completed at* with the time; the ride moves to Past in My Trips,
-and it can no longer be booked or cancelled. On the rider's phone a *Trip completed* page opens by itself,
-with the trip, the driver and five stars to rate them, plus quick tags and a comment. You can skip it and
+and it can no longer be booked or cancelled. On the rider's phone a *Trip completed* page opens by itself
+(within a few seconds if the ride is open, or the next time they open it), with the trip, the driver and five stars to rate them, plus quick tags and a comment. You can skip it and
 rate later from the ride page.
 
 ### 7. After the ride
