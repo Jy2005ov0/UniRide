@@ -1192,7 +1192,7 @@ def chat_and_live():
         # With the phone's Location switch off, the driver is told, and tapping the line opens Location settings.
         api = int(sh("getprop ro.build.version.sdk").strip() or 0)
         set_loc = (lambda on: sh(f"cmd location set-location-enabled {'true' if on else 'false'}")) if api >= 28 \
-            else (lambda on: sh(f"settings put secure location_mode {3 if on else 0}"))
+            else (lambda on: [sh(f"settings put secure location_providers_allowed {'+' if on else '-'}{p}") for p in ("gps", "network")])
         try:
             set_loc(False)
             time.sleep(10)
@@ -1201,8 +1201,9 @@ def chat_and_live():
             tap(id="live_status", wait=3)
             check("tapping it opens the phone's Location settings", top() != ".RideDetailActivity" and
                   "ocation" in sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'"))
-            sh("input keyevent KEYCODE_BACK")
-            time.sleep(2)
+            if top() != ".RideDetailActivity":   # only leave the settings screen, never the ride page
+                sh("input keyevent KEYCODE_BACK")
+                time.sleep(2)
         finally:
             set_loc(True)
         time.sleep(10)
