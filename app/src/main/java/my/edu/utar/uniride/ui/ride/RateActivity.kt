@@ -55,7 +55,7 @@ class RateActivity : BaseActivity() {
             submit.isEnabled = on
             submit.alpha = if (on) 1f else 0.4f
         }
-        val form = Popup.bindRate(this, findViewById(R.id.rate_more).parent as View, db.myReview(ride.id, uid)) { enable(true) }
+        val form = Popup.bindRate(this, findViewById<View>(R.id.rate_more).parent as View, db.myReview(ride.id, uid)) { enable(true) }
         enable(form.stars() > 0)
         Fx.pressable(submit)
         submit.setOnClickListener {
