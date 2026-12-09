@@ -112,23 +112,25 @@ class LocationService : Service(), LocationListener {
             }
             if (!lm.isProviderEnabled(p)) continue
             any = true
+            // A fresh fix now, instead of waiting for the first update (GPS indoors can take minutes).
+            if (Build.VERSION.SDK_INT >= 30) runCatching {
+                lm.getCurrentLocation(p, null, mainExecutor) { loc -> if (loc != null) onLocationChanged(loc) }
+            }
+        }
+        // The last spot any app on the phone saw (Google Maps, the passive provider), so riders see the driver
+        // straight away. A spot from up to 10 minutes ago is close enough until a fresh one comes in.
+        for (p in providers + LocationManager.PASSIVE_PROVIDER) {
             val last = runCatching { lm.getLastKnownLocation(p) }.getOrNull()
             if (last != null && (best == null || last.time > best.time)) best = last
         }
         located = any
         ride?.let { getSystemService(NotificationManager::class.java)?.notify(NOTIFY_ID, notification(it, any)) }
-        // Show where the driver is straight away, if the phone knows it from the last minute.
-        best?.takeIf { System.currentTimeMillis() - it.time < 60_000L }?.let { onLocationChanged(it) }
+        best?.takeIf { System.currentTimeMillis() - it.time < 10 * 60_000L }?.let { send(it) }
     }
 
-    override fun onLocationChanged(location: Location) {
-        val r = ride ?: return
-        if (Live.shareOver(r)) { stopSharing(); return }
+    /** Saves a spot for the riders, at most every few seconds. */
+    private fun send(location: Location) {
         val now = System.currentTimeMillis()
-        // A GPS spot is within metres, a mobile-network one can be hundreds of metres off: while GPS is
-        // working, do not let a network spot make the car jump about on the riders' map.
-        if (location.provider == LocationManager.GPS_PROVIDER || location.provider == FUSED) lastGps = now
-        else if (now - lastGps < 15_000L) return
         if (now - lastSent < MIN_GAP_MS) return
         lastSent = now
         val id = rideId
@@ -141,6 +143,17 @@ class LocationService : Service(), LocationListener {
             if (ok) lastOk = System.currentTimeMillis()
             sendFailed = !ok
         }
+    }
+
+    override fun onLocationChanged(location: Location) {
+        val r = ride ?: return
+        if (Live.shareOver(r)) { stopSharing(); return }
+        val now = System.currentTimeMillis()
+        // A GPS spot is within metres, a mobile-network one can be hundreds of metres off: while GPS is
+        // working, do not let a network spot make the car jump about on the riders' map.
+        if (location.provider == LocationManager.GPS_PROVIDER || location.provider == FUSED) lastGps = now
+        else if (now - lastGps < 15_000L) return
+        send(location)
     }
 
     @Deprecated("Needed below Android 10")

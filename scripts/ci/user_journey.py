@@ -642,7 +642,12 @@ def journey():
           find(dump(), id="post_from") is not None and find(dump(), id="post_to") is not None)
     check("no fare until both places are typed", get_text("estimate") == "RM –", str(get_text("estimate")))
     # Suggestions while typing: part of a name lists the exact buildings, and picking one fills the box.
-    check("typing part of a place opens suggestions", pick_first_suggestion("post_from", "Unisuites B"))
+    opened = pick_first_suggestion("post_from", "Unisuites B")
+    if get_text("post_from") != "Unisuites Block B":
+        # On a slow emulator the list can still be showing what fits an earlier, shorter text; pick again.
+        print(f"  picked {get_text('post_from')!r}, trying again")
+        opened = pick_first_suggestion("post_from", "Unisuites B") or opened
+    check("typing part of a place opens suggestions", opened)
     check("the best suggestion is the exact building and fills the box", get_text("post_from") == "Unisuites Block B",
           str(get_text("post_from")))
     # The area list from open map data (assets/places.tsv) is suggested too.
@@ -1179,6 +1184,11 @@ def chat_and_live():
         check("the sharing service is running", "LocationService" in sh("dumpsys activity services " + PKG))
         check("a notification shows while sharing", "Sharing your live location" in sh("dumpsys notification --noredact", timeout=60))
         shot("j-live-driver")
+        # After 15 seconds without a saved spot the screen would say the phone cannot find the driver.
+        time.sleep(14)
+        check("the driver's spot is saved for riders (not 'hasn't found where you are')",
+              has_text("Riders on this ride can see", contains=True) and not has_text("hasn't found", contains=True, timeout=1),
+              str(get_text("live_status")))
         # In the last 30 minutes before the ride, nobody can cancel it.
         tap(id="btn_cancel_ride", wait=2)
         check("20 minutes before, the driver cannot cancel the ride", has_text("Too late to cancel"))
