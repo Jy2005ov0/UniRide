@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- UniRide palette: forest ink, emerald, lime highlight on cream -->
+    <!-- App icon (logo) -->
+    <color name="logo_green">#299345</color>
+    <color name="logo_lime">#97C93C</color>
     <color name="ink">#0F1F1A</color>
     <color name="ink_2">#1B302A</color>
     <color name="ink_3">#33493F</color>

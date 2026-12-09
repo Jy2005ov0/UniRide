@@ -1,17 +1,28 @@
+<!-- UniRide logo: a white car on green (#299345), lime (#97C93C) wheels and headlight.
+     Kept inside the 66dp safe zone of the 108dp adaptive icon, so no launcher shape cuts it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- car body -->
-    <path android:fillColor="#12A06E"
-        android:pathData="M30,60 L35,46 Q36,43 40,43 L68,43 Q72,43 73,46 L78,60 L80,60 Q82,60 82,62 L82,70 Q82,72 80,72 L28,72 Q26,72 26,70 L26,62 Q26,60 28,60 Z" />
-    <!-- windows -->
-    <path android:fillColor="#0F1F1A"
-        android:pathData="M39,47 L69,47 L73,58 L35,58 Z" />
-    <!-- wheels -->
-    <path android:fillColor="#D4F26A" android:pathData="M38,73 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
-    <path android:fillColor="#D4F26A" android:pathData="M70,73 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
-    <!-- location pin above -->
-    <path android:fillColor="#D4F26A"
-        android:pathData="M54,18 C48,18 44,22 44,27 C44,33 54,40 54,40 C54,40 64,33 64,27 C64,22 60,18 54,18 Z" />
-    <path android:fillColor="#0F1F1A" android:pathData="M54,24 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <group android:translateX="54" android:translateY="54">
+        <group android:scaleX="0.92" android:scaleY="0.92">
+            <group android:translateX="-55" android:translateY="-55.5">
+                <!-- body -->
+                <path android:fillColor="#FFFFFF"
+                    android:pathData="M24,64 L24,56 Q24,51 29,50 L37,48.5 L45,39.5 Q47.5,37 51,37 L66,37 Q70,37 72.5,40 L79,48.5 L83,49.5 Q86,50.5 86,54 L86,64 Q86,66 84,66 L26,66 Q24,66 24,64 Z" />
+                <!-- windows -->
+                <path android:fillColor="@color/logo_green"
+                    android:pathData="M41,48.5 L48,41 Q49.5,40 51.5,40 L57,40 L57,48.5 Z M60,48.5 L60,40 L65.5,40 Q68,40 69.5,42 L74.5,48.5 Z" />
+                <!-- headlight -->
+                <path android:fillColor="@color/logo_lime"
+                    android:pathData="M81.5,52 L83.5,52 A1.5,1.5 0 0 1 83.5,55 L81.5,55 A1.5,1.5 0 0 1 81.5,52 Z" />
+                <!-- wheels: a green gap round each, lime tyre, white hub -->
+                <path android:fillColor="@color/logo_green" android:pathData="M38,66 m-8.4,0 a8.4,8.4 0 1,0 16.8,0 a8.4,8.4 0 1,0 -16.8,0" />
+                <path android:fillColor="@color/logo_lime" android:pathData="M38,66 m-6.2,0 a6.2,6.2 0 1,0 12.4,0 a6.2,6.2 0 1,0 -12.4,0" />
+                <path android:fillColor="#FFFFFF" android:pathData="M38,66 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
+                <path android:fillColor="@color/logo_green" android:pathData="M72,66 m-8.4,0 a8.4,8.4 0 1,0 16.8,0 a8.4,8.4 0 1,0 -16.8,0" />
+                <path android:fillColor="@color/logo_lime" android:pathData="M72,66 m-6.2,0 a6.2,6.2 0 1,0 12.4,0 a6.2,6.2 0 1,0 -12.4,0" />
+                <path android:fillColor="#FFFFFF" android:pathData="M72,66 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
+            </group>
+        </group>
+    </group>
 </vector>
