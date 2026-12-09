@@ -191,8 +191,8 @@ class RideDetailActivity : BaseActivity() {
             Rules.rm(ride.rateCents), getColor(R.color.lime))
         val mine = ride.driverId == uid
         val blocked = !mine && db.isBlocked(uid, ride.driverId)
-        // Once the ride has left it can no longer be booked or cancelled.
-        val left = ride.departMs <= System.currentTimeMillis()
+        // Once the ride has left, or the driver has started or ended the trip, it can no longer be booked or cancelled.
+        val left = ride.departMs <= System.currentTimeMillis() || ride.started || ride.ended
         val cancelled = ride.cancelled
         btnBook.visibility = if (mine || left || cancelled || (blocked && !booked)) View.GONE else View.VISIBLE
         findViewById<View>(R.id.btn_rate).visibility = if (booked && !cancelled) View.VISIBLE else View.GONE
