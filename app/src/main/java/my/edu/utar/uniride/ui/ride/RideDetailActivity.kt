@@ -877,6 +877,10 @@ class RideDetailActivity : BaseActivity() {
         super.onResume()
         if (::ride.isInitialized) refreshRide()
         if (::map.isInitialized) map.onResume()
+        if (RateActivity.justRated) {
+            RateActivity.justRated = false
+            Popup.banner(this, R.string.rated_ok)
+        }
     }
 
     override fun onPause() {

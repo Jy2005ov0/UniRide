@@ -63,9 +63,8 @@ class RateActivity : BaseActivity() {
             Store.rate(this, ride.id, uid, ride.driverId, form.stars(), form.tags(), form.comment()) { ok ->
                 if (isFinishing || isDestroyed) return@rate
                 if (ok) {
-                    Popup.banner(this, R.string.rated_ok)
-                    setResult(RESULT_OK)
-                    submit.postDelayed({ if (!isFinishing) finish() }, 900)
+                    justRated = true   // the ride page says thanks once it is back on screen
+                    finish()
                 } else {
                     enable(true)
                     Popup.banner(this, R.string.err_cloud)
@@ -79,6 +78,9 @@ class RateActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_RIDE = "ride_id"
+
+        /** Set when a rating was just sent; the ride page shows "Thanks for rating" and clears it. */
+        var justRated = false
 
         fun open(ctx: Context, rideId: Long) {
             ctx.startActivity(Intent(ctx, RateActivity::class.java).putExtra(EXTRA_RIDE, rideId))
