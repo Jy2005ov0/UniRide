@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Accounts, rides, bookings, requests, ratings and privacy rules
         run: python3 -u scripts/ci/cloud_check.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # lists earlier runs, to delete test accounts a stopped run left
       - name: Routing servers answer (road distance on the map)
         run: |
           for u in https://router.project-osrm.org https://routing.openstreetmap.de/routed-car; do

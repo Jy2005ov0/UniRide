@@ -67,8 +67,33 @@ def sign_up(who, name):
     return j["access_token"], j["user"]["id"], email
 
 
+def clear_leftovers():
+    """A run that was stopped half-way could not delete its test accounts: delete those of the last runs."""
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not token or not repo:
+        return
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/cloud-check.yml/runs?per_page=15")
+    req.add_header("Authorization", "Bearer " + token)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            runs = [str(x["id"]) for x in json.loads(r.read())["workflow_runs"]]
+    except Exception as e:
+        print("  could not list earlier runs:", e)
+        return
+    for run in runs:
+        if run == os.environ.get("GITHUB_RUN_ID"):
+            continue
+        for email in [f"cloudtest-{run}-{w}@1utar.my" for w in ("rider", "driver", "other")] + \
+                     [f"cloudapp-{run}-{w}@1utar.my" for w in ("rider", "driver")]:
+            s, j = call("POST", "/auth/v1/token?grant_type=password", {"email": email, "password": "secret123"})
+            if s == 200:
+                s, j = call("POST", "/rest/v1/rpc/delete_my_account", {}, j["access_token"])
+                print(f"  deleted a test account left by a stopped run: {email} (HTTP {s})")
+
+
 def main():
     print("Supabase project:", URL)
+    clear_leftovers()
 
     # ---- guest
     s, rides = call("GET", "/rest/v1/rides?select=*")
