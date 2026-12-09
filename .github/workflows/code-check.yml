@@ -18,7 +18,7 @@ jobs:
           java-version: '17'
           cache: gradle  # keeps the downloads between runs, so a slow download site matters less
       - name: Android Lint
-        run: ./gradlew --no-daemon lintDebug || (sleep 30 && ./gradlew --no-daemon lintDebug)
+        run: for i in 1 2 3; do ./gradlew --no-daemon lintDebug && break; [ $i = 3 ] && exit 1; sleep 60; done  # retry if a download fails
         continue-on-error: true
       - name: Print the lint report
         if: always()
@@ -57,14 +57,14 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build the new APK
         run: |
-          ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl= || (sleep 30 && ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl=)
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl= && break; [ $i = 3 ] && exit 1; sleep 60; done
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/new.apk
       - name: Build an old APK (database version 1)
         run: |
           # The last commit with database version 1, found by its message so a rewritten history still works.
           OLD=$(git log --format=%H --grep="README: the growing carpool tree" | tail -1)
           git worktree add /tmp/old "$OLD"
-          cd /tmp/old && (./gradlew --no-daemon assembleDebug || (sleep 30 && ./gradlew --no-daemon assembleDebug))
+          cd /tmp/old && for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && break; [ $i = 3 ] && exit 1; sleep 60; done
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/old.apk
       - name: Install old, then update to new
         uses: reactivecircus/android-emulator-runner@v2.33.0
