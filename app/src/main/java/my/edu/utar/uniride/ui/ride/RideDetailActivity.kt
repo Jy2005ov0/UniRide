@@ -141,8 +141,9 @@ class RideDetailActivity : BaseActivity() {
             visibility = View.VISIBLE
         }
 
-        for (id in listOf(R.id.btn_chat, R.id.btn_live, R.id.btn_start_trip)) Fx.pressable(findViewById(id))
+        for (id in listOf(R.id.btn_chat, R.id.btn_live, R.id.btn_start_trip, R.id.btn_end_trip)) Fx.pressable(findViewById(id))
         findViewById<Button>(R.id.btn_start_trip).setOnClickListener { startTrip() }
+        findViewById<Button>(R.id.btn_end_trip).setOnClickListener { endTrip() }
         findViewById<Button>(R.id.btn_chat).setOnClickListener {
             startActivity(Intent(this, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_RIDE, ride.id))
         }
@@ -203,7 +204,7 @@ class RideDetailActivity : BaseActivity() {
         // SOS for the people on this trip: riders who booked it and the driver.
         val account = !Session.isGuest(this)
         // It stays during the trip (up to 12 hours after it leaves).
-        val onTrip = System.currentTimeMillis() < ride.departMs + 12 * 3_600_000L && !cancelled
+        val onTrip = System.currentTimeMillis() < ride.departMs + 12 * 3_600_000L && !cancelled && !ride.ended
         findViewById<View>(R.id.btn_sos).visibility = if (account && (booked || mine) && onTrip) View.VISIBLE else View.GONE
         findViewById<View>(R.id.btn_cancel_ride).visibility = if (account && mine && !left && !cancelled) View.VISIBLE else View.GONE
         // The ride's chat: the driver and the riders who booked.
@@ -212,7 +213,17 @@ class RideDetailActivity : BaseActivity() {
         findViewById<View>(R.id.btn_chat).visibility =
             if (account && (booked || (mine && riders > 0))) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btn_chat).setText(if (mine) R.string.chat_open_driver else R.string.chat_open)
-        refreshLive(account && mine && !cancelled, account && booked && !cancelled)
+        val ended = ride.ended
+        refreshLive(account && mine && !cancelled && !ended, account && booked && !cancelled && !ended)
+        // Once the driver has ended the trip, both sides see it is completed.
+        val done = findViewById<TextView>(R.id.trip_done_note)
+        if (ended && (mine || booked)) show(done,
+            if (mine) getString(R.string.trip_done_driver, timeText(ride.endedMs))
+            else getString(R.string.trip_done_rider, timeText(ride.endedMs), ride.driverName))
+        else done.visibility = View.GONE
+        findViewById<View>(R.id.btn_end_trip).visibility =
+            if (account && mine && !cancelled && ride.started && !ended) View.VISIBLE else View.GONE
+        if (ended && booked) askToRate()
         // The driver confirms once that everyone is in the car; then both sides' maps show the whole route.
         findViewById<View>(R.id.btn_start_trip).visibility =
             if (account && mine && !cancelled && !ride.started && riders > 0 && Live.shareOpen(ride)) View.VISIBLE else View.GONE
@@ -319,12 +330,20 @@ class RideDetailActivity : BaseActivity() {
             if (first) { if (pickupPhase()) zoomToRoute() else map.controller.animateTo(at) }
             map.invalidate()
         }
-        // Riders find out that the driver has started the trip, and their map switches to the whole route.
-        if (!ride.started && ride.driverId != uid) Live.started(this, ride.id) { ms ->
-            if (isFinishing || isDestroyed || ms == null || ms <= 0L || ride.started) return@started
-            ride = ride.copy(startedMs = ms)
-            applyPhase()
-            Popup.banner(this, getString(R.string.trip_on_way, ride.dest))
+        // Riders find out that the driver has started the trip (their map switches to the whole route), and
+        // later that the driver ended it (the ride shows as completed and they are asked to rate the driver).
+        if (!ride.ended && ride.driverId != uid) Live.tripTimes(this, ride.id) { t ->
+            if (isFinishing || isDestroyed || t == null) return@tripTimes
+            val (startMs, endMs) = t
+            if (startMs > 0L && !ride.started) {
+                ride = ride.copy(startedMs = startMs)
+                applyPhase()
+                if (endMs <= 0L) Popup.banner(this, getString(R.string.trip_on_way, ride.dest))
+            }
+            if (endMs > 0L && !ride.ended) {
+                db.markEnded(ride.id, startMs, endMs)
+                refreshRide()
+            }
         }
     }
 
@@ -346,6 +365,54 @@ class RideDetailActivity : BaseActivity() {
         if (force || before != shownPhase) { shownPhase = before; zoomToRoute() }
     }
     private var shownPhase: Boolean? = null
+
+    /** The driver confirms that everyone has arrived; the ride is then completed and live location stops. */
+    private fun endTrip() {
+        Popup.show(
+            this, icon = R.drawable.ic_flag,
+            title = getString(R.string.end_trip_title),
+            message = getString(R.string.end_trip_message, ride.dest),
+            primary = R.string.end_trip_yes,
+            onPrimary = {
+                val button = findViewById<View>(R.id.btn_end_trip)
+                button.isEnabled = false
+                Store.endTrip(this, ride.id, uid) done@{ code ->
+                    if (isFinishing || isDestroyed) return@done
+                    button.isEnabled = true
+                    when (code) {
+                        0 -> {
+                            if (LocationService.sharing == ride.id) LocationService.stop(this)
+                            refreshRide()
+                            Popup.banner(this, R.string.trip_ended)
+                        }
+                        1 -> refreshRide()
+                        2 -> showError(R.string.err_end_setup)
+                        else -> showError(R.string.err_cloud)
+                    }
+                }
+            },
+            secondary = R.string.not_yet
+        )
+    }
+
+    /** "11:04 am", in the phone's own 12- or 24-hour style. */
+    private fun timeText(ms: Long): String = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(ms))
+
+    /** Once a trip is completed, a passenger who has not rated the driver is asked once. */
+    private fun askToRate() {
+        if (db.myReview(ride.id, uid) != null) return
+        val prefs = getSharedPreferences("rate_asked", MODE_PRIVATE)
+        val key = "ride_${ride.id}"
+        if (prefs.getBoolean(key, false)) return
+        prefs.edit().putBoolean(key, true).apply()
+        Popup.show(
+            this, icon = R.drawable.ic_star,
+            title = getString(R.string.arrived_title),
+            message = getString(R.string.arrived_message, ride.driverName),
+            primary = R.string.rate_now, onPrimary = { rateDriver() },
+            secondary = R.string.not_now
+        )
+    }
 
     private fun startTrip() {
         Popup.show(

@@ -18,8 +18,10 @@ data class Ride(
     val pickup: Place? = null,   // exact spots chosen on the map, when the driver set them
     val dropoff: Place? = null,
     val cancelReason: String? = null,   // set when the driver cancelled the ride (a key of Rules.CANCEL_REASONS)
-    val startedMs: Long = 0L   // when the driver confirmed the passengers were in the car, or 0
+    val startedMs: Long = 0L,   // when the driver confirmed the passengers were in the car, or 0
+    val endedMs: Long = 0L   // when the driver ended the trip (everyone arrived), or 0
 ) {
     val cancelled get() = cancelReason != null
     val started get() = startedMs > 0
+    val ended get() = endedMs > 0
 }

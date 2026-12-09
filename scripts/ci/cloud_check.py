@@ -460,6 +460,22 @@ def chat_and_location(rider, rider_id, driver, driver_id, rid, other, riders_rid
         s, ok = call("POST", "/rest/v1/rpc/start_trip", {"p_ride": other["id"]}, driver)
         check("a trip days away cannot be started yet", s == 200 and ok is False, f"HTTP {s}: {ok}")
 
+        # End trip: only the driver, only a started trip, once; it takes the driver's live location off.
+        s, ok = call("POST", "/rest/v1/rpc/end_trip", {"p_ride": other["id"]}, driver)
+        if not check("a trip that has not started cannot be ended", s == 200 and ok is False, f"HTTP {s}: {ok}"):
+            print("      -> run supabase/add_end_trip.sql in the Supabase SQL Editor")
+        call("POST", "/rest/v1/ride_locations?on_conflict=ride_id", loc, driver, "resolution=merge-duplicates")
+        s, ok = call("POST", "/rest/v1/rpc/end_trip", {"p_ride": rid}, rider)
+        check("a passenger cannot end the driver's trip", s == 200 and ok is False, f"HTTP {s}: {ok}")
+        s, ok = call("POST", "/rest/v1/rpc/end_trip", {"p_ride": rid}, driver)
+        check("the driver ends the trip once everyone has arrived", s == 200 and ok is True, f"HTTP {s}: {ok}")
+        s, ok = call("POST", "/rest/v1/rpc/end_trip", {"p_ride": rid}, driver)
+        check("a trip cannot be ended twice", s == 200 and ok is False, f"HTTP {s}: {ok}")
+        s, j = call("GET", f"/rest/v1/rides?select=ended_ms&id=eq.{rid}", token=rider)
+        check("the passenger sees that the trip is completed", s == 200 and j and j[0].get("ended_ms"), f"HTTP {s}: {j}")
+        s, j = call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
+        check("ending the trip takes the driver's live location off", s == 200 and j == [], f"HTTP {s}: {j}")
+
 
 def finish():
     clean_up()

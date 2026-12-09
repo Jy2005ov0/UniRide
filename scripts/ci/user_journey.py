@@ -1263,6 +1263,13 @@ def chat_and_live():
         check("Start trip asks if everyone is in the car", has_text("Is everyone in the car?"))
         tap(id="popup_primary", wait=3)
         check("after starting, the Start trip button is gone", find(dump(), id="btn_start_trip") is None)
+        check("after starting, the driver gets End trip", read("btn_end_trip") == "Everyone arrived · End trip",
+              str(read("btn_end_trip")))
+        tap(id="btn_end_trip", wait=2)
+        check("End trip asks if everyone has arrived", has_text("End this trip?") and has_text("Has everyone arrived", contains=True))
+        shot("j-end-trip-confirm")
+        tap(id="popup_secondary", wait=1.5)   # Not yet: the trip goes on
+        check("Not yet keeps the trip going", read("btn_end_trip") is not None and not has_text("Trip completed", contains=True, timeout=1))
         tap(id="btn_live", wait=3)
         check("Stop sharing stops it", read("btn_live") == "Share my live location", str(read("btn_live")))
         time.sleep(2)

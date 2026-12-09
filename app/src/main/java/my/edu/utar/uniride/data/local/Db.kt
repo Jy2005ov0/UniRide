@@ -28,7 +28,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-private const val DB_VERSION = 10
+private const val DB_VERSION = 11
 
 /** Local storage: users, rides, bookings, ratings, reports and blocks in SQLite. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", null, DB_VERSION) {
@@ -138,6 +138,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             // Version 10: when the driver confirmed that the passengers were picked up (Start trip).
             db.execSQL("ALTER TABLE rides ADD COLUMN started_ms INTEGER NOT NULL DEFAULT 0")
         }
+        if (o < 11) {
+            // Version 11: when the driver ended the trip (End trip), so the ride shows as completed.
+            db.execSQL("ALTER TABLE rides ADD COLUMN ended_ms INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     /** The place stored in columns [at] and [at]+1, or null when the ride has no map spot. */
@@ -234,13 +238,14 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         pickup = spot(c, c.getString(3), 13),
         dropoff = spot(c, c.getString(4), 15),
         cancelReason = if (c.isNull(17)) null else c.getString(17),
-        startedMs = c.getLong(18)
+        startedMs = c.getLong(18),
+        endedMs = c.getLong(19)
     )
 
     private val rideCols =
         "r.id, r.driver_id, u.name, r.origin, r.dest, r.depart_ms, r.seats_total, r.seats_left, r.km, r.rate_cents, r.type, " +
             "(SELECT AVG(stars) FROM ratings WHERE driver_id = r.driver_id), r.women_only, r.o_lat, r.o_lon, r.d_lat, r.d_lon, " +
-            "r.cancel_reason, r.started_ms"
+            "r.cancel_reason, r.started_ms, r.ended_ms"
 
     fun postRide(
         driverId: Long, origin: String, dest: String, departMs: Long, seats: Int, km: Double,
@@ -390,6 +395,24 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
             "id = ? AND driver_id = ? AND cancel_reason IS NULL AND started_ms = 0 AND depart_ms <= ? AND depart_ms > ?",
             arrayOf(rideId.toString(), driverId.toString(), (now + Live.SHARE_FROM_MS).toString(),
                 (now - Live.SHARE_UNTIL_MS).toString())) == 1
+    }
+
+    /** Saves that a ride's trip started and ended, as a passenger's phone hears it from the online database. */
+    fun markEnded(rideId: Long, startedMs: Long, endedMs: Long) {
+        writableDatabase.update("rides", ContentValues().apply {
+            if (startedMs > 0L) put("started_ms", startedMs)
+            put("ended_ms", endedMs)
+        }, "id = ?", arrayOf(rideId.toString()))
+    }
+
+    /** The driver ends a trip they started (everyone arrived). False when not possible. */
+    fun endTrip(rideId: Long, driverId: Long): Boolean {
+        val now = System.currentTimeMillis()
+        val ok = writableDatabase.update("rides", ContentValues().apply { put("ended_ms", now) },
+            "id = ? AND driver_id = ? AND cancel_reason IS NULL AND started_ms > 0 AND ended_ms = 0",
+            arrayOf(rideId.toString(), driverId.toString())) == 1
+        if (ok) clearLocation(rideId)
+        return ok
     }
 
     fun myBookings(userId: Long): List<Ride> {
@@ -968,6 +991,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         if (j.has("cancel_reason") && !j.isNull("cancel_reason")) put("cancel_reason", j.getString("cancel_reason"))
         if (j.has("cancelled_ms") && !j.isNull("cancelled_ms")) put("cancelled_ms", j.getLong("cancelled_ms"))
         if (j.has("started_ms") && !j.isNull("started_ms")) put("started_ms", j.getLong("started_ms"))
+        if (j.has("ended_ms") && !j.isNull("ended_ms")) put("ended_ms", j.getLong("ended_ms"))
     }
 
     fun applyCloud(snap: CloudSnapshot) {

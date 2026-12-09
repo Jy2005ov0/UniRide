@@ -257,10 +257,21 @@ object Cloud {
     fun startTrip(ctx: Context, rideId: Long): Boolean =
         call("POST", "/rest/v1/rpc/start_trip", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toBoolean()
 
-    /** When the ride's trip started, 0 if not yet. */
-    fun startedMs(ctx: Context, rideId: Long): Long =
-        list(call("GET", "/rest/v1/rides?select=started_ms&id=eq.$rideId", token = mustToken(ctx))).firstOrNull()
-            ?.let { if (it.isNull("started_ms")) 0L else it.getLong("started_ms") } ?: 0L
+    /** The driver ends the trip once everyone has arrived (supabase/add_end_trip.sql). */
+    fun endTrip(ctx: Context, rideId: Long): Boolean =
+        call("POST", "/rest/v1/rpc/end_trip", JSONObject().put("p_ride", rideId), mustToken(ctx)).trim().toBoolean()
+
+    /** When the ride's trip started and ended, 0 if not yet. Before add_end_trip.sql only the start is known. */
+    fun tripTimes(ctx: Context, rideId: Long): Pair<Long, Long> {
+        val row = try {
+            list(call("GET", "/rest/v1/rides?select=started_ms,ended_ms&id=eq.$rideId", token = mustToken(ctx))).firstOrNull()
+        } catch (e: Failure) {
+            if (!e.says("ended_ms")) throw e
+            list(call("GET", "/rest/v1/rides?select=started_ms&id=eq.$rideId", token = mustToken(ctx))).firstOrNull()
+        } ?: return 0L to 0L
+        fun ms(col: String) = if (!row.has(col) || row.isNull(col)) 0L else row.getLong(col)
+        return ms("started_ms") to ms("ended_ms")
+    }
 
     // ---------- push messages (supabase/add_push.sql and supabase/functions/notify-change) ----------
 

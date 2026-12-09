@@ -546,4 +546,17 @@
     <string name="rules_share">出发前 30 分钟起，请分享实时位置（并打开定位），让乘客找到你。</string>
     <string name="rules_start">所有人上车后，点“开始行程”。</string>
     <string name="rules_sos">遇到紧急情况，请在行程页面点 SOS。</string>
+    <!-- End trip: the driver confirms everyone arrived; the ride is completed -->
+    <string name="end_trip">所有人已到达 · 结束行程</string>
+    <string name="end_trip_title">结束这次行程？</string>
+    <string name="end_trip_message">所有人都已到达 %1$s 了吗？行程将显示为已完成，你的实时位置会停止分享，乘客会被邀请评价这次行程。</string>
+    <string name="end_trip_yes">是的，结束行程</string>
+    <string name="not_yet">还没有</string>
+    <string name="trip_ended">行程已完成</string>
+    <string name="trip_done_driver">行程已于 %1$s 完成。感谢你的驾驶！</string>
+    <string name="trip_done_rider">行程已于 %1$s 完成。感谢搭乘 %2$s 的车！</string>
+    <string name="arrived_title">你已到达！</string>
+    <string name="arrived_message">这次和 %1$s 的行程怎么样？你的评价能帮助其他同学选择司机。</string>
+    <string name="rate_now">评价司机</string>
+    <string name="err_end_setup">在线数据库还未开启结束行程功能。</string>
 </resources>

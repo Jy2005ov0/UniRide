@@ -88,11 +88,14 @@ object Live {
         safely("stop", Unit) { Cloud.stopSharing(ctx, rideId) }
     }
 
-    /** When the trip started (the driver confirmed the passengers were picked up), 0 if not yet, null if unknown. */
-    fun started(ctx: Context, rideId: Long, done: (Long?) -> Unit) {
+    /**
+     * When the trip started (the driver confirmed the passengers were picked up) and ended (everyone arrived),
+     * each 0 if not yet; null if unknown.
+     */
+    fun tripTimes(ctx: Context, rideId: Long, done: (Pair<Long, Long>?) -> Unit) {
         val app = ctx.applicationContext
-        if (!Cloud.enabled) { done(Db(app).getRide(rideId)?.startedMs ?: 0L); return }
-        bg({ safely<Long?>("started", null) { Cloud.startedMs(app, rideId) } }, done)
+        if (!Cloud.enabled) { done(Db(app).getRide(rideId)?.let { it.startedMs to it.endedMs } ?: (0L to 0L)); return }
+        bg({ safely<Pair<Long, Long>?>("trip", null) { Cloud.tripTimes(app, rideId) } }, done)
     }
 
     /** The driver's last spot, or null when they are not sharing (or it could not be loaded). */

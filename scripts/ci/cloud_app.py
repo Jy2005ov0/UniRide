@@ -158,10 +158,41 @@ def driver_shares_in_app(rid):
     check("the spot the driver shares in the app reaches the rider online", spot is not None,
           f"status: {get_text('live_status')} | " + " / ".join(problems[:5]))
     uj.shot("cloud-live-driver")
-    tap(id="btn_live", wait=3)
-    time.sleep(3)
+    # Everyone is in the car: Start trip. Then at the campus: End trip.
+    check("the driver can start the trip", tap(id="btn_start_trip", wait=2))
+    tap(id="popup_primary", wait=4)
+    check("after starting, the driver gets End trip", uj.read("btn_end_trip") is not None, str(get_text("error")))
+    tap(id="btn_end_trip", wait=2)
+    check("End trip asks the driver to confirm everyone has arrived", has_text("End this trip?"))
+    uj.shot("cloud-end-trip-confirm")
+    tap(id="popup_primary", wait=4)
+    check("the ride shows Trip completed for the driver", has_text("Trip completed at", contains=True, timeout=12),
+          str(get_text("trip_done_note")) + " " + str(get_text("error")))
+    uj.shot("cloud-trip-completed-driver")
+    nodes = dump()
+    check("after the trip, no End trip, live location or SOS button",
+          all(find(nodes, id=i) is None for i in ("btn_end_trip", "btn_live", "btn_sos")))
+    s, j = cc.call("GET", f"/rest/v1/rides?select=ended_ms&id=eq.{rid}", token=rider)
+    check("the trip is completed online", s == 200 and j and j[0].get("ended_ms"), f"HTTP {s}: {j}")
     s, j = cc.call("GET", f"/rest/v1/ride_locations?select=*&ride_id=eq.{rid}", token=rider)
-    check("Stop sharing takes the spot off online", s == 200 and j == [], f"HTTP {s}: {j}")
+    check("ending the trip takes the live location off online", s == 200 and j == [], f"HTTP {s}: {j}")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(2)
+    log_out()
+
+    step("8. The rider sees the completed trip and is asked to rate the driver")
+    if not log_in(RIDER):
+        return
+    tap(id="tab_trips", wait=4)
+    tap(id="seg_past", wait=2)
+    check("the completed trip is under Past", has_text("Cloud live test", contains=True, timeout=10))
+    tap(contains="Cloud live test", wait=5)
+    check("the rider is asked to rate the driver", has_text("You've arrived!", timeout=10))
+    uj.shot("cloud-arrived-rate")
+    tap(id="popup_secondary", wait=2)   # Not now
+    check("the ride shows Trip completed for the rider", has_text("Trip completed at", contains=True, timeout=8),
+          str(get_text("trip_done_note")))
+    uj.shot("cloud-trip-completed-rider")
     sh("input keyevent KEYCODE_BACK")
     time.sleep(2)
     log_out()

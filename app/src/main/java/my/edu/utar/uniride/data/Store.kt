@@ -207,6 +207,28 @@ object Store {
      * The driver confirms the passengers are in the car. 0 started, 1 not possible (not the time, cancelled or
      * already started), 2 the online database has no start_trip yet (add_start_trip.sql), or [OFFLINE].
      */
+    /**
+     * The driver ends the trip once everyone has arrived. 0 ended, 1 not possible (not started, cancelled or
+     * already ended), 2 the online database has no end_trip yet (add_end_trip.sql), or [OFFLINE].
+     */
+    fun endTrip(ctx: Context, rideId: Long, uid: Long, done: (Int) -> Unit) {
+        if (!Cloud.enabled) { done(if (Db(ctx).endTrip(rideId, uid)) 0 else 1); return }
+        val app = ctx.applicationContext
+        bg({
+            var code = OFFLINE
+            try {
+                code = if (Cloud.endTrip(app, rideId)) 0 else 1
+            } catch (e: Cloud.Failure) {
+                Log.w("UniRide", "Supabase end trip failed", e)
+                if (e.says("end_trip")) code = 2
+            } catch (e: Exception) {
+                Log.w("UniRide", "Supabase end trip failed", e)
+            }
+            if (code != OFFLINE) attempt("sync") { pull(app) }
+            code
+        }, done)
+    }
+
     fun startTrip(ctx: Context, rideId: Long, uid: Long, done: (Int) -> Unit) {
         if (!Cloud.enabled) { done(if (Db(ctx).startTrip(rideId, uid)) 0 else 1); return }
         val app = ctx.applicationContext

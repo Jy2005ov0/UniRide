@@ -566,4 +566,17 @@
     <string name="rules_share">From 30 minutes before, share your live location (with Location on) so your passengers can find you.</string>
     <string name="rules_start">Once everyone is in the car, tap Passengers picked up · Start trip.</string>
     <string name="rules_sos">In an emergency, tap SOS on the ride page.</string>
+    <!-- End trip: the driver confirms everyone arrived; the ride is completed -->
+    <string name="end_trip">Everyone arrived · End trip</string>
+    <string name="end_trip_title">End this trip?</string>
+    <string name="end_trip_message">Has everyone arrived at %1$s? The ride will show as completed, your live location stops, and your passengers are asked to rate the trip.</string>
+    <string name="end_trip_yes">Yes, end the trip</string>
+    <string name="not_yet">Not yet</string>
+    <string name="trip_ended">Trip completed</string>
+    <string name="trip_done_driver">Trip completed at %1$s. Thanks for driving!</string>
+    <string name="trip_done_rider">Trip completed at %1$s. Thanks for riding with %2$s!</string>
+    <string name="arrived_title">You\'ve arrived!</string>
+    <string name="arrived_message">How was your ride with %1$s? Your rating helps other students choose a driver.</string>
+    <string name="rate_now">Rate the driver</string>
+    <string name="err_end_setup">Ending trips is not switched on in the online database yet.</string>
 </resources>

@@ -74,8 +74,9 @@ class TripsFragment : Fragment(), Refreshable {
         val posts = db.myPosts(uid)
         val now = System.currentTimeMillis()
         val all = db.myBookings(uid) + posts
-        val upcoming = all.filter { it.departMs > now }.sortedBy { it.departMs }
-        val past = all.filter { it.departMs <= now }.sortedByDescending { it.departMs }
+        // A completed trip (the driver ended it) is past, even if it ended before its departure time.
+        val upcoming = all.filter { it.departMs > now && !it.ended }.sortedBy { it.departMs }
+        val past = all.filter { it.departMs <= now || it.ended }.sortedByDescending { it.departMs }
 
         segUp.text = getString(R.string.upcoming_n, upcoming.size)
         segPast.text = getString(R.string.past_n, past.size)

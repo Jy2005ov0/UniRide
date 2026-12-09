@@ -24,7 +24,7 @@ union all
 select 'function', p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public'
-   and p.proname not in ('handle_new_user', 'now_ms', 'book_seat', 'cancel_booking', 'cancel_ride', 'start_trip',
+   and p.proname not in ('handle_new_user', 'now_ms', 'book_seat', 'cancel_booking', 'cancel_ride', 'start_trip', 'end_trip',
                          'accept_request', 'delete_my_account', 'on_ride', 'can_share', 'stamp_now', 'add_place',
                          'save_push_token', 'drop_push_token')
 union all

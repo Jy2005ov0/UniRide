@@ -546,4 +546,17 @@
     <string name="rules_share">Dari 30 minit sebelum, kongsi lokasi langsung anda (dengan Lokasi dihidupkan) supaya penumpang dapat mencari anda.</string>
     <string name="rules_start">Ketik Mula perjalanan apabila semua orang sudah dalam kereta.</string>
     <string name="rules_sos">Dalam kecemasan, ketik SOS pada halaman perjalanan.</string>
+    <!-- End trip: the driver confirms everyone arrived; the ride is completed -->
+    <string name="end_trip">Semua sudah sampai · Tamat perjalanan</string>
+    <string name="end_trip_title">Tamatkan perjalanan ini?</string>
+    <string name="end_trip_message">Adakah semua orang sudah sampai di %1$s? Perjalanan akan ditanda selesai, lokasi langsung anda berhenti, dan penumpang diminta menilai perjalanan.</string>
+    <string name="end_trip_yes">Ya, tamatkan perjalanan</string>
+    <string name="not_yet">Belum lagi</string>
+    <string name="trip_ended">Perjalanan selesai</string>
+    <string name="trip_done_driver">Perjalanan selesai pada %1$s. Terima kasih kerana memandu!</string>
+    <string name="trip_done_rider">Perjalanan selesai pada %1$s. Terima kasih kerana menumpang %2$s!</string>
+    <string name="arrived_title">Anda sudah sampai!</string>
+    <string name="arrived_message">Bagaimana perjalanan anda dengan %1$s? Penilaian anda membantu pelajar lain memilih pemandu.</string>
+    <string name="rate_now">Nilai pemandu</string>
+    <string name="err_end_setup">Menamatkan perjalanan belum dihidupkan dalam pangkalan data dalam talian.</string>
 </resources>

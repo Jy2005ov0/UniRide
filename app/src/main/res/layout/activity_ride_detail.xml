@@ -175,6 +175,15 @@
                 android:fontFamily="@font/jakarta_bold" android:padding="12dp"
                 android:textColor="@color/rose" android:textSize="14sp" android:visibility="gone" />
 
+            <!-- Shown once the driver has ended the trip: the ride is completed. -->
+            <TextView android:id="@+id/trip_done_note"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:background="@drawable/bg_tag_mint"
+                android:drawableStart="@drawable/ic_check" android:drawablePadding="10dp"
+                android:drawableTint="@color/emerald_dark" android:gravity="center_vertical"
+                android:fontFamily="@font/jakarta_bold" android:padding="12dp"
+                android:textColor="@color/emerald_dark" android:textSize="14sp" android:visibility="gone" />
+
             <TextView android:id="@+id/error"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:textColor="@color/danger" android:textSize="13sp"
@@ -195,6 +204,11 @@
                 android:drawableStart="@drawable/ic_check" android:drawableTint="#FFFFFF"
                 android:paddingStart="20dp" android:paddingEnd="20dp"
                 android:text="@string/start_trip" android:visibility="gone" />
+            <!-- After Start trip: the driver confirms everyone has arrived, and the ride is completed. -->
+            <Button android:id="@+id/btn_end_trip" style="@style/BtnPrimary" android:layout_marginTop="10dp"
+                android:drawableStart="@drawable/ic_flag" android:drawableTint="#FFFFFF"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:text="@string/end_trip" android:visibility="gone" />
             <TextView android:id="@+id/live_status"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_location"
