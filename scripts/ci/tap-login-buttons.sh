@@ -8,6 +8,8 @@ PKG=my.edu.utar.uniride
 FAILS=0
 
 adb install -r "$APK" >/dev/null
+# The app asks to show notifications after logging in (Android 13+); allow it so the pop-up does not cover the app.
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 # Keep the on-screen keyboard from covering the buttons while typing.
 adb shell settings put secure show_ime_with_hard_keyboard 0
 # Switch off the on-screen keyboards so they never cover buttons; "input text" still types.
@@ -75,6 +77,7 @@ type_into() {  # tap the field showing hint/text $1 and type $2
 
 fresh_start() {
   adb shell pm clear $PKG >/dev/null
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
   adb logcat -c
   # A cold emulator can take a while to bring the app up: wait for the login screen.
   local i
