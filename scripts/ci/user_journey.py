@@ -96,8 +96,39 @@ def tap_xy(x, y):
     sh(f"input tap {x} {y}")
 
 
+RULES_SEEN = []   # the ride-rules pop-ups agreed to, as (title, all its text)
+AUTO_RULES = True
+
+
+def agree_to_rules(wait=1.5, tries=3):
+    """Booking, asking, posting and accepting first show the ride rules: note them and tap I understand."""
+    for _ in range(tries):
+        nodes = dump()
+        err = find(nodes, id="error")
+        if (find(nodes, id="popup_title") and not find(nodes, id="rules_list")) or (err and err["text"]):
+            return False   # another pop-up (log in first...) or an error instead
+        if find(nodes, id="rules_list"):
+            title = (find(nodes, id="popup_title") or {}).get("text", "")
+            RULES_SEEN.append((title, " ".join(n["text"] for n in nodes if n["text"])))
+            if title not in [t for t, _ in RULES_SEEN[:-1]]:
+                shot("j-rules-" + title.split()[-1].lower())   # one picture of each kind
+            tap_xy(*centre(find(nodes, id="popup_primary")))
+            time.sleep(wait)
+            return True
+        time.sleep(0.5)
+    return False
+
+
 def tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
-    """Tap a view by text or id, scrolling down (then back up) if it is not on screen. Returns True if tapped."""
+    """Tap a view by text or id, scrolling down (then back up) if it is not on screen. Returns True if tapped.
+    After Book, Post or a request card, the ride-rules pop-up is agreed to (see agree_to_rules)."""
+    done = _tap(text, id, contains, wait, scroll)
+    if done and AUTO_RULES and id in ("btn_book", "btn_post", "route"):
+        agree_to_rules(wait, tries=12 if id == "btn_post" else 3)   # posting looks up the road first
+    return done
+
+
+def _tap(text=None, id=None, contains=None, wait=1.5, scroll=True):
     for attempt in range(11):
         nodes = dump()
         if dismiss_anr(nodes):
@@ -564,6 +595,10 @@ def journey():
     else:
         check("the details sheet has a handle", False)
     tap(id="btn_book", wait=2)
+    title, text = RULES_SEEN[-1] if RULES_SEEN else ("", "")
+    check("before booking, a pop-up reminds the rider of the rules", title == "Before you book", title)
+    check("it says a ride can't be cancelled in the last 30 minutes", "last 30 minutes" in text, text[:200])
+    check("it says the seat price and to be on time", "Pay the driver" in text and "on time" in text, text[:300])
     check("booking shows the Seat booked pop-up", has_text("Seat booked!"))
     shot("j-booked")
     tap(id="popup_secondary")
@@ -715,6 +750,9 @@ def journey():
     tap(id="switch_women", wait=0.5)
     check("women passengers only switch turns on", find(dump(), id="switch_women") is not None)
     tap(id="btn_post", wait=0.2)
+    title, text = RULES_SEEN[-1] if RULES_SEEN else ("", "")
+    check("before posting, the driver is reminded of the rules",
+          title == "Before you post your ride" and "last 30 minutes" in text and "Start trip" in text, title)
     check("posting a ride shows the banner", has_text("Ride posted", timeout=20))
     time.sleep(2)
     check("posted ride is in My trips as You're driving", has_text("YOU'RE DRIVING") and has_text("Upcoming · 2"))
@@ -1007,6 +1045,9 @@ def journey():
           read("btn_post") == "Post request" and find(nodes, id="seats_card") is None and find(nodes, id="car_line") is None)
     shot("j-request-form")
     tap(id="btn_post", wait=0.3)
+    title, text = RULES_SEEN[-1] if RULES_SEEN else ("", "")
+    check("before asking for a ride, the rider is reminded of the rules",
+          title == "Before you ask for a ride" and "last 30 minutes" in text, title)
     check("posting a request shows the banner", has_text("Request posted", contains=True, timeout=12))
     time.sleep(2)
     check("the request waits in My Trips", top() == ".MainActivity" and has_text("Waiting for a driver"))
@@ -1040,6 +1081,9 @@ def journey():
           has_text("1 person needs a ride") and has_text("Journey Tester", contains=True))
     shot("j-requests")
     tap(id="route", wait=2)
+    title, text = RULES_SEEN[-1] if RULES_SEEN else ("", "")
+    check("before accepting, the driver is reminded of the rules",
+          title == "Before you accept" and "last 30 minutes" in text and "live location" in text, title)
     check("accepting asks how many seats to offer", has_text("Drive Journey?") and has_text("3 seats"))
     tap(text="3 seats", wait=0.3)
     check("accepting makes the ride", has_text("Ride created", contains=True, timeout=12))

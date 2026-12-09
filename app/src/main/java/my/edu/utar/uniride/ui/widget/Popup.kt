@@ -266,6 +266,67 @@ object Popup {
         check.play()
     }
 
+    /** What the user is about to do, for [rules]. */
+    enum class Plan { BOOK, REQUEST, POST, ACCEPT }
+
+    /**
+     * A reminder of the ride rules before a rider books a seat or asks for a ride, or a driver posts or accepts
+     * one: above all, that nobody can cancel in the last 30 minutes. [onOk] runs only when they agree.
+     */
+    fun rules(activity: Activity, plan: Plan, priceCents: Int? = null, onOk: () -> Unit) {
+        val driver = plan == Plan.POST || plan == Plan.ACCEPT
+        val rows = buildList {
+            add(R.drawable.ic_clock to activity.getString(if (driver) R.string.rules_cancel_driver else R.string.rules_cancel_rider))
+            if (driver) {
+                add(R.drawable.ic_location to activity.getString(R.string.rules_share))
+                add(R.drawable.ic_check to activity.getString(R.string.rules_start))
+            } else {
+                add(R.drawable.ic_pin to activity.getString(R.string.rules_on_time))
+                if (priceCents != null) add(R.drawable.ic_star to activity.getString(R.string.rules_pay, Rules.rm(priceCents)))
+            }
+            add(R.drawable.ic_shield to activity.getString(R.string.rules_sos))
+        }
+        val list = LinearLayout(activity).apply {
+            id = R.id.rules_list
+            orientation = LinearLayout.VERTICAL
+        }
+        for ((icon, text) in rows) {
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.TOP
+                setPadding(0, activity.dp(6), 0, activity.dp(6))
+            }
+            val badge = ImageView(activity).apply {
+                setImageResource(icon)
+                setColorFilter(activity.getColor(R.color.emerald))
+                background = activity.getDrawable(R.drawable.bg_rules_icon)
+                val pad = activity.dp(7)
+                setPadding(pad, pad, pad, pad)
+            }
+            row.addView(badge, LinearLayout.LayoutParams(activity.dp(34), activity.dp(34)))
+            row.addView(TextView(activity).apply {
+                this.text = text
+                textSize = 14f
+                setTextColor(activity.getColor(R.color.text_primary))
+                typeface = fontOf(activity)
+                setLineSpacing(0f, 1.15f)
+                setPadding(activity.dp(12), activity.dp(2), 0, 0)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            list.addView(row)
+        }
+        val (title, ok) = when (plan) {
+            Plan.BOOK -> R.string.rules_title_book to R.string.rules_ok_book
+            Plan.REQUEST -> R.string.rules_title_request to R.string.rules_ok_request
+            Plan.POST -> R.string.rules_title_post to R.string.rules_ok_post
+            Plan.ACCEPT -> R.string.rules_title_accept to R.string.rules_ok_accept
+        }
+        show(activity, icon = R.drawable.ic_warning, title = activity.getString(title),
+            primary = ok, onPrimary = onOk, secondary = R.string.cancel, content = list)
+    }
+
+    private fun fontOf(activity: Activity) =
+        runCatching { activity.resources.getFont(R.font.jakarta) }.getOrNull()
+
     /** "Off", "15 min before", "1 hour before". */
     fun leadText(activity: Activity, min: Int): String = when {
         min <= 0 -> activity.getString(R.string.remind_off)

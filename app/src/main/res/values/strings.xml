@@ -550,4 +550,20 @@
         <item quantity="other">From %1$d trips</item>
     </plurals>
     <string name="time_ampm">AM / PM</string>
+    <!-- Ride rules pop-up before booking, asking, posting or accepting a ride -->
+    <string name="rules_title_book">Before you book</string>
+    <string name="rules_title_request">Before you ask for a ride</string>
+    <string name="rules_title_post">Before you post your ride</string>
+    <string name="rules_title_accept">Before you accept</string>
+    <string name="rules_ok_book">I understand, book my seat</string>
+    <string name="rules_ok_request">I understand, ask for the ride</string>
+    <string name="rules_ok_post">I understand, post my ride</string>
+    <string name="rules_ok_accept">I understand, accept</string>
+    <string name="rules_cancel_rider">You can\'t cancel in the last 30 minutes before the ride leaves. If your plans change, cancel earlier, so the driver knows.</string>
+    <string name="rules_cancel_driver">You can\'t cancel in the last 30 minutes before the ride leaves. If you must cancel earlier, your passengers are told, with your reason.</string>
+    <string name="rules_on_time">Be at the pick-up point on time. Running late? Tell the driver in the ride chat.</string>
+    <string name="rules_pay">Your seat costs %1$s. Pay the driver on the day.</string>
+    <string name="rules_share">From 30 minutes before, share your live location (with Location on) so your passengers can find you.</string>
+    <string name="rules_start">Once everyone is in the car, tap Passengers picked up · Start trip.</string>
+    <string name="rules_sos">In an emergency, tap SOS on the ride page.</string>
 </resources>

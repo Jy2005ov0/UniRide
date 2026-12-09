@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ids for views made in code, so tests and accessibility tools can find them. -->
 <resources>
+    <item name="rules_list" type="id" />
     <item name="filters_reset" type="id" />
     <item name="filters_apply" type="id" />
     <item name="filter_peak" type="id" />

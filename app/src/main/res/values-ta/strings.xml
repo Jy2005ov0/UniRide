@@ -546,4 +546,20 @@
         <item quantity="other">%1$d பயணங்களிலிருந்து</item>
     </plurals>
     <string name="time_ampm">முற்பகல் / பிற்பகல்</string>
+    <!-- Ride rules pop-up before booking, asking, posting or accepting a ride -->
+    <string name="rules_title_book">முன்பதிவு செய்வதற்கு முன்</string>
+    <string name="rules_title_request">பயணம் கேட்பதற்கு முன்</string>
+    <string name="rules_title_post">உங்கள் பயணத்தை இடுவதற்கு முன்</string>
+    <string name="rules_title_accept">ஏற்பதற்கு முன்</string>
+    <string name="rules_ok_book">புரிந்தது, இருக்கையை முன்பதிவு செய்</string>
+    <string name="rules_ok_request">புரிந்தது, பயணம் கேள்</string>
+    <string name="rules_ok_post">புரிந்தது, பயணத்தை இடு</string>
+    <string name="rules_ok_accept">புரிந்தது, ஏற்கிறேன்</string>
+    <string name="rules_cancel_rider">பயணம் புறப்படுவதற்கு முந்தைய கடைசி 30 நிமிடங்களில் ரத்து செய்ய முடியாது. திட்டம் மாறினால், ஓட்டுநருக்குத் தெரியும்படி முன்பே ரத்து செய்யுங்கள்.</string>
+    <string name="rules_cancel_driver">பயணம் புறப்படுவதற்கு முந்தைய கடைசி 30 நிமிடங்களில் ரத்து செய்ய முடியாது. முன்பே ரத்து செய்ய வேண்டியிருந்தால், பயணிகளுக்கு உங்கள் காரணத்துடன் தெரிவிக்கப்படும்.</string>
+    <string name="rules_on_time">ஏறும் இடத்திற்கு நேரத்திற்கு வாருங்கள். தாமதமா? பயண அரட்டையில் ஓட்டுநரிடம் சொல்லுங்கள்.</string>
+    <string name="rules_pay">உங்கள் இருக்கை விலை %1$s. அன்றே ஓட்டுநருக்குச் செலுத்துங்கள்.</string>
+    <string name="rules_share">30 நிமிடங்களுக்கு முன்பிருந்து, பயணிகள் உங்களைக் கண்டுபிடிக்க உங்கள் நேரடி இருப்பிடத்தைப் பகிருங்கள் (இருப்பிடம் இயக்கத்தில்).</string>
+    <string name="rules_start">அனைவரும் காரில் ஏறியதும் பயணத்தைத் தொடங்கு என்பதைத் தட்டுங்கள்.</string>
+    <string name="rules_sos">அவசரத்தில், பயணப் பக்கத்தில் SOS ஐத் தட்டுங்கள்.</string>
 </resources>

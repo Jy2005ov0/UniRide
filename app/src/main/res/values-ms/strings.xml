@@ -530,4 +530,20 @@
         <item quantity="other">Dari %1$d perjalanan</item>
     </plurals>
     <string name="time_ampm">PG / PTG</string>
+    <!-- Ride rules pop-up before booking, asking, posting or accepting a ride -->
+    <string name="rules_title_book">Sebelum anda menempah</string>
+    <string name="rules_title_request">Sebelum anda meminta tumpangan</string>
+    <string name="rules_title_post">Sebelum anda menyiarkan perjalanan</string>
+    <string name="rules_title_accept">Sebelum anda menerima</string>
+    <string name="rules_ok_book">Saya faham, tempah tempat duduk</string>
+    <string name="rules_ok_request">Saya faham, minta tumpangan</string>
+    <string name="rules_ok_post">Saya faham, siarkan perjalanan</string>
+    <string name="rules_ok_accept">Saya faham, terima</string>
+    <string name="rules_cancel_rider">Anda tidak boleh membatalkan dalam 30 minit terakhir sebelum perjalanan bermula. Jika rancangan berubah, batalkan lebih awal supaya pemandu tahu.</string>
+    <string name="rules_cancel_driver">Anda tidak boleh membatalkan dalam 30 minit terakhir sebelum perjalanan bermula. Jika terpaksa membatalkan lebih awal, penumpang akan dimaklumkan beserta sebab anda.</string>
+    <string name="rules_on_time">Sampai di tempat ambil tepat pada masanya. Lewat? Beritahu pemandu dalam sembang perjalanan.</string>
+    <string name="rules_pay">Tempat duduk anda berharga %1$s. Bayar kepada pemandu pada hari itu.</string>
+    <string name="rules_share">Dari 30 minit sebelum, kongsi lokasi langsung anda (dengan Lokasi dihidupkan) supaya penumpang dapat mencari anda.</string>
+    <string name="rules_start">Ketik Mula perjalanan apabila semua orang sudah dalam kereta.</string>
+    <string name="rules_sos">Dalam kecemasan, ketik SOS pada halaman perjalanan.</string>
 </resources>

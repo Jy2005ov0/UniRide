@@ -530,4 +530,20 @@
         <item quantity="other">%1$d 趟起</item>
     </plurals>
     <string name="time_ampm">上午 / 下午</string>
+    <!-- Ride rules pop-up before booking, asking, posting or accepting a ride -->
+    <string name="rules_title_book">预订前请注意</string>
+    <string name="rules_title_request">请求搭车前请注意</string>
+    <string name="rules_title_post">发布行程前请注意</string>
+    <string name="rules_title_accept">接受前请注意</string>
+    <string name="rules_ok_book">我明白了，预订座位</string>
+    <string name="rules_ok_request">我明白了，请求搭车</string>
+    <string name="rules_ok_post">我明白了，发布行程</string>
+    <string name="rules_ok_accept">我明白了，接受</string>
+    <string name="rules_cancel_rider">出发前最后 30 分钟内无法取消。如果计划有变，请提前取消，让司机知道。</string>
+    <string name="rules_cancel_driver">出发前最后 30 分钟内无法取消。如必须提前取消，乘客会收到通知和你的原因。</string>
+    <string name="rules_on_time">请准时到达上车地点。会迟到？请在行程聊天中告诉司机。</string>
+    <string name="rules_pay">你的座位价格为 %1$s，当天付给司机。</string>
+    <string name="rules_share">出发前 30 分钟起，请分享实时位置（并打开定位），让乘客找到你。</string>
+    <string name="rules_start">所有人上车后，点“开始行程”。</string>
+    <string name="rules_sos">遇到紧急情况，请在行程页面点 SOS。</string>
 </resources>

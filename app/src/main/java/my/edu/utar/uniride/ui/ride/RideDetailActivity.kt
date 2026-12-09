@@ -629,14 +629,17 @@ class RideDetailActivity : BaseActivity() {
             }
             return
         }
-        if (ride.womenOnly) {
-            // Honour system: the rider confirms before the seat is booked.
-            Popup.show(
-                this, icon = R.drawable.ic_person,
-                title = getString(R.string.women_title), message = getString(R.string.women_message),
-                primary = R.string.i_confirm, onPrimary = { book() }, secondary = R.string.cancel
-            )
-        } else book()
+        // First a reminder of the rules (no cancelling in the last 30 minutes...), then book.
+        Popup.rules(this, Popup.Plan.BOOK, ride.rateCents) {
+            if (ride.womenOnly) {
+                // Honour system: the rider confirms before the seat is booked.
+                Popup.show(
+                    this, icon = R.drawable.ic_person,
+                    title = getString(R.string.women_title), message = getString(R.string.women_message),
+                    primary = R.string.i_confirm, onPrimary = { book() }, secondary = R.string.cancel
+                )
+            } else book()
+        }
     }
 
     /** Stops a second tap while a booking is being sent. */

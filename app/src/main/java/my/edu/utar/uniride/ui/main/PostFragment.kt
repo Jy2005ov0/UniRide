@@ -466,7 +466,8 @@ class PostFragment : Fragment(), Refreshable {
         Fx.shake(btnPost)
     }
 
-    private fun submit() {
+    /** [agreed] is true once the user has seen the ride rules and tapped I understand. */
+    private fun submit(agreed: Boolean = false) {
         if (!Session.requireAccount(activity)) return
         val fromText = fromInput.text.toString().trim()
         val toText = toInput.text.toString().trim()
@@ -493,6 +494,14 @@ class PostFragment : Fragment(), Refreshable {
                 btnPost.isEnabled = true
                 btnPost.setText(if (request) R.string.post_request else R.string.post_ride)
                 return@withRoute fail(R.string.too_far)
+            }
+            if (!agreed) {
+                // Everything checks out: a reminder of the rules (no cancelling in the last 30 minutes...)
+                // before it is posted.
+                btnPost.isEnabled = true
+                btnPost.setText(if (request) R.string.post_request else R.string.post_ride)
+                Popup.rules(activity, if (request) Popup.Plan.REQUEST else Popup.Plan.POST) { if (isAdded) submit(agreed = true) }
+                return@withRoute
             }
             if (request) {
                 Store.postRequest(activity, Session.userId(activity), a.name, b.name, whenMs, route.km, a, b) { id ->

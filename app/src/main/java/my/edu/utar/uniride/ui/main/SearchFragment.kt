@@ -162,6 +162,11 @@ class SearchFragment : Fragment(), Refreshable {
     /** A driver takes a request: pick the seats to offer, then the ride is made with the passenger booked. */
     private fun accept(id: Long) {
         if (!Session.requireAccount(activity)) return
+        // A reminder of the driver's rules first, then how many seats to offer.
+        Popup.rules(activity, Popup.Plan.ACCEPT) { if (isAdded) chooseSeats(id) }
+    }
+
+    private fun chooseSeats(id: Long) {
         val q = db.getRequest(id) ?: return
         val first = q.riderName.split(" ").first()
         val options = (1..4).map { n ->
