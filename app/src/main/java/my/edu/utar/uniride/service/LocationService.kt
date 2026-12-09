@@ -248,6 +248,13 @@ class LocationService : Service(), LocationListener {
         @Volatile var sendFailed = false
             private set
 
+        /** Whether the phone's Location switch (quick settings) is on; the permission alone is not enough. */
+        fun locationOn(ctx: Context): Boolean {
+            val lm = ctx.getSystemService(LocationManager::class.java) ?: return false
+            return if (Build.VERSION.SDK_INT >= 28) lm.isLocationEnabled
+            else listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).any { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        }
+
         fun canUseLocation(ctx: Context): Boolean =
             ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                 ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED

@@ -83,6 +83,9 @@ class MainActivity : BaseActivity() {
             Reminders.rescheduleAll(this)
             CancelAlerts.start(this)
             Push.register(this)
+            // Without this, Android 13+ shows UniRide's notifications (cancelled seats, reminders) only
+            // inside the app, never on the lock screen or at the top of the screen.
+            Reminders.askAtStart(this)
         }
 
         for (i in tabIds.indices) {

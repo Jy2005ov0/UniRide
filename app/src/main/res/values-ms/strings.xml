@@ -444,6 +444,10 @@
     <string name="channel_live_desc">Dipaparkan semasa anda kongsi lokasi dengan penumpang</string>
     <string name="live_notify_title">Sedang kongsi lokasi langsung anda</string>
     <string name="live_notify_text">Dengan penumpang %1$s → %2$s</string>
+    <string name="live_off_title">Hidupkan Lokasi</string>
+    <string name="live_off_message">Lokasi telefon anda dimatikan, jadi penumpang tidak dapat melihat anda. Hidupkan Lokasi, kemudian kembali: perkongsian bermula sendiri.</string>
+    <string name="live_off_open">Buka tetapan Lokasi</string>
+    <string name="live_status_off">Lokasi dimatikan pada telefon ini, jadi penumpang tidak dapat melihat anda. Ketik di sini untuk menghidupkannya.</string>
     <string name="live_notify_off">Lokasi dimatikan pada telefon ini. Hidupkan untuk berkongsi lokasi anda.</string>
     <string name="live_finding">Telefon anda belum menemui lokasi anda, jadi penumpang belum nampak anda. Hidupkan Lokasi (GPS) dalam tetapan pantas, dan bergerak dekat tingkap atau ke luar.</string>
     <string name="live_send_failed">Lokasi anda tidak dapat dihantar. Periksa sambungan internet anda; aplikasi akan terus mencuba.</string>

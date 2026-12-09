@@ -1189,6 +1189,25 @@ def chat_and_live():
         check("the driver's spot is saved for riders (not 'hasn't found where you are')",
               has_text("Riders on this ride can see", contains=True) and not has_text("hasn't found", contains=True, timeout=1),
               str(get_text("live_status")))
+        # With the phone's Location switch off, the driver is told, and tapping the line opens Location settings.
+        api = int(sh("getprop ro.build.version.sdk").strip() or 0)
+        set_loc = (lambda on: sh(f"cmd location set-location-enabled {'true' if on else 'false'}")) if api >= 28 \
+            else (lambda on: sh(f"settings put secure location_mode {3 if on else 0}"))
+        try:
+            set_loc(False)
+            time.sleep(10)
+            check("with Location off, the driver is told riders can't see them",
+                  has_text("Location is off on this phone", contains=True, timeout=12), str(get_text("live_status")))
+            tap(id="live_status", wait=3)
+            check("tapping it opens the phone's Location settings", top() != ".RideDetailActivity" and
+                  "ocation" in sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'"))
+            sh("input keyevent KEYCODE_BACK")
+            time.sleep(2)
+        finally:
+            set_loc(True)
+        time.sleep(10)
+        check("with Location back on, sharing carries on by itself", has_text("Riders on this ride can see", contains=True, timeout=12),
+              str(get_text("live_status")))
         # In the last 30 minutes before the ride, nobody can cancel it.
         tap(id="btn_cancel_ride", wait=2)
         check("20 minutes before, the driver cannot cancel the ride", has_text("Too late to cancel"))

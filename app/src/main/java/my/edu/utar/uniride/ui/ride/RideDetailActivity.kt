@@ -2,6 +2,7 @@ package my.edu.utar.uniride.ui.ride
 
 import android.animation.Animator
 import android.content.Intent
+import android.os.Build
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -251,10 +252,13 @@ class RideDetailActivity : BaseActivity() {
         val button = findViewById<Button>(R.id.btn_live)
         val status = findViewById<TextView>(R.id.live_status)
         val sharing = LocationService.sharing == ride.id
+        // "Location is off" under the button: tapping it opens the phone's Location settings.
+        status.setOnClickListener { if (driving && sharing && !LocationService.locationOn(this)) openLocationSettings() }
         button.visibility = if (driving && !Live.shareOver(ride)) View.VISIBLE else View.GONE
         button.setText(if (sharing) R.string.live_stop_sharing else R.string.live_share)
         when {
-            driving && sharing -> show(status, getString(R.string.live_you_sharing))
+            driving && sharing -> show(status, getString(
+                if (LocationService.locationOn(this)) R.string.live_you_sharing else R.string.live_status_off))
             driving && !Live.shareOver(ride) && !Live.shareOpen(ride) -> show(status, getString(R.string.live_from))
             riding && Live.shareOpen(ride) -> if (status.visibility != View.VISIBLE)
                 show(status, getString(R.string.live_waiting, ride.driverName))
@@ -287,6 +291,7 @@ class RideDetailActivity : BaseActivity() {
                 // Tell the driver when riders cannot see them yet, instead of leaving them to think it works.
                 val status = findViewById<TextView>(R.id.live_status)
                 show(status, getString(when {
+                    !LocationService.locationOn(this) -> R.string.live_status_off
                     LocationService.sendFailed -> R.string.live_send_failed
                     LocationService.lastOk == 0L && now - LocationService.startedAt > 15_000L -> R.string.live_finding
                     else -> R.string.live_you_sharing
@@ -394,9 +399,17 @@ class RideDetailActivity : BaseActivity() {
             message = getString(R.string.live_confirm_message),
             primary = R.string.live_start,
             onPrimary = {
-                if (LocationService.canUseLocation(this)) startSharing()
-                else requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION,
-                    android.Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION)
+                // Android 13+ also asks before the app can show notifications outside the app, like the
+                // "Sharing your live location" one.
+                val ask = buildList {
+                    if (!LocationService.canUseLocation(this@RideDetailActivity)) {
+                        add(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                        add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                    if (!Reminders.canNotify(this@RideDetailActivity) && Build.VERSION.SDK_INT >= 33)
+                        add(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+                if (ask.isEmpty()) startSharing() else requestPermissions(ask.toTypedArray(), REQ_LOCATION)
             },
             secondary = R.string.cancel
         )
@@ -404,8 +417,26 @@ class RideDetailActivity : BaseActivity() {
 
     private fun startSharing() {
         LocationService.start(this, ride.id)
-        Popup.banner(this, R.string.live_started)
         handler.postDelayed({ if (!isFinishing && !isDestroyed) refreshRide() }, 300)
+        // Allowing location for the app is not enough: the phone's own Location switch must be on too, or
+        // nothing is found and riders keep seeing "hasn't shared their location yet". It starts by itself once on.
+        if (!LocationService.locationOn(this)) askLocationOn()
+        else Popup.banner(this, R.string.live_started)
+    }
+
+    /** Opens the phone's Location settings, where the driver turns Location on. */
+    private fun askLocationOn() {
+        Popup.show(this, icon = R.drawable.ic_location, title = getString(R.string.live_off_title),
+            message = getString(R.string.live_off_message), primary = R.string.live_off_open,
+            onPrimary = { openLocationSettings() }, secondary = R.string.cancel)
+    }
+
+    private fun openLocationSettings() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+        } catch (e: Exception) {
+            startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

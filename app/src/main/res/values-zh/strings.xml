@@ -444,6 +444,10 @@
     <string name="channel_live_desc">你向乘客分享位置时显示</string>
     <string name="live_notify_title">正在分享你的实时位置</string>
     <string name="live_notify_text">分享给 %1$s → %2$s 的乘客</string>
+    <string name="live_off_title">打开定位</string>
+    <string name="live_off_message">手机定位已关闭，乘客看不到你的位置。打开定位后返回，分享会自动开始。</string>
+    <string name="live_off_open">打开定位设置</string>
+    <string name="live_status_off">手机定位已关闭，乘客看不到你。点这里打开。</string>
     <string name="live_notify_off">手机定位已关闭。请打开定位以分享你的位置。</string>
     <string name="live_finding">手机还没定位到你，乘客暂时看不到你。请在快捷设置中打开定位（GPS），并靠近窗口或到户外。</string>
     <string name="live_send_failed">无法发送你的位置。请检查网络连接，应用会继续尝试。</string>

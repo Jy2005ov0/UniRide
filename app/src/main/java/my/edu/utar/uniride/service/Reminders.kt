@@ -50,6 +50,15 @@ object Reminders {
         if (Build.VERSION.SDK_INT >= 33) activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
     }
 
+    /** Asks for the notification permission once after logging in, so seat and ride alerts show outside the app. */
+    fun askAtStart(activity: android.app.Activity) {
+        if (canNotify(activity)) return
+        val p = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (p.getBoolean("asked_notify_start", false)) return
+        p.edit().putBoolean("asked_notify_start", true).apply()
+        if (Build.VERSION.SDK_INT >= 33) activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
+    }
+
     private fun pending(ctx: Context, rideId: Long, flags: Int): PendingIntent? =
         PendingIntent.getBroadcast(
             ctx, rideId.toInt(),
