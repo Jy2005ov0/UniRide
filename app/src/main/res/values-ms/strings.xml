@@ -41,7 +41,6 @@
     <string name="cancelled_ok">Tempahan dibatalkan</string>
     <string name="route_loading">Memuatkan laluan…</string>
     <string name="route_offline">Luar talian: anggaran garis lurus</string>
-    <string name="route_live">Laluan daripada OSRM</string>
     <string name="impact_title">Impak anda</string>
     <string name="logout">Log keluar</string>
     <string name="driver_line">Pemandu: %1$s</string>
@@ -318,7 +317,7 @@
     <string name="channel_reminders">Peringatan perjalanan</string>
     <string name="channel_reminders_desc">Peringatan sebelum perjalanan yang anda tempah atau pandu</string>
     <string name="channel_changes">Perubahan perjalanan</string>
-    <string name="channel_changes_desc">Apabila pemandu membatalkan perjalanan anda atau penumpang keluar daripada perjalanan anda</string>
+    <string name="channel_changes_desc">Perjalanan dibatalkan, penumpang yang keluar atau menyertai, dan permintaan yang diterima</string>
     <string name="notify_tag_cancelled">DIBATALKAN · %1$s</string>
     <string name="notify_tag_left">PENUMPANG KELUAR · %1$s</string>
     <string name="notify_cancel_body">membatalkan perjalanan ini · cari yang lain sebelum bertolak</string>
@@ -559,4 +558,13 @@
     <string name="err_end_setup">Menamatkan perjalanan belum dihidupkan dalam pangkalan data dalam talian.</string>
     <string name="rate_skip">Langkau</string>
     <string name="rate_done_at">Perjalanan selesai pada %1$s</string>
+    <string name="route_open_maps">Peta tidak tersedia. Buka arah dalam Maps</string>
+    <string name="err_no_maps">Tiada aplikasi peta pada telefon ini</string>
+    <string name="cancel_until">Anda boleh membatalkan sehingga %1$s (tinggal %2$s)</string>
+    <string name="cancel_closed">Pembatalan sudah ditutup: perjalanan bertolak dalam 30 minit</string>
+    <string name="add_calendar">Kalendar</string>
+    <string name="calendar_title">UniRide: %1$s → %2$s</string>
+    <string name="calendar_body">Pemandu: %1$s · %2$s satu tempat duduk</string>
+    <string name="err_no_calendar">Tiada aplikasi kalendar pada telefon ini</string>
+    <string name="verified_explain">Orang ini mendaftar dengan e-mel UTAR (@1utar.my atau @utar.edu.my) dan mengesahkannya dari peti masuk itu. Ini menunjukkan mereka pelajar atau kakitangan UTAR. Lesen memandu dan kereta mereka tidak disemak.</string>
 </resources>

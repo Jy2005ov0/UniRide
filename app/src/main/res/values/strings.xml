@@ -40,7 +40,6 @@
     <string name="cancelled_ok">Booking cancelled</string>
     <string name="route_loading">Loading route…</string>
     <string name="route_offline">Offline: showing a straight-line estimate</string>
-    <string name="route_live">Route from OSRM</string>
     <string name="impact_title">Your impact</string>
     <string name="logout">Log out</string>
     <string name="driver_line">Driver: %1$s</string>
@@ -327,7 +326,7 @@
     <string name="channel_reminders">Ride reminders</string>
     <string name="channel_reminders_desc">A reminder before rides you booked or drive</string>
     <string name="channel_changes">Ride changes</string>
-    <string name="channel_changes_desc">When a driver cancels your ride or a passenger leaves yours</string>
+    <string name="channel_changes_desc">Cancelled rides, passengers who leave or join, and accepted requests</string>
     <string name="notify_tag_cancelled">CANCELLED · %1$s</string>
     <string name="notify_tag_left">PASSENGER LEFT · %1$s</string>
     <string name="notify_cancel_body">cancelled this ride · find another before you set off</string>
@@ -579,4 +578,13 @@
     <string name="err_end_setup">Ending trips is not switched on in the online database yet.</string>
     <string name="rate_skip">Skip</string>
     <string name="rate_done_at">Trip completed at %1$s</string>
+    <string name="route_open_maps">Map not available. Open directions in Maps</string>
+    <string name="err_no_maps">No maps app on this phone</string>
+    <string name="cancel_until">You can cancel until %1$s (%2$s left)</string>
+    <string name="cancel_closed">Cancelling has closed: the ride leaves within 30 minutes</string>
+    <string name="add_calendar">Calendar</string>
+    <string name="calendar_title">UniRide: %1$s → %2$s</string>
+    <string name="calendar_body">Driver: %1$s · %2$s a seat</string>
+    <string name="err_no_calendar">No calendar app on this phone</string>
+    <string name="verified_explain">This person signed up with a UTAR email (@1utar.my or @utar.edu.my) and confirmed it from that inbox. It shows they are a UTAR student or staff member. It does not check their driving licence or car.</string>
 </resources>

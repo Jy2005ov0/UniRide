@@ -52,22 +52,30 @@ object CancelAlerts {
         return ok
     }
 
+    /** What gets an alert: a cancel, a passenger leaving, a new passenger, or a seat someone else booked for you (an accepted request). */
+    private val KINDS = setOf(FeedItem.RIDE_CANCELLED, FeedItem.RIDER_LEFT, FeedItem.RIDER_JOINED, FeedItem.MY_BOOKING)
+
+    /** Marks what is there now as seen, after the user's own change, so their own booking does not alert them. */
+    fun markSeen(ctx: Context, uid: Long) = alertNew(ctx, uid, quiet = true)
+
     private fun key(i: FeedItem) = "${i.kind}:${i.rideId}:${i.timeMs}"
 
     /** Posts the changes not alerted before. */
-    fun alertNew(ctx: Context, uid: Long, now: Long = System.currentTimeMillis()) {
+    fun alertNew(ctx: Context, uid: Long, now: Long = System.currentTimeMillis(), quiet: Boolean = false) {
         val db = Db(ctx)
-        val items = db.feedEvents(uid).filter { it.kind == FeedItem.RIDE_CANCELLED || it.kind == FeedItem.RIDER_LEFT }
+        val items = db.feedEvents(uid).filter { it.kind in KINDS }
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val seenKey = "seen_$uid"
         val first = !p.contains(seenKey)
         val seen = p.getStringSet(seenKey, emptySet())!!.toMutableSet()
         for (item in items) {
             // The first time (a new phone or log-in), only alert on the last hour's changes.
-            if (!seen.add(key(item)) || (first && now - item.timeMs > HOUR)) continue
+            if (!seen.add(key(item)) || quiet || (first && now - item.timeMs > HOUR)) continue
             val ride = db.getRide(item.rideId) ?: continue
             if (item.kind == FeedItem.RIDE_CANCELLED) Reminders.cancel(ctx, ride.id)
-            if (ride.departMs > now) post(ctx, item, ride, now)
+            if (ride.departMs <= now) continue
+            if (item.kind == FeedItem.RIDE_CANCELLED || item.kind == FeedItem.RIDER_LEFT) post(ctx, item, ride, now)
+            else postNews(ctx, item, now)
         }
         // Keep only what can still show up, so the list does not grow forever.
         val live = items.map { key(it) }.toSet()
@@ -150,6 +158,32 @@ object CancelAlerts {
         }
         n.addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_trips),
             ctx.getString(R.string.notify_view), open).build())
+        ctx.getSystemService(NotificationManager::class.java)?.notify(id, n.build())
+    }
+
+    /** A plain alert for good news: a passenger joined the user's ride, or a driver accepted the user's request. */
+    private fun postNews(ctx: Context, item: FeedItem, now: Long) {
+        if (!Reminders.canNotify(ctx)) return
+        ensureChannel(ctx)
+        val (title, line) = Feed.texts(ctx, item, now)
+        val id = 200_000 + item.rideId.toInt()
+        val home = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val open = PendingIntent.getActivities(
+            ctx, id,
+            arrayOf(home, Intent(ctx, RideDetailActivity::class.java).putExtra("ride_id", item.rideId)),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = Notification.Builder(ctx, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setColor(ctx.getColor(R.color.emerald))
+            .setContentTitle(title)
+            .setContentText(line)
+            .setStyle(Notification.BigTextStyle().bigText(line))
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_trips),
+                ctx.getString(R.string.notify_view), open).build())
         ctx.getSystemService(NotificationManager::class.java)?.notify(id, n.build())
     }
 

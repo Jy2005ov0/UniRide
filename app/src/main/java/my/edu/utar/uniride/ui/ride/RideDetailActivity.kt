@@ -156,12 +156,18 @@ class RideDetailActivity : BaseActivity() {
         Fx.pressable(sos)
         sos.setOnClickListener { sos() }
         for ((id, action) in listOf<Pair<Int, () -> Unit>>(
-            R.id.action_share to { shareTrip() }, R.id.action_report to { reportDriver() }, R.id.action_block to { toggleBlock() }
+            R.id.action_share to { shareTrip() }, R.id.action_calendar to { addToCalendar() }, R.id.action_report to { reportDriver() }, R.id.action_block to { toggleBlock() }
         )) {
             val v = findViewById<TextView>(id)
             smallIcon(v)
             Fx.pressable(v)
             v.setOnClickListener { action() }
+        }
+
+        // What "Verified" means, for someone deciding whether to get in a stranger's car.
+        findViewById<View>(R.id.verified_badge).setOnClickListener {
+            Popup.show(this, icon = R.drawable.ic_shield, title = getString(R.string.verified),
+                message = getString(R.string.verified_explain), primary = R.string.close)
         }
 
         refreshRide()
@@ -196,6 +202,15 @@ class RideDetailActivity : BaseActivity() {
         val cancelled = ride.cancelled
         btnBook.visibility = if (mine || left || cancelled || (blocked && !booked)) View.GONE else View.VISIBLE
         findViewById<View>(R.id.btn_rate).visibility = if (booked && !cancelled) View.VISIBLE else View.GONE
+        // "You can cancel until 7:30 PM": the 30-minute rule shown before it bites.
+        val until = findViewById<TextView>(R.id.cancel_until)
+        val now = System.currentTimeMillis()
+        if (booked && !left && !cancelled) {
+            val last = ride.departMs - Rules.CANCEL_CUTOFF_MS
+            show(until, if (now < last) getString(R.string.cancel_until, timeText(last), Fx.until(this, last).lowercase())
+                        else getString(R.string.cancel_closed))
+        } else until.visibility = View.GONE
+        findViewById<View>(R.id.action_calendar).visibility = if ((booked || mine) && !left && !cancelled) View.VISIBLE else View.GONE
         val note = findViewById<TextView>(R.id.cancelled_note)
         if (cancelled) show(note, getString(if (mine) R.string.cancelled_you else R.string.cancelled_by_driver,
             Rules.cancelText(this, ride.cancelReason)))
@@ -754,12 +769,39 @@ class RideDetailActivity : BaseActivity() {
                 if (a == null || b == null) {
                     shimmer?.cancel()
                     skeleton.visibility = View.GONE
-                    findViewById<TextView>(R.id.source).setText(R.string.route_unknown)
+                    // No map for typed places: offer the phone's maps app with the two names instead of a dead end.
+                    findViewById<TextView>(R.id.source).apply {
+                        setText(R.string.route_open_maps)
+                        setTextColor(getColor(R.color.emerald))
+                        minHeight = this@RideDetailActivity.dp(48)
+                        gravity = android.view.Gravity.CENTER
+                        setOnClickListener { openInMaps() }
+                    }
                     return@runOnUiThread
                 }
                 showRoute(a, b, skeleton)
             }
         }.start()
+    }
+
+    /** Puts the ride in the phone's calendar, with the route and the driver, for an hour from when it leaves. */
+    private fun addToCalendar() {
+        val i = android.content.Intent(android.content.Intent.ACTION_INSERT)
+            .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+            .putExtra(android.provider.CalendarContract.Events.TITLE, getString(R.string.calendar_title, ride.origin, ride.dest))
+            .putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, ride.origin)
+            .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, getString(R.string.calendar_body, ride.driverName, Rules.rm(ride.rateCents)))
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, ride.departMs)
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, ride.departMs + 3_600_000L)
+        runCatching { startActivity(i) }.onFailure { showError(R.string.err_no_calendar) }
+    }
+
+    /** Opens directions from the pick-up to the destination in the phone's maps app, if there is one. */
+    private fun openInMaps() {
+        val uri = android.net.Uri.parse("https://www.google.com/maps/dir/?api=1&origin=" +
+            android.net.Uri.encode(ride.origin) + "&destination=" + android.net.Uri.encode(ride.dest))
+        runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) }
+            .onFailure { showError(R.string.err_no_maps) }
     }
 
     private fun showRoute(a: Place, b: Place, skeleton: View) {
@@ -773,7 +815,10 @@ class RideDetailActivity : BaseActivity() {
             findViewById<TextView>(R.id.arrive).text =
                 android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(ride.departMs + res.minutes * 60_000L))
             Fx.crossfade(info)
-            findViewById<TextView>(R.id.source).setText(if (res.live) R.string.route_live else R.string.route_offline)
+            // Only say where the route came from when it is a guess; a real road route needs no label.
+            findViewById<TextView>(R.id.source).apply {
+                if (res.live) visibility = View.GONE else setText(R.string.route_offline)
+            }
             drawRoute(a, b, res)
         }
     }

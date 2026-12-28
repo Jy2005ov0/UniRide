@@ -41,7 +41,6 @@
     <string name="cancelled_ok">முன்பதிவு ரத்து செய்யப்பட்டது</string>
     <string name="route_loading">வழி ஏற்றப்படுகிறது…</string>
     <string name="route_offline">இணைப்பு இல்லை: நேர்கோட்டு மதிப்பீடு</string>
-    <string name="route_live">OSRM இலிருந்து வழி</string>
     <string name="impact_title">உங்கள் தாக்கம்</string>
     <string name="logout">வெளியேறு</string>
     <string name="driver_line">ஓட்டுநர்: %1$s</string>
@@ -326,7 +325,7 @@
     <string name="channel_reminders">பயண நினைவூட்டல்கள்</string>
     <string name="channel_reminders_desc">நீங்கள் முன்பதிவு செய்த அல்லது ஓட்டும் பயணங்களுக்கு முன் நினைவூட்டல்</string>
     <string name="channel_changes">பயண மாற்றங்கள்</string>
-    <string name="channel_changes_desc">ஓட்டுநர் உங்கள் பயணத்தை ரத்து செய்யும்போது அல்லது பயணி உங்கள் பயணத்திலிருந்து விலகும்போது</string>
+    <string name="channel_changes_desc">ரத்தான பயணங்கள், விலகும் அல்லது சேரும் பயணிகள், ஏற்கப்பட்ட கோரிக்கைகள்</string>
     <string name="notify_tag_cancelled">ரத்து · %1$s</string>
     <string name="notify_tag_left">பயணி விலகினார் · %1$s</string>
     <string name="notify_cancel_body">இந்தப் பயணத்தை ரத்து செய்தார் · புறப்படும் முன் வேறொன்றைத் தேடுங்கள்</string>
@@ -575,4 +574,13 @@
     <string name="err_end_setup">பயணத்தை முடிப்பது இணைய தரவுத்தளத்தில் இன்னும் இயக்கப்படவில்லை.</string>
     <string name="rate_skip">தவிர்</string>
     <string name="rate_done_at">பயணம் %1$s மணிக்கு முடிந்தது</string>
+    <string name="route_open_maps">வரைபடம் இல்லை. Maps-இல் வழியைத் திறக்கவும்</string>
+    <string name="err_no_maps">இந்தத் தொலைபேசியில் வரைபடச் செயலி இல்லை</string>
+    <string name="cancel_until">%1$s வரை ரத்து செய்யலாம் (%2$s மீதம்)</string>
+    <string name="cancel_closed">ரத்து செய்ய நேரம் முடிந்தது: பயணம் 30 நிமிடங்களுக்குள் புறப்படும்</string>
+    <string name="add_calendar">நாட்காட்டி</string>
+    <string name="calendar_title">UniRide: %1$s → %2$s</string>
+    <string name="calendar_body">ஓட்டுநர்: %1$s · ஒரு இருக்கைக்கு %2$s</string>
+    <string name="err_no_calendar">இந்தத் தொலைபேசியில் நாட்காட்டி செயலி இல்லை</string>
+    <string name="verified_explain">இவர் UTAR மின்னஞ்சலுடன் (@1utar.my அல்லது @utar.edu.my) பதிவுசெய்து, அந்த அஞ்சல்பெட்டியிலிருந்து உறுதிப்படுத்தினார். இவர் UTAR மாணவர் அல்லது ஊழியர் என்பதைக் காட்டுகிறது. ஓட்டுநர் உரிமமும் காரும் சரிபார்க்கப்படவில்லை.</string>
 </resources>

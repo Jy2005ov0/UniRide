@@ -29,6 +29,16 @@ class RegisterActivity : BaseActivity() {
         val btn = findViewById<Button>(R.id.btn_register)
         Fx.pressable(btn)
 
+        // Says straight away when the part after @ cannot become a UTAR address, not only after Create account.
+        val warn = findViewById<TextView>(R.id.email_warn)
+        email.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                warn.visibility = if (Rules.wrongEmailDomain(s?.toString().orEmpty())) TextView.VISIBLE else TextView.GONE
+            }
+        })
+
         fun fail(msg: Int) {
             error.setText(msg)
             error.visibility = TextView.VISIBLE

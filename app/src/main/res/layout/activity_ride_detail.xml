@@ -116,7 +116,7 @@
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:maxWidth="150dp" android:maxLines="1" android:ellipsize="end"
                             android:fontFamily="@font/jakarta_bold" android:textColor="@color/ink" android:textSize="15sp" />
-                        <TextView
+                        <TextView android:id="@+id/verified_badge"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:layout_marginStart="6dp" android:background="@drawable/bg_tag_mint"
                             android:fontFamily="@font/jakarta_bold" android:paddingStart="7dp" android:paddingEnd="7dp"
@@ -196,6 +196,11 @@
 
             <Button android:id="@+id/btn_book" style="@style/BtnDark" android:layout_marginTop="16dp"
                 android:text="@string/book_seat" />
+            <!-- How long a booked seat can still be cancelled (the 30-minute rule), so it is not a surprise. -->
+            <TextView android:id="@+id/cancel_until"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:gravity="center_horizontal"
+                android:textColor="@color/text_secondary" android:textSize="12sp" android:visibility="gone" />
             <Button android:id="@+id/btn_chat" style="@style/BtnOutline" android:layout_marginTop="10dp"
                 android:drawableStart="@drawable/ic_chat" android:drawableTint="@color/emerald"
                 android:paddingStart="20dp" android:paddingEnd="20dp"
@@ -238,6 +243,12 @@
                     android:drawableStart="@drawable/ic_share" android:drawableTint="@color/emerald"
                     android:drawablePadding="6dp" android:maxLines="2" android:paddingStart="10dp" android:paddingEnd="10dp"
                     android:text="@string/share_trip" android:textColor="@color/ink" android:textSize="12sp" />
+                <TextView android:id="@+id/action_calendar" style="@style/Chip"
+                    android:layout_width="0dp" android:layout_weight="1"
+                    android:drawableStart="@drawable/ic_calendar" android:drawableTint="@color/emerald"
+                    android:drawablePadding="6dp" android:maxLines="2" android:paddingStart="10dp" android:paddingEnd="10dp"
+                    android:text="@string/add_calendar" android:textColor="@color/ink" android:textSize="12sp"
+                    android:visibility="gone" />
                 <TextView android:id="@+id/action_report" style="@style/Chip"
                     android:layout_width="0dp" android:layout_weight="1"
                     android:drawableStart="@drawable/ic_flag" android:drawableTint="@color/sun"

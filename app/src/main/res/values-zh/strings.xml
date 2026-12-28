@@ -41,7 +41,6 @@
     <string name="cancelled_ok">预订已取消</string>
     <string name="route_loading">正在加载路线…</string>
     <string name="route_offline">离线：显示直线估算</string>
-    <string name="route_live">路线来自 OSRM</string>
     <string name="impact_title">你的影响</string>
     <string name="logout">退出登录</string>
     <string name="driver_line">司机：%1$s</string>
@@ -319,7 +318,7 @@
     <string name="channel_reminders">行程提醒</string>
     <string name="channel_reminders_desc">在你预订或驾驶的行程出发前提醒你</string>
     <string name="channel_changes">行程变动</string>
-    <string name="channel_changes_desc">司机取消你的行程或乘客退出你的行程时通知你</string>
+    <string name="channel_changes_desc">行程取消、乘客退出或加入，以及请求被接受时通知你</string>
     <string name="notify_tag_cancelled">已取消 · %1$s</string>
     <string name="notify_tag_left">乘客已退出 · %1$s</string>
     <string name="notify_cancel_body">取消了这趟行程 · 请在出发前找另一趟车</string>
@@ -559,4 +558,13 @@
     <string name="err_end_setup">在线数据库还未开启结束行程功能。</string>
     <string name="rate_skip">跳过</string>
     <string name="rate_done_at">行程已于 %1$s 完成</string>
+    <string name="route_open_maps">无法显示地图。在地图应用中打开路线</string>
+    <string name="err_no_maps">这部手机没有地图应用</string>
+    <string name="cancel_until">你可以在 %1$s 前取消（还剩 %2$s）</string>
+    <string name="cancel_closed">已无法取消：行程将在 30 分钟内出发</string>
+    <string name="add_calendar">日历</string>
+    <string name="calendar_title">UniRide：%1$s → %2$s</string>
+    <string name="calendar_body">司机：%1$s · 每个座位 %2$s</string>
+    <string name="err_no_calendar">这部手机没有日历应用</string>
+    <string name="verified_explain">此人使用 UTAR 邮箱（@1utar.my 或 @utar.edu.my）注册，并在该邮箱中完成确认，说明他们是 UTAR 学生或职员。系统不会核查其驾照或车辆。</string>
 </resources>

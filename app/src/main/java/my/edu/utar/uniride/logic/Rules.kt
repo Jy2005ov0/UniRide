@@ -71,6 +71,14 @@ object Rules {
         return DOMAINS.any { e.endsWith(it) && e.length > it.length }
     }
 
+    /** True once the part after @ can no longer become a UTAR domain (so "@gm" is already wrong, "@1ut" is not yet). */
+    fun wrongEmailDomain(email: String): Boolean {
+        val at = email.indexOf('@')
+        if (at < 0) return false
+        val typed = email.substring(at).trim().lowercase(Locale.ROOT)
+        return typed.length > 1 && DOMAINS.none { it.startsWith(typed) || typed == it }
+    }
+
     /** rate (RM) = RM1.00 + (km x cost per km) / (seats offered + 1), rounded to the nearest 10 sen */
     fun rateCents(km: Double, seatsOffered: Int): Int =
         ((BASE_CENTS + km * COST_PER_KM * 100.0 / (seatsOffered + 1)) / 10.0).roundToInt() * 10

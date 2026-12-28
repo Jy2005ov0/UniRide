@@ -289,7 +289,10 @@ object Popup {
      */
     fun rules(activity: Activity, plan: Plan, priceCents: Int? = null, onOk: () -> Unit) {
         val driver = plan == Plan.POST || plan == Plan.ACCEPT
-        val rows = buildList {
+        // The full list the first time; after that only the rules that cost something (cancel time, price).
+        val prefs = activity.getSharedPreferences("rules_seen", android.content.Context.MODE_PRIVATE)
+        val short = prefs.getBoolean(plan.name, false)
+        val all = buildList {
             add(R.drawable.ic_clock to activity.getString(if (driver) R.string.rules_cancel_driver else R.string.rules_cancel_rider))
             if (driver) {
                 add(R.drawable.ic_location to activity.getString(R.string.rules_share))
@@ -300,6 +303,7 @@ object Popup {
             }
             add(R.drawable.ic_shield to activity.getString(R.string.rules_sos))
         }
+        val rows = if (short) all.filter { it.first == R.drawable.ic_clock || it.first == R.drawable.ic_star } else all
         val list = LinearLayout(activity).apply {
             id = R.id.rules_list
             orientation = LinearLayout.VERTICAL
@@ -335,7 +339,8 @@ object Popup {
             Plan.ACCEPT -> R.string.rules_title_accept to R.string.rules_ok_accept
         }
         show(activity, icon = R.drawable.ic_warning, title = activity.getString(title),
-            primary = ok, onPrimary = onOk, secondary = R.string.cancel, content = list)
+            primary = ok, onPrimary = { prefs.edit().putBoolean(plan.name, true).apply(); onOk() },
+            secondary = R.string.cancel, content = list)
     }
 
     private fun fontOf(activity: Activity) =

@@ -49,6 +49,9 @@ object Store {
     /** Pushes "the ride changed" to the other people on it. Without the notify-change function, they find out within 15 minutes. */
     private fun tell(ctx: Context, rideId: Long) = attempt("push") { Cloud.notifyChange(ctx, rideId) }
 
+    /** The user's own change is already seen, so it does not alert them on this phone. */
+    private fun quietly(ctx: Context, uid: Long) = attempt("seen") { my.edu.utar.uniride.service.CancelAlerts.markSeen(ctx, uid) }
+
     private fun attempt(what: String, work: () -> Unit): Boolean = try {
         work(); true
     } catch (e: Exception) {
@@ -163,6 +166,7 @@ object Store {
             var code = OFFLINE
             attempt("book") { code = Cloud.book(app, rideId) }
             if (code != OFFLINE) attempt("sync") { pull(app) }
+            if (code == 0) { quietly(app, uid); tell(app, rideId) }
             code
         }, done)
     }
@@ -282,6 +286,7 @@ object Store {
             var result = -OFFLINE.toLong()
             attempt("accept") { result = Cloud.acceptRequest(app, id, seatsOffered) }
             if (result != -OFFLINE.toLong()) attempt("sync") { pull(app) }
+            if (result > 0) { quietly(app, uid); tell(app, result) }
             result
         }, done)
     }

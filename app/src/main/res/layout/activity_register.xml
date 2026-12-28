@@ -30,6 +30,9 @@
             android:drawableStart="@drawable/ic_mail" android:drawablePadding="12dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/email_hint" android:inputType="textEmailAddress" />
+        <TextView android:id="@+id/email_warn" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="@string/err_email_domain" android:textColor="@color/rose"
+            android:textSize="13sp" android:visibility="gone" android:accessibilityLiveRegion="polite" />
 
         <TextView style="@style/Label" android:layout_marginTop="20dp" android:text="@string/label_password" />
         <EditText android:id="@+id/password" android:autofillHints="newPassword" style="@style/Input" android:layout_marginTop="8dp"
