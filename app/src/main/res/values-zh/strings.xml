@@ -592,4 +592,14 @@
         <item quantity="other">%1$d 个新行程：%2$s</item>
     </plurals>
     <string name="intro_tips">1. 输入你的位置和目的地。\n2. 预订座位：行程结束时以现金或转账付给司机。\n3. 在地图上查看车辆位置，然后为行程评分。</string>
+    <string name="live_eta">%1$s 大约还有 %2$d 分钟到达（%3$s更新）</string>
+    <string name="live_arrived">%1$s 已到达上车点</string>
+    <string name="no_show">有乘客没有出现</string>
+    <string name="no_show_title">谁没有出现？</string>
+    <string name="no_show_sent">已报告乘客未出现</string>
+    <string name="quick_pay">发送付款资料</string>
+    <string name="pay_title">你的付款资料</string>
+    <string name="pay_explain">你的 DuitNow 或 Touch \'n Go 号码或 ID。只保存在这部手机上，并只在此聊天中发送。</string>
+    <string name="pay_hint">例如 012-345 6789</string>
+    <string name="pay_message">你可以通过 DuitNow / Touch \'n Go 付款给我：%1$s</string>
 </resources>

@@ -610,4 +610,14 @@
         <item quantity="other">%1$d புதிய பயணங்கள்: %2$s</item>
     </plurals>
     <string name="intro_tips">1. நீங்கள் இருக்கும் இடத்தையும் செல்லும் இடத்தையும் தட்டச்சு செய்யுங்கள்.\n2. இருக்கையை முன்பதிவு செய்யுங்கள்: முடிவில் ஓட்டுநருக்குப் பணமாக அல்லது பரிமாற்றமாகச் செலுத்துங்கள்.\n3. வரைபடத்தில் காரைப் பின்தொடர்ந்து, பின் பயணத்தை மதிப்பிடுங்கள்.</string>
+    <string name="live_eta">%1$s சுமார் %2$d நிமிடத்தில் வருவார் (%3$s புதுப்பிக்கப்பட்டது)</string>
+    <string name="live_arrived">%1$s ஏற்றும் இடத்துக்கு வந்துவிட்டார்</string>
+    <string name="no_show">ஒரு பயணி வரவில்லை</string>
+    <string name="no_show_title">யார் வரவில்லை?</string>
+    <string name="no_show_sent">வராதது தெரிவிக்கப்பட்டது</string>
+    <string name="quick_pay">கட்டண விவரங்களை அனுப்பு</string>
+    <string name="pay_title">உங்கள் கட்டண விவரங்கள்</string>
+    <string name="pay_explain">உங்கள் DuitNow அல்லது Touch \'n Go எண் அல்லது ID. இது இந்தத் தொலைபேசியில் மட்டும் வைக்கப்பட்டு இந்த அரட்டையில் மட்டும் அனுப்பப்படும்.</string>
+    <string name="pay_hint">எ.கா. 012-345 6789</string>
+    <string name="pay_message">DuitNow / Touch \'n Go மூலம் எனக்குச் செலுத்தலாம்: %1$s</string>
 </resources>

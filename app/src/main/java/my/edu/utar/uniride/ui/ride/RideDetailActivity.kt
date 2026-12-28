@@ -56,6 +56,7 @@ class RideDetailActivity : BaseActivity() {
     private var sheetDown = false
     private var car: Marker? = null
     /** The route line and the destination pin, hidden until the trip starts (see [pickupPhase]). */
+    private val DAY_MS = 86_400_000L
     private var routeLine: Polyline? = null
     private var endPin: Marker? = null
     private var startPin: GeoPoint? = null
@@ -151,6 +152,7 @@ class RideDetailActivity : BaseActivity() {
 
         Fx.pressable(findViewById(R.id.btn_cancel_ride))
         findViewById<Button>(R.id.btn_cancel_ride).setOnClickListener { cancelRide() }
+        findViewById<Button>(R.id.btn_no_show).setOnClickListener { reportNoShow() }
 
         val sos = findViewById<Button>(R.id.btn_sos)
         Fx.pressable(sos)
@@ -210,6 +212,13 @@ class RideDetailActivity : BaseActivity() {
         val cancelled = ride.cancelled
         btnBook.visibility = if (mine || left || cancelled || (blocked && !booked)) View.GONE else View.VISIBLE
         findViewById<View>(R.id.btn_rate).visibility = if (booked && !cancelled) View.VISIBLE else View.GONE
+        // After it leaves, the driver can say a passenger did not turn up (one report per ride).
+        val noShow = findViewById<Button>(R.id.btn_no_show)
+        val since = System.currentTimeMillis() - ride.departMs
+        noShow.visibility = if (!Session.isGuest(this) && mine && !cancelled && since in 0..DAY_MS &&
+            ride.seatsTotal > ride.seatsLeft) View.VISIBLE else View.GONE
+        noShow.isEnabled = !db.hasReported(ride.id, uid)
+        noShow.setText(if (noShow.isEnabled) R.string.no_show else R.string.no_show_sent)
         // "You can cancel until 7:30 PM": the 30-minute rule shown before it bites.
         val until = findViewById<TextView>(R.id.cancel_until)
         val now = System.currentTimeMillis()
@@ -333,7 +342,14 @@ class RideDetailActivity : BaseActivity() {
             }
             if (!driving) {
                 val status = findViewById<TextView>(R.id.live_status)
-                if (fresh) show(status, getString(R.string.live_seen, ride.driverName, ago(spotSeenAt)))
+                // Before pick-up: about how far away the car is (straight line at town speed, at least 1 minute).
+                val pick = startPin
+                if (fresh && pick != null && pickupPhase()) {
+                    val km = Places.haversineKm(Place("", spot!!.lat, spot.lon), Place("", pick.latitude, pick.longitude))
+                    val min = maxOf(1, Math.round(km / 30.0 * 60.0).toInt())
+                    show(status, if (km < 0.15) getString(R.string.live_arrived, ride.driverName)
+                                 else getString(R.string.live_eta, ride.driverName, min, ago(spotSeenAt)))
+                } else if (fresh) show(status, getString(R.string.live_seen, ride.driverName, ago(spotSeenAt)))
                 else show(status, getString(if (spot == null) R.string.live_waiting else R.string.live_lost, ride.driverName))
             }
             if (!fresh) {
@@ -802,6 +818,23 @@ class RideDetailActivity : BaseActivity() {
             .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, ride.departMs)
             .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, ride.departMs + 3_600_000L)
         runCatching { startActivity(i) }.onFailure { showError(R.string.err_no_calendar) }
+    }
+
+    /** The driver picks the passenger who did not come; it is sent as a report the team can see. */
+    private fun reportNoShow() {
+        val riders = db.ridersOn(ride.id)
+        if (riders.isEmpty()) return
+        val names = riders.map { it.second }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.no_show_title)
+            .setItems(names) { _, i ->
+                Store.report(this, ride.id, uid, riders[i].first, "no_show") { ok ->
+                    if (isFinishing || isDestroyed) return@report
+                    if (ok) { Popup.banner(this, R.string.no_show_sent); refreshRide() } else showError(R.string.err_cloud)
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** Opens directions from the pick-up to the destination in the phone's maps app, if there is one. */

@@ -70,6 +70,17 @@ class ChatActivity : BaseActivity() {
         val quick = findViewById<LinearLayout>(R.id.chat_quick)
         val lines = if (ride.driverId == uid) listOf(R.string.quick_here_driver, R.string.quick_late, R.string.quick_where, R.string.quick_leaving)
                     else listOf(R.string.quick_here_rider, R.string.quick_late, R.string.quick_where, R.string.quick_thanks)
+        // Drivers: send the DuitNow / Touch 'n Go details riders pay to (asked once, kept on this phone).
+        if (ride.driverId == uid) quick.addView(TextView(this).apply {
+            setText(R.string.quick_pay)
+            textSize = 13f
+            setTextColor(getColor(R.color.emerald_dark))
+            setBackgroundResource(R.drawable.bg_tag_mint)
+            minHeight = dp(40)
+            gravity = Gravity.CENTER
+            setPadding(dp(14), 0, dp(14), 0)
+            setOnClickListener { sendPayDetails() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
         for (line in lines) quick.addView(TextView(this).apply {
             setText(line)
             textSize = 13f
@@ -107,6 +118,28 @@ class ChatActivity : BaseActivity() {
             findViewById<View>(R.id.chat_empty).visibility = if (list.childCount == 0) View.VISIBLE else View.GONE
             if (got.isNotEmpty()) scrollDown()
         }
+    }
+
+    private fun sendPayDetails() {
+        val prefs = getSharedPreferences("pay", MODE_PRIVATE)
+        val saved = prefs.getString("id_$uid", "").orEmpty()
+        val field = EditText(this).apply {
+            setText(saved)
+            hint = getString(R.string.pay_hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            setSingleLine()
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        }
+        my.edu.utar.uniride.ui.widget.Popup.show(this, icon = R.drawable.ic_phone, title = getString(R.string.pay_title),
+            message = getString(R.string.pay_explain), primary = R.string.chat_send, content = field,
+            secondary = R.string.cancel, onPrimary = {
+                val id = field.text.toString().trim()
+                if (id.isNotEmpty()) {
+                    prefs.edit().putString("id_$uid", id).apply()
+                    findViewById<EditText>(R.id.chat_input).setText(getString(R.string.pay_message, id))
+                    send()
+                }
+            })
     }
 
     private fun send() {

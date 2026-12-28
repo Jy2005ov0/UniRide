@@ -226,6 +226,8 @@
                 android:textColor="@color/text_secondary" android:textSize="13sp" android:visibility="gone" />
             <Button android:id="@+id/btn_rate" style="@style/BtnOutline" android:layout_marginTop="10dp"
                 android:text="@string/rate_driver" android:visibility="gone" />
+            <Button android:id="@+id/btn_no_show" style="@style/BtnOutline" android:layout_marginTop="10dp"
+                android:text="@string/no_show" android:visibility="gone" />
             <Button android:id="@+id/btn_sos" style="@style/BtnPrimary" android:layout_marginTop="10dp"
                 android:background="@drawable/bg_btn_danger" android:drawableStart="@drawable/ic_warning"
                 android:drawableTint="#FFFFFF" android:paddingStart="20dp" android:paddingEnd="20dp"

@@ -592,4 +592,14 @@
         <item quantity="other">%1$d perjalanan baharu: %2$s</item>
     </plurals>
     <string name="intro_tips">1. Taip lokasi anda dan destinasi anda.\n2. Tempah tempat duduk: bayar pemandu secara tunai atau pindahan di akhir perjalanan.\n3. Ikuti kereta di peta, kemudian nilai perjalanan.</string>
+    <string name="live_eta">%1$s kira-kira %2$d minit lagi (dikemas kini %3$s)</string>
+    <string name="live_arrived">%1$s sudah tiba di tempat ambil</string>
+    <string name="no_show">Seorang penumpang tidak datang</string>
+    <string name="no_show_title">Siapa yang tidak datang?</string>
+    <string name="no_show_sent">Ketidakhadiran dilaporkan</string>
+    <string name="quick_pay">Hantar butiran bayaran</string>
+    <string name="pay_title">Butiran bayaran anda</string>
+    <string name="pay_explain">Nombor atau ID DuitNow atau Touch \'n Go anda. Ia disimpan pada telefon ini dan dihantar dalam sembang ini sahaja.</string>
+    <string name="pay_hint">cth. 012-345 6789</string>
+    <string name="pay_message">Anda boleh bayar saya melalui DuitNow / Touch \'n Go: %1$s</string>
 </resources>

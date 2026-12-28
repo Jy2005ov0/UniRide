@@ -614,4 +614,14 @@
         <item quantity="other">%1$d new rides: %2$s</item>
     </plurals>
     <string name="intro_tips">1. Type where you are and where you are going.\n2. Book a seat: pay the driver in cash or by transfer at the end.\n3. Follow the car on the map, then rate the trip.</string>
+    <string name="live_eta">%1$s is about %2$d min away (updated %3$s)</string>
+    <string name="live_arrived">%1$s has arrived at the pick-up point</string>
+    <string name="no_show">A passenger did not turn up</string>
+    <string name="no_show_title">Who did not turn up?</string>
+    <string name="no_show_sent">No-show reported</string>
+    <string name="quick_pay">Send payment details</string>
+    <string name="pay_title">Your payment details</string>
+    <string name="pay_explain">Your DuitNow or Touch \'n Go number or ID. It is kept on this phone and sent in this chat only.</string>
+    <string name="pay_hint">e.g. 012-345 6789</string>
+    <string name="pay_message">You can pay me by DuitNow / Touch \'n Go: %1$s</string>
 </resources>

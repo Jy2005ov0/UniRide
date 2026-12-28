@@ -732,6 +732,16 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "uniride.db", 
         return c.use { if (it.moveToFirst()) it.getInt(0) else 0 }
     }
 
+    /** The passengers booked on a ride: local id and name. */
+    fun ridersOn(rideId: Long): List<Pair<Long, String>> {
+        val out = ArrayList<Pair<Long, String>>()
+        readableDatabase.rawQuery(
+            "SELECT u.id, u.name FROM bookings b JOIN users u ON u.id = b.user_id WHERE b.ride_id = ? AND b.status = 'BOOKED' ORDER BY u.name",
+            arrayOf(rideId.toString())
+        ).use { while (it.moveToNext()) out.add(it.getLong(0) to it.getString(1)) }
+        return out
+    }
+
     fun hasReported(rideId: Long, userId: Long): Boolean {
         val c = readableDatabase.rawQuery(
             "SELECT 1 FROM reports WHERE ride_id = ? AND reporter_id = ?", arrayOf(rideId.toString(), userId.toString())
