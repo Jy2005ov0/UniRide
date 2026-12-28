@@ -1,5 +1,6 @@
 // notify-change: tells the other people on a ride, by push message, that the ride changed
-// (the driver cancelled it, or a passenger left). The app calls it right after a cancel.
+// (the driver cancelled it, a passenger left or booked, or a driver accepted a request).
+// The app calls it right after each of those. The code is the same for all of them, so no redeploy is needed.
 // The push carries no ride details; it only makes the phone fetch the latest data and show the alert.
 //
 // Needs one secret (Edge Functions -> Secrets): FCM_SERVICE_ACCOUNT = the whole private key file
