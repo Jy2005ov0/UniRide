@@ -54,6 +54,15 @@
         android:text="@string/err_cloud" android:textColor="@color/danger" android:textSize="13sp"
         android:visibility="gone" />
 
+    <!-- One-tap replies for the moments when typing is hard (walking to the car, driving). -->
+    <HorizontalScrollView android:id="@+id/chat_quick_scroll"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingBottom="8dp"
+        android:clipToPadding="false">
+        <LinearLayout android:id="@+id/chat_quick"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:background="@color/card" android:elevation="8dp" android:gravity="bottom"

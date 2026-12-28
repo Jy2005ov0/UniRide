@@ -407,7 +407,6 @@
     <string name="map_drag_hint">位置不够准确？长按图钉，然后拖到准确位置。用两根手指移动或缩放地图，或点 + 和 −。</string>
     <string name="zoom_in">放大</string>
     <string name="zoom_out">缩小</string>
-    <string name="route_unknown">无法显示这些地点的地图</string>
     <string name="err_places">请输入上车地点和目的地。</string>
     <string name="fare_title_wait">公平费用</string>
 
@@ -567,4 +566,30 @@
     <string name="calendar_body">司机：%1$s · 每个座位 %2$s</string>
     <string name="err_no_calendar">这部手机没有日历应用</string>
     <string name="verified_explain">此人使用 UTAR 邮箱（@1utar.my 或 @utar.edu.my）注册，并在该邮箱中完成确认，说明他们是 UTAR 学生或职员。系统不会核查其驾照或车辆。</string>
+    <string name="quick_here_driver">我已到上车点</string>
+    <string name="quick_here_rider">我到了，正在等</string>
+    <string name="quick_late">我会晚到 5 分钟</string>
+    <string name="quick_where">你具体在哪里？</string>
+    <string name="quick_leaving">现在出发</string>
+    <string name="quick_thanks">谢谢，待会见！</string>
+    <string name="empty_clear_filters">没有符合这些筛选的行程。点按即可清除筛选。</string>
+    <string name="co2_compare_none">拼一次车，开始减少 CO₂</string>
+    <string name="co2_compare_phones">相当于给手机充电 %1$d 次</string>
+    <string name="co2_compare_tree">相当于一棵树 %1$s 个月吸收的量</string>
+    <string name="repeat_title">每周重复</string>
+    <string name="repeat_off">单次行程。选择星期几即可每周发布。</string>
+    <string name="repeat_on">另外每逢 %1$s，持续 %2$d 周</string>
+    <string name="repeat_on_day">重复</string>
+    <plurals name="repeat_posted">
+        <item quantity="other">已发布 %d 个重复行程</item>
+    </plurals>
+    <string name="saved_alert_me">有新行程时提醒我</string>
+    <string name="saved_alert_on">已开启此路线提醒</string>
+    <string name="saved_on">此路线有新行程发布时会通知你</string>
+    <string name="saved_off">已关闭此路线提醒</string>
+    <string name="saved_first">%1$s · %2$s · %3$s</string>
+    <plurals name="saved_new_rides">
+        <item quantity="other">%1$d 个新行程：%2$s</item>
+    </plurals>
+    <string name="intro_tips">1. 输入你的位置和目的地。\n2. 预订座位：行程结束时以现金或转账付给司机。\n3. 在地图上查看车辆位置，然后为行程评分。</string>
 </resources>

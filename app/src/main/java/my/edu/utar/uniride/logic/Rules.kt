@@ -71,6 +71,24 @@ object Rules {
         return DOMAINS.any { e.endsWith(it) && e.length > it.length }
     }
 
+    /** How many weeks ahead a repeating ride is posted. */
+    const val REPEAT_WEEKS = 4
+
+    /**
+     * The departure times for a ride repeated on [days] (Calendar.MONDAY..), same clock time as [firstMs],
+     * over the next [REPEAT_WEEKS] weeks, not counting [firstMs] itself.
+     */
+    fun repeatTimes(firstMs: Long, days: Set<Int>, weeks: Int = REPEAT_WEEKS): List<Long> {
+        if (days.isEmpty()) return emptyList()
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = firstMs }
+        val out = ArrayList<Long>()
+        for (i in 1 until weeks * 7) {
+            c.add(java.util.Calendar.DAY_OF_MONTH, 1)
+            if (c.get(java.util.Calendar.DAY_OF_WEEK) in days) out.add(c.timeInMillis)
+        }
+        return out
+    }
+
     /** True once the part after @ can no longer become a UTAR domain (so "@gm" is already wrong, "@1ut" is not yet). */
     fun wrongEmailDomain(email: String): Boolean {
         val at = email.indexOf('@')

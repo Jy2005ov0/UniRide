@@ -69,6 +69,8 @@ class PostFragment : Fragment(), Refreshable {
 
     /** True: a passenger asking for a ride. False: a driver offering one. */
     private var asking = false
+    /** Weekdays to repeat on (Calendar.MONDAY..), empty for a one-off ride. */
+    private val repeatDays = sortedSetOf<Int>()
 
     private val cal: Calendar = Calendar.getInstance().apply {
         add(Calendar.DAY_OF_YEAR, 1)
@@ -135,6 +137,7 @@ class PostFragment : Fragment(), Refreshable {
         val segNeed = v.findViewById<TextView>(R.id.seg_need)
         segDrive.setOnClickListener { asking = false; showMode(v) }
         segNeed.setOnClickListener { asking = true; showMode(v) }
+        buildRepeat(v)
         showMode(v)
 
         buildDays()
@@ -147,6 +150,32 @@ class PostFragment : Fragment(), Refreshable {
     }
 
     /** Driver mode shows seats, women-only and the car; passenger mode only needs the route and time. */
+    /** Seven round day chips, Monday first; tapping one adds or removes that weekday. */
+    private fun buildRepeat(v: View) {
+        val row = v.findViewById<LinearLayout>(R.id.repeat_days) ?: return
+        val note = v.findViewById<TextView>(R.id.repeat_note)
+        val days = listOf(Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY, Calendar.SATURDAY, Calendar.SUNDAY)
+        val names = java.text.DateFormatSymbols.getInstance().shortWeekdays
+        fun paint() {
+            for (i in days.indices) {
+                val chip = row.getChildAt(i) as TextView
+                val on = days[i] in repeatDays
+                chip.setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+                chip.setTextColor(if (on) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink))
+                chip.contentDescription = names[days[i]] + if (on) ", " + getString(R.string.repeat_on_day) else ""
+            }
+            note.text = if (repeatDays.isEmpty()) getString(R.string.repeat_off)
+                        else getString(R.string.repeat_on, repeatDays.joinToString(", ") { names[it] }, Rules.REPEAT_WEEKS)
+        }
+        for (d in days) row.addView(TextView(activity).apply {
+            text = names[d].take(2)
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setOnClickListener { if (!repeatDays.remove(d)) repeatDays.add(d); paint() }
+        }, LinearLayout.LayoutParams(0, activity.dp(44), 1f).apply { marginEnd = activity.dp(4) })
+        paint()
+    }
+
     private fun showMode(v: View) {
         for ((seg, on) in listOf(v.findViewById<TextView>(R.id.seg_drive) to !asking, v.findViewById<TextView>(R.id.seg_need) to asking)) {
             seg.setBackgroundResource(if (on) R.drawable.bg_segment_on else 0)
@@ -524,9 +553,29 @@ class PostFragment : Fragment(), Refreshable {
                 shareNewPlaces(a, b)
                 Db(activity).getRide(id)?.let { Reminders.schedule(activity, it) }
                 Reminders.askOnce(activity)
+                val copies = Rules.repeatTimes(whenMs, repeatDays)
+                if (copies.isNotEmpty()) postCopies(a, b, copies, seatsOffered, route.km, women)
                 Popup.banner(activity, R.string.posted_ok)
                 (activity as MainActivity).select(2)
             }
         }
+    }
+
+    /** Posts the repeats one after another (each through the same rules as the first), then says how many went up. */
+    private fun postCopies(a: Place, b: Place, times: List<Long>, seats: Int, km: Double, women: Boolean) {
+        val app = activity.applicationContext
+        val uid = Session.userId(app)
+        var made = 0
+        fun next(i: Int) {
+            if (i == times.size) {
+                if (isAdded) Popup.banner(activity, resources.getQuantityString(R.plurals.repeat_posted, made, made))
+                return
+            }
+            Store.postRide(app, uid, a.name, b.name, times[i], seats, km, women, a, b) { id ->
+                if (id > 0) { made++; Db(app).getRide(id)?.let { Reminders.schedule(app, it) } }
+                next(i + 1)
+            }
+        }
+        next(0)
     }
 }

@@ -419,7 +419,6 @@
     <string name="map_drag_hint">சரியான கட்டடம் இல்லையா? குறியை அழுத்திப் பிடித்து சரியான இடத்துக்கு இழுக்கவும். வரைபடத்தை நகர்த்த அல்லது பெரிதாக்க இரு விரல்களைப் பயன்படுத்தவும், அல்லது + மற்றும் − அழுத்தவும்.</string>
     <string name="zoom_in">பெரிதாக்கு</string>
     <string name="zoom_out">சிறிதாக்கு</string>
-    <string name="route_unknown">இந்த இடங்களுக்கு வரைபடம் இல்லை</string>
     <string name="err_places">ஏறும் இடத்தையும் சேருமிடத்தையும் தட்டச்சு செய்யுங்கள்.</string>
     <string name="fare_title_wait">நியாயக் கட்டணம்</string>
 
@@ -583,4 +582,32 @@
     <string name="calendar_body">ஓட்டுநர்: %1$s · ஒரு இருக்கைக்கு %2$s</string>
     <string name="err_no_calendar">இந்தத் தொலைபேசியில் நாட்காட்டி செயலி இல்லை</string>
     <string name="verified_explain">இவர் UTAR மின்னஞ்சலுடன் (@1utar.my அல்லது @utar.edu.my) பதிவுசெய்து, அந்த அஞ்சல்பெட்டியிலிருந்து உறுதிப்படுத்தினார். இவர் UTAR மாணவர் அல்லது ஊழியர் என்பதைக் காட்டுகிறது. ஓட்டுநர் உரிமமும் காரும் சரிபார்க்கப்படவில்லை.</string>
+    <string name="quick_here_driver">நான் ஏற்றும் இடத்தில் இருக்கிறேன்</string>
+    <string name="quick_here_rider">நான் வந்துவிட்டேன், காத்திருக்கிறேன்</string>
+    <string name="quick_late">5 நிமிடம் தாமதம்</string>
+    <string name="quick_where">நீங்கள் சரியாக எங்கே இருக்கிறீர்கள்?</string>
+    <string name="quick_leaving">இப்போது புறப்படுகிறேன்</string>
+    <string name="quick_thanks">நன்றி, விரைவில் சந்திப்போம்!</string>
+    <string name="empty_clear_filters">இந்த வடிகட்டிகளுக்குப் பயணங்கள் இல்லை. அழிக்கத் தட்டவும்.</string>
+    <string name="co2_compare_none">CO₂ சேமிக்கத் தொடங்க ஒரு பயணத்தைப் பகிருங்கள்</string>
+    <string name="co2_compare_phones">தொலைபேசியை %1$d முறை சார்ஜ் செய்வது போல</string>
+    <string name="co2_compare_tree">ஒரு மரம் %1$s மாதங்களில் உறிஞ்சுவது</string>
+    <string name="repeat_title">வாரந்தோறும் மீண்டும்</string>
+    <string name="repeat_off">ஒருமுறை பயணம். வாரந்தோறும் இட நாட்களைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="repeat_on">மேலும் ஒவ்வொரு %1$s, %2$d வாரங்களுக்கு</string>
+    <string name="repeat_on_day">மீண்டும்</string>
+    <plurals name="repeat_posted">
+        <item quantity="one">%d மீண்டும் வரும் பயணம் இடப்பட்டது</item>
+        <item quantity="other">%d மீண்டும் வரும் பயணங்கள் இடப்பட்டன</item>
+    </plurals>
+    <string name="saved_alert_me">புதிய பயணங்கள் பற்றி எனக்குத் தெரிவிக்கவும்</string>
+    <string name="saved_alert_on">இந்த வழிக்கு அறிவிப்புகள் இயக்கத்தில்</string>
+    <string name="saved_on">இந்த வழியில் புதிய பயணம் இடப்பட்டால் தெரிவிப்போம்</string>
+    <string name="saved_off">இந்த வழிக்கு அறிவிப்புகள் நிறுத்தப்பட்டன</string>
+    <string name="saved_first">%1$s · %2$s · %3$s</string>
+    <plurals name="saved_new_rides">
+        <item quantity="one">%1$d புதிய பயணம்: %2$s</item>
+        <item quantity="other">%1$d புதிய பயணங்கள்: %2$s</item>
+    </plurals>
+    <string name="intro_tips">1. நீங்கள் இருக்கும் இடத்தையும் செல்லும் இடத்தையும் தட்டச்சு செய்யுங்கள்.\n2. இருக்கையை முன்பதிவு செய்யுங்கள்: முடிவில் ஓட்டுநருக்குப் பணமாக அல்லது பரிமாற்றமாகச் செலுத்துங்கள்.\n3. வரைபடத்தில் காரைப் பின்தொடர்ந்து, பின் பயணத்தை மதிப்பிடுங்கள்.</string>
 </resources>

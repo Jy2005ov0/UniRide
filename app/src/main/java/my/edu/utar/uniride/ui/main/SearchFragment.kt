@@ -22,6 +22,7 @@ import my.edu.utar.uniride.logic.Filters
 import my.edu.utar.uniride.logic.Match
 import my.edu.utar.uniride.logic.Matcher
 import my.edu.utar.uniride.logic.Places
+import my.edu.utar.uniride.logic.SavedSearches
 import my.edu.utar.uniride.model.RideRequest
 import my.edu.utar.uniride.service.Reminders
 import my.edu.utar.uniride.ui.adapter.RequestAdapter
@@ -46,6 +47,24 @@ class SearchFragment : Fragment(), Refreshable {
     private lateinit var chips: List<TextView>
     private lateinit var filtersChip: TextView
     private var filters = Filters()
+    private val dayChips = HashMap<Int, TextView>()
+    private var alertChip: TextView? = null
+
+    /** The alert chip shows while a route is typed (not for guests), lit when that route is saved. */
+    private fun styleAlert() {
+        val chip = alertChip ?: return
+        val from = fromInput.text.toString()
+        val to = toInput.text.toString()
+        val typed = !showRequests && (from.isNotBlank() || to.isNotBlank()) && !Session.isGuest(activity)
+        chip.visibility = if (typed) View.VISIBLE else View.GONE
+        if (!typed) return
+        val on = SavedSearches.isSaved(activity, Session.userId(activity), from, to)
+        chip.setText(if (on) R.string.saved_alert_on else R.string.saved_alert_me)
+        chip.setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+        val colour = if (on) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink)
+        chip.setTextColor(colour)
+        chip.compoundDrawablesRelative[0]?.setTint(colour)
+    }
     private lateinit var chipRequests: TextView
 
     /** True when the list shows passengers asking for a ride instead of rides offered. */
@@ -91,7 +110,18 @@ class SearchFragment : Fragment(), Refreshable {
 
         for (chip in chips) {
             Fx.pressable(chip)
-            chip.setOnClickListener { showRequests = false; filters = filters.copy(type = null); styleChips(); load() }
+            chip.setOnClickListener { showRequests = false; filters = filters.copy(type = null, leaving = Filters.ANY); styleChips(); load() }
+        }
+        for ((id, day) in listOf(R.id.chip_today to Filters.TODAY, R.id.chip_tomorrow to Filters.TOMORROW)) {
+            val chip = v.findViewById<TextView>(id)
+            dayChips[day] = chip
+            Fx.pressable(chip)
+            chip.setOnClickListener {
+                showRequests = false
+                filters = filters.copy(leaving = if (filters.leaving == day) Filters.ANY else day)
+                styleChips()
+                load()
+            }
         }
         Fx.pressable(filtersChip)
         filtersChip.setOnClickListener {
@@ -101,6 +131,23 @@ class SearchFragment : Fragment(), Refreshable {
                 styleChips()
                 load()
             }.show()
+        }
+        val intro = v.findViewById<View>(R.id.intro_card)
+        val tips = activity.getSharedPreferences("intro", android.content.Context.MODE_PRIVATE)
+        if (!tips.getBoolean("closed", false)) intro.visibility = View.VISIBLE
+        v.findViewById<View>(R.id.intro_close).setOnClickListener {
+            tips.edit().putBoolean("closed", true).apply()
+            intro.animate().alpha(0f).setDuration(180).withEndAction { intro.visibility = View.GONE }.start()
+        }
+        val alert = v.findViewById<TextView>(R.id.btn_alert)
+        alertChip = alert
+        Fx.pressable(alert)
+        alert.setOnClickListener {
+            if (!Session.requireAccount(activity)) return@setOnClickListener
+            val on = SavedSearches.toggle(activity, Session.userId(activity), fromInput.text.toString(), toInput.text.toString())
+            if (on) Reminders.askOnce(activity)
+            Popup.banner(activity, if (on) R.string.saved_on else R.string.saved_off)
+            styleAlert()
         }
         styleChips()
         list.setOnItemClickListener { _, _, _, id ->
@@ -122,12 +169,18 @@ class SearchFragment : Fragment(), Refreshable {
     }
 
     private fun styleChips() {
-        val on = if (showRequests) -1 else 0
+        // "All" is lit only when no day chip is chosen.
+        val on = if (showRequests || filters.leaving != Filters.ANY) -1 else 0
         chipRequests.setBackgroundResource(if (showRequests) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
         val reqColour = if (showRequests) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink)
         chipRequests.setTextColor(reqColour)
         chipRequests.compoundDrawablesRelative[0]?.setTint(reqColour)
         filtersChip.visibility = if (showRequests) View.GONE else View.VISIBLE
+        for ((day, chip) in dayChips) {
+            val sel = !showRequests && filters.leaving == day
+            chip.setBackgroundResource(if (sel) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+            chip.setTextColor(if (sel) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink))
+        }
         for (i in chips.indices) {
             chips[i].setBackgroundResource(if (i == on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
             chips[i].setTextColor(if (i == on) 0xFFFFFFFF.toInt() else activity.getColor(R.color.ink))
@@ -191,6 +244,7 @@ class SearchFragment : Fragment(), Refreshable {
     }
 
     private fun load() {
+        styleAlert()
         if (showRequests) {
             val reqs = requests()
             list.adapter = RequestAdapter(activity, reqs)
@@ -210,6 +264,11 @@ class SearchFragment : Fragment(), Refreshable {
         list.adapter = RideAdapter(activity, matches.map { it.ride }, featured,
             if (searching) matches.associateBy { it.ride.id } else emptyMap())
         empty.visibility = if (matches.isEmpty()) View.VISIBLE else View.GONE
+        // An empty list with filters on gets a one-tap way out, instead of only saying "try changing them".
+        if (matches.isEmpty() && filters.active > 0) {
+            empty.setText(R.string.empty_clear_filters)
+            empty.setOnClickListener { filters = Filters(sort = filters.sort); styleChips(); load() }
+        } else empty.setOnClickListener(null)
         if (searching || filters.active > 0) {
             summary.text = resources.getQuantityString(R.plurals.rides_found, matches.size, matches.size) +
                 (if (searching && filters.sort == Filters.SORT_MATCH) " · " + getString(R.string.sorted_by_match) else "")

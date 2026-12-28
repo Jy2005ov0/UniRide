@@ -420,7 +420,6 @@
     <string name="map_drag_hint">Not the exact building? Press and hold a pin, then drag it to the right spot. Use two fingers to move or zoom the map, or tap + and −.</string>
     <string name="zoom_in">Zoom in</string>
     <string name="zoom_out">Zoom out</string>
-    <string name="route_unknown">Map not available for these places</string>
     <string name="err_places">Type both the pick-up point and the destination.</string>
     <string name="fare_title_wait">FAIR RATE</string>
     <string name="rm_wait" translatable="false">RM –</string>
@@ -587,4 +586,32 @@
     <string name="calendar_body">Driver: %1$s · %2$s a seat</string>
     <string name="err_no_calendar">No calendar app on this phone</string>
     <string name="verified_explain">This person signed up with a UTAR email (@1utar.my or @utar.edu.my) and confirmed it from that inbox. It shows they are a UTAR student or staff member. It does not check their driving licence or car.</string>
+    <string name="quick_here_driver">I\'m at the pick-up point</string>
+    <string name="quick_here_rider">I\'m here, waiting</string>
+    <string name="quick_late">Running 5 minutes late</string>
+    <string name="quick_where">Where are you exactly?</string>
+    <string name="quick_leaving">Leaving now</string>
+    <string name="quick_thanks">Thanks, see you soon!</string>
+    <string name="empty_clear_filters">No rides match these filters. Tap to clear them.</string>
+    <string name="co2_compare_none">Share a ride to start saving CO₂</string>
+    <string name="co2_compare_phones">Like charging a phone %1$d times</string>
+    <string name="co2_compare_tree">What a tree takes in over %1$s months</string>
+    <string name="repeat_title">Repeat weekly</string>
+    <string name="repeat_off">One-off ride. Pick days to post it every week.</string>
+    <string name="repeat_on">Also every %1$s for %2$d weeks</string>
+    <string name="repeat_on_day">repeats</string>
+    <plurals name="repeat_posted">
+        <item quantity="one">%d repeat ride posted</item>
+        <item quantity="other">%d repeat rides posted</item>
+    </plurals>
+    <string name="saved_alert_me">Alert me about new rides</string>
+    <string name="saved_alert_on">Alerts on for this route</string>
+    <string name="saved_on">We\'ll tell you when a new ride on this route is posted</string>
+    <string name="saved_off">Alerts off for this route</string>
+    <string name="saved_first">%1$s · %2$s · %3$s</string>
+    <plurals name="saved_new_rides">
+        <item quantity="one">%1$d new ride: %2$s</item>
+        <item quantity="other">%1$d new rides: %2$s</item>
+    </plurals>
+    <string name="intro_tips">1. Type where you are and where you are going.\n2. Book a seat: pay the driver in cash or by transfer at the end.\n3. Follow the car on the map, then rate the trip.</string>
 </resources>

@@ -192,9 +192,17 @@ class RideDetailActivity : BaseActivity() {
 
         val btnBook = findViewById<Button>(R.id.btn_book)
         val booked = db.activeBookingId(ride.id, uid) != 0L
-        if (booked) btnBook.setText(R.string.cancel_booking)
-        else btnBook.text = Fx.highlight(getString(R.string.book_seat_price, Rules.rm(ride.rateCents)),
-            Rules.rm(ride.rateCents), getColor(R.color.lime))
+        // Booking is the page's one strong button; once booked, cancelling becomes a quiet outlined one.
+        if (booked) {
+            btnBook.setText(R.string.cancel_booking)
+            btnBook.setBackgroundResource(R.drawable.bg_btn_outline)
+            btnBook.setTextColor(getColor(R.color.rose))
+        } else {
+            btnBook.setBackgroundResource(R.drawable.bg_btn_dark)
+            btnBook.setTextColor(android.graphics.Color.WHITE)
+            btnBook.text = Fx.highlight(getString(R.string.book_seat_price, Rules.rm(ride.rateCents)),
+                Rules.rm(ride.rateCents), getColor(R.color.lime))
+        }
         val mine = ride.driverId == uid
         val blocked = !mine && db.isBlocked(uid, ride.driverId)
         // Once the ride has left, or the driver has started or ended the trip, it can no longer be booked or cancelled.

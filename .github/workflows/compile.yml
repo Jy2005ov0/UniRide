@@ -1,0 +1,19 @@
+name: Compile check (APK build only)
+
+# A quick, cheap check that the app still builds. Runs only when started by hand.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Build the debug APK
+        run: for i in 1 2 3; do ./gradlew --no-daemon assembleDebug -Puniride.supabaseUrl= && break; [ $i = 3 ] && exit 1; sleep 60; done

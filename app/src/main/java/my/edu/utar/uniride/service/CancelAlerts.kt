@@ -22,6 +22,7 @@ import my.edu.utar.uniride.data.remote.Cloud
 import my.edu.utar.uniride.logic.Feed
 import my.edu.utar.uniride.logic.FeedItem
 import my.edu.utar.uniride.logic.Rules
+import my.edu.utar.uniride.logic.SavedSearches
 import my.edu.utar.uniride.model.Ride
 import my.edu.utar.uniride.ui.main.MainActivity
 import my.edu.utar.uniride.ui.ride.RideDetailActivity
@@ -77,6 +78,8 @@ object CancelAlerts {
             if (item.kind == FeedItem.RIDE_CANCELLED || item.kind == FeedItem.RIDER_LEFT) post(ctx, item, ride, now)
             else postNews(ctx, item, now)
         }
+        // New rides on a route the user asked to hear about.
+        for ((saved, rides) in SavedSearches.newMatches(ctx, uid)) if (!quiet) postMatch(ctx, saved, rides)
         // Keep only what can still show up, so the list does not grow forever.
         val live = items.map { key(it) }.toSet()
         p.edit().putStringSet(seenKey, seen.filter { it in live }.toSet()).apply()
@@ -184,6 +187,31 @@ object CancelAlerts {
             .setAutoCancel(true)
             .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_trips),
                 ctx.getString(R.string.notify_view), open).build())
+        ctx.getSystemService(NotificationManager::class.java)?.notify(id, n.build())
+    }
+
+    /** "2 new rides: Westlake → UTAR", opening the first one. */
+    private fun postMatch(ctx: Context, saved: SavedSearches.Saved, rides: List<Ride>) {
+        if (!Reminders.canNotify(ctx)) return
+        ensureChannel(ctx)
+        val first = rides.minByOrNull { it.departMs } ?: return
+        val route = listOf(saved.from, saved.to).filter { it.isNotBlank() }.joinToString(" → ")
+        val title = ctx.resources.getQuantityString(R.plurals.saved_new_rides, rides.size, rides.size, route)
+        val line = ctx.getString(R.string.saved_first, first.driverName, Rules.localDate("EEEdMMM", first.departMs) + " " +
+            Rules.localDate("jmm", first.departMs), Rules.rm(first.rateCents))
+        val id = 300_000 + (route.hashCode() and 0xFFFF)
+        val home = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val open = PendingIntent.getActivities(ctx, id,
+            arrayOf(home, Intent(ctx, RideDetailActivity::class.java).putExtra("ride_id", first.id)),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(ctx, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setColor(ctx.getColor(R.color.emerald))
+            .setContentTitle(title)
+            .setContentText(line)
+            .setCategory(Notification.CATEGORY_RECOMMENDATION)
+            .setContentIntent(open)
+            .setAutoCancel(true)
         ctx.getSystemService(NotificationManager::class.java)?.notify(id, n.build())
     }
 

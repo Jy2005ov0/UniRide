@@ -407,7 +407,6 @@
     <string name="map_drag_hint">Bukan bangunan yang tepat? Tekan lama pada pin, kemudian seret ke tempat yang betul. Guna dua jari untuk gerak atau zum peta, atau tekan + dan −.</string>
     <string name="zoom_in">Zum masuk</string>
     <string name="zoom_out">Zum keluar</string>
-    <string name="route_unknown">Peta tidak tersedia untuk tempat ini</string>
     <string name="err_places">Taip tempat ambil dan destinasi.</string>
     <string name="fare_title_wait">KADAR ADIL</string>
 
@@ -567,4 +566,30 @@
     <string name="calendar_body">Pemandu: %1$s · %2$s satu tempat duduk</string>
     <string name="err_no_calendar">Tiada aplikasi kalendar pada telefon ini</string>
     <string name="verified_explain">Orang ini mendaftar dengan e-mel UTAR (@1utar.my atau @utar.edu.my) dan mengesahkannya dari peti masuk itu. Ini menunjukkan mereka pelajar atau kakitangan UTAR. Lesen memandu dan kereta mereka tidak disemak.</string>
+    <string name="quick_here_driver">Saya sudah di tempat ambil</string>
+    <string name="quick_here_rider">Saya sudah sampai, sedang menunggu</string>
+    <string name="quick_late">Lewat 5 minit</string>
+    <string name="quick_where">Anda di mana sebenarnya?</string>
+    <string name="quick_leaving">Bertolak sekarang</string>
+    <string name="quick_thanks">Terima kasih, jumpa nanti!</string>
+    <string name="empty_clear_filters">Tiada perjalanan sepadan dengan penapis ini. Ketik untuk mengosongkannya.</string>
+    <string name="co2_compare_none">Kongsi perjalanan untuk mula menjimatkan CO₂</string>
+    <string name="co2_compare_phones">Seperti mengecas telefon %1$d kali</string>
+    <string name="co2_compare_tree">Yang diserap sebatang pokok dalam %1$s bulan</string>
+    <string name="repeat_title">Ulang setiap minggu</string>
+    <string name="repeat_off">Perjalanan sekali. Pilih hari untuk menyiarkannya setiap minggu.</string>
+    <string name="repeat_on">Juga setiap %1$s selama %2$d minggu</string>
+    <string name="repeat_on_day">berulang</string>
+    <plurals name="repeat_posted">
+        <item quantity="other">%d perjalanan berulang disiarkan</item>
+    </plurals>
+    <string name="saved_alert_me">Beritahu saya tentang perjalanan baharu</string>
+    <string name="saved_alert_on">Makluman dihidupkan untuk laluan ini</string>
+    <string name="saved_on">Kami akan memberitahu anda apabila perjalanan baharu di laluan ini disiarkan</string>
+    <string name="saved_off">Makluman dimatikan untuk laluan ini</string>
+    <string name="saved_first">%1$s · %2$s · %3$s</string>
+    <plurals name="saved_new_rides">
+        <item quantity="other">%1$d perjalanan baharu: %2$s</item>
+    </plurals>
+    <string name="intro_tips">1. Taip lokasi anda dan destinasi anda.\n2. Tempah tempat duduk: bayar pemandu secara tunai atau pindahan di akhir perjalanan.\n3. Ikuti kereta di peta, kemudian nilai perjalanan.</string>
 </resources>

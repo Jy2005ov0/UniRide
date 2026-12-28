@@ -230,9 +230,6 @@
                 android:background="@drawable/bg_btn_danger" android:drawableStart="@drawable/ic_warning"
                 android:drawableTint="#FFFFFF" android:paddingStart="20dp" android:paddingEnd="20dp"
                 android:text="@string/sos" android:visibility="gone" />
-            <!-- The driver can cancel the whole ride before it leaves, e.g. in an emergency. -->
-            <Button android:id="@+id/btn_cancel_ride" style="@style/BtnOutline" android:layout_marginTop="10dp"
-                android:text="@string/cancel_ride" android:textColor="@color/rose" android:visibility="gone" />
 
             <!-- share, report and block -->
             <LinearLayout
@@ -260,6 +257,10 @@
                     android:drawablePadding="6dp" android:maxLines="2" android:paddingStart="10dp" android:paddingEnd="10dp"
                     android:text="@string/block" android:textColor="@color/ink" android:textSize="12sp" />
             </LinearLayout>
+            <!-- The driver can cancel the whole ride before it leaves, e.g. in an emergency.
+                 It sits below the chips, away from SOS, so neither is pressed by mistake. -->
+            <Button android:id="@+id/btn_cancel_ride" style="@style/BtnOutline" android:layout_marginTop="24dp"
+                android:text="@string/cancel_ride" android:textColor="@color/rose" android:visibility="gone" />
 
             <TextView android:id="@+id/source"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"

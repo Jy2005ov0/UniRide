@@ -57,6 +57,12 @@ class ImpactFragment : Fragment(), Refreshable {
         root.findViewById<TextView>(R.id.goal_line).text = getString(R.string.goal_line, GOAL_KG.roundToInt().toString())
 
         showTree(previewKg() ?: i.co2)
+        // A grown tree takes in about 21 kg of CO2 a year (about 1.75 kg a month); one phone charge is about 8 g.
+        root.findViewById<TextView>(R.id.co2_compare).text = when {
+            i.co2 <= 0.0 -> getString(R.string.co2_compare_none)
+            i.co2 < 1.75 -> getString(R.string.co2_compare_phones, (i.co2 / 0.008).roundToInt())
+            else -> getString(R.string.co2_compare_tree, String.format(Locale.US, "%.1f", i.co2 / 1.75))
+        }
 
         Fx.countUp(root.findViewById(R.id.v_co2), i.co2.toFloat(), 1)
         Fx.countUp(root.findViewById(R.id.v_rides), i.rides.toFloat(), 0)

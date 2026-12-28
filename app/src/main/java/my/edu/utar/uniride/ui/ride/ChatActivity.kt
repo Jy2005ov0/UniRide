@@ -65,6 +65,24 @@ class ChatActivity : BaseActivity() {
         val send = findViewById<View>(R.id.chat_send)
         Fx.pressable(send)
         send.setOnClickListener { send() }
+
+        // Quick replies: the driver and the riders get the lines each side usually needs.
+        val quick = findViewById<LinearLayout>(R.id.chat_quick)
+        val lines = if (ride.driverId == uid) listOf(R.string.quick_here_driver, R.string.quick_late, R.string.quick_where, R.string.quick_leaving)
+                    else listOf(R.string.quick_here_rider, R.string.quick_late, R.string.quick_where, R.string.quick_thanks)
+        for (line in lines) quick.addView(TextView(this).apply {
+            setText(line)
+            textSize = 13f
+            setTextColor(getColor(R.color.ink))
+            setBackgroundResource(R.drawable.bg_chip_off)
+            minHeight = dp(40)
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(14), 0, dp(14), 0)
+            setOnClickListener {
+                findViewById<EditText>(R.id.chat_input).setText(getString(line))
+                send()
+            }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
     }
 
     override fun onResume() {
