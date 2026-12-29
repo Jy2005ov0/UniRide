@@ -17,7 +17,7 @@ by sharing rides.
 ## Download
 
 [Download UniRide.apk](https://github.com/Jy2005ov0/UniRide/releases/latest/download/UniRide.apk)
-(latest version: 1.5.3, Android 8.0 or newer)
+(latest version: 1.6.0, Android 8.0 or newer)
 
 1. Open the link on your Android phone.
 2. Open the downloaded file. If Android asks, allow your browser or Files app to install unknown apps.
@@ -25,6 +25,17 @@ by sharing rides.
 
 Since it's not on the Play Store, Play Protect might warn you about it. Tap *More details → Install anyway*.
 You'll need internet to sign up, book and post. My Trips still opens offline.
+
+### What's new in 1.6.0
+
+- Phone alerts when someone books your ride or a driver accepts your request, and for new rides on a route you saved on Find.
+- Find: *Today* and *Tomorrow* chips, *Alert me about new rides*, first-time tips, and a one-tap way to clear filters.
+- Post: *Repeat weekly* posts the same ride on the chosen weekdays for the next 4 weeks.
+- Ride page: how long you can still cancel, *Calendar*, what *Verified* means, directions in Maps when there is no map, and Cancel buttons kept away from SOS.
+- Live map: about how many minutes away the driver is before pick-up.
+- Chat: quick replies, and drivers can send their DuitNow / Touch 'n Go details.
+- Drivers can report a passenger who did not turn up.
+- Sign-up warns straight away when the email is not a UTAR address.
 
 ## How to use it
 
@@ -313,6 +324,7 @@ We use GitHub Actions to test the app on Android emulators. Results are on the A
 - **Online database check** (run by hand): checks the Supabase security rules (including who can read a
   ride's chat and see the driver's location) and runs the app against the real database, including ending a trip and rating the driver on the Trip completed page. It only books rides its own test accounts post, and the test accounts delete
   themselves at the end, so no test data is left behind.
+- **Compile check** (run by hand): only builds the APK, a quick check that the code still compiles.
 - **README screenshots** and **Release APK** (run by hand): retake the pictures above and publish the APK.
 
 The tests on every push build the app without the online database, so they don't fill it with test data.
